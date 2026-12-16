@@ -334,7 +334,7 @@ Int GroundLightningUpdateV2::rollWaveCount( Bool isLastWave, UnsignedInt nextWav
 	if( m_endFrame == 0 )
 	{
 		Int count = ( maxCount > minCount ) ? GameLogicRandomValue( minCount, maxCount ) : minCount;
-		return min( count, remaining );
+		return std::min( count, remaining );
 	}
 
 	if( isLastWave )
@@ -392,7 +392,7 @@ void GroundLightningUpdateV2::scheduleWave( UnsignedInt now, Bool isLastWave, Un
 void GroundLightningUpdateV2::refillBag()
 {
 	const GroundLightningUpdateV2ModuleData *d = getGroundLightningUpdateV2ModuleData();
-	Int cellCount = max( 1, d->m_groundSectors ) * max( 1, d->m_groundRings );
+	Int cellCount = std::max( 1, d->m_groundSectors ) * std::max( 1, d->m_groundRings );
 
 	Int lastCell = -1;
 	if( m_cellBagPos > 0 && m_cellBagPos <= (Int)m_cellBag.size() )
@@ -430,8 +430,8 @@ void GroundLightningUpdateV2::refillBag()
 void GroundLightningUpdateV2::pickGroundPoint( const Coord3D& base, Coord3D& outPos )
 {
 	const GroundLightningUpdateV2ModuleData *d = getGroundLightningUpdateV2ModuleData();
-	Int sectors = max( 1, d->m_groundSectors );
-	Int rings = max( 1, d->m_groundRings );
+	Int sectors = std::max( 1, d->m_groundSectors );
+	Int rings = std::max( 1, d->m_groundRings );
 
 	if( m_cellBagPos >= (Int)m_cellBag.size() )
 		refillBag();
@@ -511,7 +511,7 @@ void GroundLightningUpdateV2::fireStrike()
 	if( dz > maxZ )
 	{
 		Real horiz = Sqrt( dx * dx + dy * dy );
-		Real newHoriz = Sqrt( max( 0.0f, 1.0f - maxZ * maxZ ) );
+		Real newHoriz = Sqrt( std::max( 0.0f, 1.0f - maxZ * maxZ ) );
 		if( horiz > 0.0001f )
 		{
 			dx *= newHoriz / horiz;

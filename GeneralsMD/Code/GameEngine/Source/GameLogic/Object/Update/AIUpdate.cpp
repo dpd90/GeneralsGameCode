@@ -402,15 +402,16 @@ namespace
 	struct PerfPathTimer
 	{
 		AIUpdateInterface *m_ai;
+		const Object *m_obj;
 		const char *m_kind;
 		Coord3D m_from;
 		Coord3D m_to;
 		Int m_cellsBefore;
 		double m_start;
 
-		PerfPathTimer( AIUpdateInterface *ai, const char *kind, const Coord3D &to ) : m_ai(ai), m_kind(kind), m_to(to)
+		PerfPathTimer( AIUpdateInterface *ai, const Object *obj, const char *kind, const Coord3D &to ) : m_ai(ai), m_obj(obj), m_kind(kind), m_to(to)
 		{
-			m_from = *ai->getObject()->getPosition();
+			m_from = *obj->getPosition();
 			m_cellsBefore = TheAI->pathfinder()->getCumulativeCellsAllocated();
 			m_start = PerfStatsLog::moduleBegin();
 		}
@@ -418,7 +419,7 @@ namespace
 		{
 			const double ms = PerfStatsLog::moduleBegin() - m_start;
 			PerfStatsLog::notePath( ms, TheAI->pathfinder()->getCumulativeCellsAllocated() - m_cellsBefore,
-				m_ai->getObject()->getTemplate(), &m_from, &m_to, m_kind, m_ai->getPath() != nullptr );
+				m_obj->getTemplate(), &m_from, &m_to, m_kind, m_ai->getPath() != nullptr );
 		}
 	};
 }
@@ -428,7 +429,7 @@ void AIUpdateInterface::doPathfind( PathfindServicesInterface *pathfinder )
 	if (!m_waitingForPath) {
 		return;
 	}
-	PerfPathTimer perfPathTimer( this,
+	PerfPathTimer perfPathTimer( this, getObject(),
 		m_isSafePath ? "safe" : (m_isApproachPath ? "approach" : (m_isAttackPath ? "attack" : "move")),
 		m_requestedDestination );
 	//CRCDEBUG_LOG(("AIUpdateInterface::doPathfind() for object %d", getObject()->getID()));

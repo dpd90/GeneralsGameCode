@@ -250,7 +250,7 @@ void DamageOverTimeUpdateV2::startOrRefresh( const DamageInfo *damageInfo )
 	m_stopFrame = now + d->m_lifetimeFrames;
 
 	if( m_tickFrame != 0 )
-		m_tickFrame = min( m_tickFrame, now + d->m_rateFrames );
+		m_tickFrame = std::min( m_tickFrame, now + d->m_rateFrames );
 	else
 		m_tickFrame = now + d->m_rateFrames;
 

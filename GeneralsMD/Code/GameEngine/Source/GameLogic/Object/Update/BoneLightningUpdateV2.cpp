@@ -215,7 +215,7 @@ void BoneLightningUpdateV2::cacheBones()
 	Int startCount = self->getMultiLogicalBonePosition( d->m_startBonePrefix.str(), MAX_BONE_PAIRS, m_startBonePos, nullptr, FALSE );
 	Int endCount = self->getMultiLogicalBonePosition( d->m_endBonePrefix.str(), MAX_BONE_PAIRS, m_endBonePos, nullptr, FALSE );
 
-	m_pairCount = min( startCount, endCount );
+	m_pairCount = std::min( startCount, endCount );
 
 	DEBUG_ASSERTCRASH( m_pairCount > 0, ( "BoneLightningUpdateV2: no %s01/%s01 bone pair found on %s. Are they listed in ExtraPublicBone?",
 		d->m_startBonePrefix.str(), d->m_endBonePrefix.str(), self->getTemplate()->getName().str() ) );
