@@ -61,6 +61,8 @@
 #include "GameNetwork/GameInfo.h"
 #include "GameNetwork/NetworkDefs.h"
 
+#include <Utility/algorithm_adapter.h>
+
 
 //-------------------------------------------------------------------------------
 // PRIVATE DATA ///////////////////////////////////////////////////////////////////////////////////
@@ -307,7 +309,7 @@ void WaypointMap::update()
 		}
 	}
 
-	m_numStartSpots = max(1, m_numStartSpots);
+	m_numStartSpots = std::max(m_numStartSpots, 1);
 }
 
 const char *const MapCache::m_mapCacheName = "MapCache.ini";
@@ -567,7 +569,7 @@ Bool MapCache::loadMapsFromDisk( const AsciiString &mapDir, Bool isOfficial, Boo
 			continue;
 		}
 
-		mapListChanged |= addMap(mapDir, *filepathIt, filepathLower, fileInfo, isOfficial);
+		mapListChanged |= addMap(mapDir, *filepathIt, FileSystem::normalizePathSeparators(filepathLower), fileInfo, isOfficial);
 	}
 
 	if (clearUnseenMaps(mapDir))
@@ -878,8 +880,8 @@ static Bool addMapCollectionToMapListbox(
 
 #if RTS_ZEROHOUR
 		//Patch 1.03 -- Purposely filter out these broken maps that exist in Generals.
-		if( !asciiMapName.compare( "maps\\armored fury\\armored fury.map" ) ||
-			!asciiMapName.compare( "maps\\scorched earth\\scorched earth.map" ) )
+		if( !asciiMapName.compare( FileSystem::normalizePathSeparators("maps\\armored fury\\armored fury.map") ) ||
+			!asciiMapName.compare( FileSystem::normalizePathSeparators("maps\\scorched earth\\scorched earth.map") ) )
 		{
 			continue;
 		}
@@ -932,7 +934,7 @@ Int populateMapListboxNoReset( GameWindow *listbox, Bool useSystemMaps, Bool isM
 		lbData.battleHonors = new SkirmishBattleHonors;
 
 		lbData.w = lbData.brutalImage ? lbData.brutalImage->getImageWidth() : 10;
-		lbData.w = min(GadgetListBoxGetColumnWidth(listbox, 0), lbData.w);
+		lbData.w = std::min(lbData.w, GadgetListBoxGetColumnWidth(listbox, 0));
 		lbData.h = lbData.w;
 	}
 
@@ -978,7 +980,7 @@ Int populateMapListboxNoReset( GameWindow *listbox, Bool useSystemMaps, Bool isM
 
 		if (lbData.selectionIndex >= bottomIndex)
 		{
-			Int newTop = max( 0, lbData.selectionIndex - max( 1, rowsOnScreen / 2 ) );
+			Int newTop = std::max( lbData.selectionIndex - std::max( rowsOnScreen / 2, 1 ), 0 );
 			//The trouble is that rowsOnScreen/2 can be zero if bottom is 1 and top is zero
 			GadgetListBoxSetTopVisibleEntry( listbox, newTop );
 		}
@@ -1015,17 +1017,8 @@ Bool isValidMap( AsciiString mapName, Bool isMultiplayer )
 		return FALSE;
 	TheMapCache->updateCache();
 
-	mapName.toLower();
-	MapCache::iterator it = TheMapCache->find(mapName);
-	if (it != TheMapCache->end())
-	{
-		if (isMultiplayer == it->second.m_isMultiplayer)
-		{
-			return TRUE;
-		}
-	}
-
-	return FALSE;
+	const MapMetaData *mapData = TheMapCache->findMap(mapName);
+	return mapData != nullptr && isMultiplayer == mapData->m_isMultiplayer;
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -1073,17 +1066,18 @@ Bool isOfficialMap( AsciiString mapName )
 	if(!TheMapCache || mapName.isEmpty())
 		return FALSE;
 	TheMapCache->updateCache();
-	mapName.toLower();
-	MapCache::iterator it = TheMapCache->find(mapName);
-	if (it != TheMapCache->end())
-		return it->second.m_isOfficial;
-	return FALSE;
+	const MapMetaData *mapData = TheMapCache->findMap(mapName);
+	return mapData != nullptr && mapData->m_isOfficial;
 }
 
 
 const MapMetaData *MapCache::findMap(AsciiString mapName)
 {
 	mapName.toLower();
+
+	// TheSuperHackers @bugfix bobtista 14/09/2026 Use the same separators for cache keys and lookups.
+	mapName = FileSystem::normalizePathSeparators(mapName);
+
 	MapCache::iterator it = find(mapName);
 	if (it == end())
 		return nullptr;

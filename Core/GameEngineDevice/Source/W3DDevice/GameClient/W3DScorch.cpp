@@ -25,6 +25,7 @@
 #include "W3DDevice/GameClient/TerrainTex.h"
 #include "W3DDevice/GameClient/WorldHeightMap.h"
 #include "WW3D2/dx8wrapper.h"
+#include "WW3D2/Renderer.h"
 
 namespace
 {
@@ -174,17 +175,17 @@ void W3DScorch::drawScorches(WorldHeightMap& map)
 	{
 		return;
 	}
-	DX8Wrapper::Set_Shader(ShaderClass::_PresetAlphaShader);
-	DX8Wrapper::Set_Texture(0, m_scorchTexture);
+	Renderer::Set_Shader(ShaderClass::_PresetAlphaShader);
+	Renderer::Set_Texture(0, m_scorchTexture);
 
 	// GeneralsMod @bugfix Dimitar 14/12/2026: one draw call per filled buffer (see SCORCH_BUFFER_CHUNKS).
 	for (Int c = 0; c < SCORCH_BUFFER_CHUNKS; ++c)
 	{
 		if (m_chunkNumIndices[c] == 0 || !m_indexScorch[c] || !m_vertexScorch[c])
 			continue;
-		DX8Wrapper::Set_Index_Buffer(m_indexScorch[c], 0);
-		DX8Wrapper::Set_Vertex_Buffer(m_vertexScorch[c]);
-		DX8Wrapper::Draw_Triangles(0, m_chunkNumIndices[c] / 3, 0, m_chunkNumVertices[c]);
+		Renderer::Set_Index_Buffer(m_indexScorch[c], 0);
+		Renderer::Set_Vertex_Buffer(m_vertexScorch[c]);
+		Renderer::Draw_Triangles(0, m_chunkNumIndices[c] / 3, 0, m_chunkNumVertices[c]);
 	}
 }
 

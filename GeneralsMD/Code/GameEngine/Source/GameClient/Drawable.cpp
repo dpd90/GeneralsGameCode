@@ -81,6 +81,8 @@
 
 #include "WW3D2/ww3d.h"
 
+#include <Utility/algorithm_adapter.h>
+
 #define VERY_TRANSPARENT_MATERIAL_PASS_OPACITY (0.001f)
 #define MATERIAL_PASS_OPACITY_FADE_SCALAR (0.8f)
 
@@ -1253,75 +1255,71 @@ void Drawable::updateDrawable(Real timeScale)
 		}
 	}
 
+	if (m_flashCount > 0)
 	{
-
-		if (m_flashCount > 0  && (TheGameClient->getFrame() % DRAWABLE_FRAMES_PER_FLASH) == 0)
+		if (TheGameClient->getFrame() % DRAWABLE_FRAMES_PER_FLASH == 0)
 		{
 			RGBColor tmp;
 			tmp.setFromInt(m_flashColor);
 			colorFlash(&tmp);
-			m_flashCount--;
+			--m_flashCount;
+
+			// TheSuperHackers @bugfix Reset the previous tint status to restore the original color tint from before the flashing.
+			// The color tint may change on the next frame after the last flash, without waiting for the flash to finish.
+			m_prevTintStatus = 0;
 		}
 	}
-
-	//Lets figure out whether we should be changing colors right about now
-	// we'll use an ifelseif ladder since we are scanning bits
-	// GeneralsMod @feature Dimitar 22/10/2026: also re-run the ladder when the blended FRENZY color changed while the
-	// status bits did not (TempWeaponBonusHelper stacking). The ladder keeps its precedence (DISABLED / SUBDUAL first),
-	// and TintEnvelope::play() fades from the current color, so this is a smooth transition, not a pop.
-	if( m_prevTintStatus != m_tintStatus || m_frenzyTintColorDirty )// edge test
+	else
 	{
-		if ( testTintStatus( TINT_STATUS_DISABLED ) )
-		{
-			if (m_colorTintEnvelope == nullptr)
-				m_colorTintEnvelope = newInstance(TintEnvelope);
-			m_colorTintEnvelope->play( &DARK_GRAY_DISABLED_COLOR, 30, 30, SUSTAIN_INDEFINITELY);
-		}
-		else if( testTintStatus(TINT_STATUS_GAINING_SUBDUAL_DAMAGE) )
-		{
-			// Disabled has precedence, so it goes first
-			if (m_colorTintEnvelope == nullptr)
-				m_colorTintEnvelope = newInstance(TintEnvelope);
-			m_colorTintEnvelope->play( &SUBDUAL_DAMAGE_COLOR, 150, 150, SUSTAIN_INDEFINITELY);
-		}
-		else if( testTintStatus(TINT_STATUS_FRENZY) )
-		{
-			// Disabled has precedence, so it goes first
-			if (m_colorTintEnvelope == nullptr)
-				m_colorTintEnvelope = newInstance(TintEnvelope);
+		// TheSuperHackers @tweak Don't apply tint status changes while unit is flashing.
 
-			// GeneralsMod @feature Dimitar 08/09/2026: WeaponBonusUpdateV2 can supply a custom color here instead of
-			// the hardcoded constants below; everything else that sets TINT_STATUS_FRENZY is unaffected.
-			const RGBColor *frenzyColor = m_hasFrenzyTintColorOverride
-				? &m_frenzyTintColorOverride
-				: ( isKindOf( KINDOF_INFANTRY) ? &FRENZY_COLOR_INFANTRY : &FRENZY_COLOR );
-      m_colorTintEnvelope->play( frenzyColor, 30, 30, SUSTAIN_INDEFINITELY);
-
-    }
-//		else if ( testTintStatus( TINT_STATUS_POISONED) )
-//		{
-//			if (m_colorTintEnvelope == nullptr)
-//				m_colorTintEnvelope = newInstance(TintEnvelope);
-//			m_colorTintEnvelope->play( &SICKLY_GREEN_POISONED_COLOR, 30, 30, SUSTAIN_INDEFINITELY);
-//		}
-//		else if ( testTintStatus( TINT_STATUS_IRRADIATED) )
-//		{
-//			if (m_colorTintEnvelope == nullptr)
-//				m_colorTintEnvelope = newInstance(TintEnvelope);
-//			m_colorTintEnvelope->play( &RED_IRRADIATED_COLOR, 30, 30, SUSTAIN_INDEFINITELY);
-//		}
-		else
+		// Lets figure out whether we should be changing colors right about now
+		// we'll use an if-else-if ladder since we are scanning bits
+		// GeneralsMod @feature Dimitar 22/10/2026: also re-run the ladder when the blended FRENZY color changed while the
+		// status bits did not (TempWeaponBonusHelper stacking). The ladder keeps its precedence (DISABLED / SUBDUAL first),
+		// and TintEnvelope::play() fades from the current color, so this is a smooth transition, not a pop.
+		if (m_prevTintStatus != m_tintStatus || m_frenzyTintColorDirty) // edge test
 		{
-			// NO TINTING SHOULD BE PRESENT
 			if (m_colorTintEnvelope == nullptr)
+			{
 				m_colorTintEnvelope = newInstance(TintEnvelope);
-			m_colorTintEnvelope->release(); // head on back to normal, now
-		}
+			}
 
+			// check status in order of priority, starting with disabled
+			if (testTintStatus(TINT_STATUS_DISABLED))
+			{
+				m_colorTintEnvelope->play(&DARK_GRAY_DISABLED_COLOR, 30, 30, SUSTAIN_INDEFINITELY);
+			}
+			else if (testTintStatus(TINT_STATUS_GAINING_SUBDUAL_DAMAGE))
+			{
+				m_colorTintEnvelope->play(&SUBDUAL_DAMAGE_COLOR, 150, 150, SUSTAIN_INDEFINITELY);
+			}
+			else if (testTintStatus(TINT_STATUS_FRENZY))
+			{
+				// GeneralsMod @feature Dimitar 08/09/2026: WeaponBonusUpdateV2 can supply a custom color here instead of
+				// the hardcoded constants; everything else that sets TINT_STATUS_FRENZY is unaffected.
+				const RGBColor *frenzyColor = m_hasFrenzyTintColorOverride
+					? &m_frenzyTintColorOverride
+					: (isKindOf(KINDOF_INFANTRY) ? &FRENZY_COLOR_INFANTRY : &FRENZY_COLOR);
+				m_colorTintEnvelope->play(frenzyColor, 30, 30, SUSTAIN_INDEFINITELY);
+			}
+			//else if (testTintStatus(TINT_STATUS_POISONED))
+			//{
+			//	m_colorTintEnvelope->play(&SICKLY_GREEN_POISONED_COLOR, 30, 30, SUSTAIN_INDEFINITELY);
+			//}
+			//else if (testTintStatus(TINT_STATUS_IRRADIATED))
+			//{
+			//	m_colorTintEnvelope->play(&RED_IRRADIATED_COLOR, 30, 30, SUSTAIN_INDEFINITELY);
+			//}
+			else
+			{
+				m_colorTintEnvelope->release(); // head on back to normal, now
+			}
+
+			m_prevTintStatus = m_tintStatus; // for next frame
+			m_frenzyTintColorDirty = FALSE; ///< GeneralsMod @feature Dimitar 22/10/2026: cleared only when applied, so a change during flashing is applied afterwards
+		}
 	}
-
-	m_prevTintStatus = m_tintStatus;//for next frame
-	m_frenzyTintColorDirty = FALSE;///< GeneralsMod @feature Dimitar 22/10/2026
 
 	if ( obj )
 	{
@@ -2732,7 +2730,7 @@ static Bool computeHealthRegion( const Drawable *draw, IRegion2D& region )
 	healthBoxHeight *= heightScale;
 
 	// do this so health bar doesn't get too skinny or fat after scaling
-	//healthBoxHeight = max(3.0f, healthBoxHeight);
+	//healthBoxHeight = std::max(healthBoxHeight, 3.0f);
 	healthBoxHeight = 3.0f;
 
 	// figure out the final region for the health box
@@ -3926,7 +3924,7 @@ void Drawable::drawHealthBar(const IRegion2D* healthBarRegion)
 ///		Real scale = 1.3f / TheTacticalView->getZoom();
 		Real healthBoxWidth = healthBarRegion->hi.x - healthBarRegion->lo.x;
 
-		Real healthBoxHeight = max(3, healthBarRegion->hi.y - healthBarRegion->lo.y);
+		Real healthBoxHeight = std::max(healthBarRegion->hi.y - healthBarRegion->lo.y, 3);
 		Real healthBoxOutlineSize = 1.0f;
 
 		// draw the health box outline
