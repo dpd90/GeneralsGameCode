@@ -1933,6 +1933,11 @@ Bool ScriptConditions::evaluateSkirmishSpecialPowerIsReady(Parameter *pSkirmishP
 					continue; // can't fire if under construction or disabled.
 				}
 				SpecialPowerModuleInterface *mod = pObj->getSpecialPowerModule(power);
+				// GeneralsMod @bugfix Dimitar 30/11/2026: skip ScriptedSpecialPowerOnly copies (e.g. the one on the A10 itself),
+				// like Player.cpp does for human players. Planes are newer than the Command Center, so the AI used to fire
+				// through them; their USE_OWNER_OBJECT path then spawns fresh planes right next to the target.
+				if (mod && mod->isScriptOnly())
+					continue;
 				if (mod)
 				{
 					if (!TheSpecialPowerStore->canUseSpecialPower(pObj, power)) {
@@ -2319,6 +2324,11 @@ Bool ScriptConditions::evaluateSkirmishCommandButtonIsReady( Parameter * /* pSki
 
 	for (DLINK_ITERATOR<Object> iter = theTeam->iterate_TeamMemberList(); !iter.done(); iter.advance()) {
 		Object *pObj = iter.cur();
+		// GeneralsMod @bugfix Dimitar 08/12/2026: only units that show the button count (an Assault Drone without
+		// Burton has his shield module, but not his buttons). Matches Object::doCommandButton for script commands.
+		if (!pObj->hasCommandButton(commandButton)) {
+			continue;
+		}
 		if (commandButton->getSpecialPowerTemplate()) {
 			if( !pObj->hasSpecialPower( commandButton->getSpecialPowerTemplate()->getSpecialPowerType() ) ) {
 				continue;

@@ -2213,6 +2213,15 @@ UpdateSleepTime JetAIUpdate::update()
 Bool JetAIUpdate::chooseLocomotorSet(LocomotorSetType wst)
 {
 	const JetAIUpdateModuleData* d = getJetAIUpdateModuleData();
+	// GeneralsMod @fix Dimitar 07/12/2026: never swap the locomotor of a dead jet. JetSlowDeathBehavior
+	// makes the jet fall by zeroing lift/turn rate on the locomotor that is current at the moment of
+	// death, but JetAIUpdate::update() keeps running on the dead jet and keeps picking the attacking /
+	// returning set every frame. An Aurora shot down mid-bomb-run (SUPERSONIC) switched to its returning
+	// SLUGGISH set ~AttackLocomotorPersistTime later, got a fresh locomotor with full lift and turn rate,
+	// circled at cruise height and vanished on SlowDeath's DestructionDelay instead of crashing.
+	if (getObject()->isEffectivelyDead())
+		return FALSE;
+
 	if (!getFlag(ALLOW_AIR_LOCO))
 	{
 		wst = LOCOMOTORSET_TAXIING;

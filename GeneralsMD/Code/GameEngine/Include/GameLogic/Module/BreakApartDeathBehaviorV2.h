@@ -146,6 +146,19 @@ public:
 	// BreakApartSubObject root to begin with.
 	BADB_BoneNameVec		m_remainSubObject;
 
+	// GeneralsMod @feature Dimitar 25/11/2026: per-part break chance, same idea as
+	// BreakApartJetSlowDeathBehaviorV2/BreakApartHelicopterSlowDeathBehaviorV2 -- one field per tier,
+	// picked by the same tier index as the root lists above. Every mesh bone in the tier's root
+	// subtrees rolls on its own (deepest first, synced RNG); a part whose roll passes breaks off as
+	// ONE piece together with every part still attached below it that didn't break off on its own
+	// roll. A part that fails its roll and isn't carried by a broken part above it stays on the
+	// RemainPieceOCL remainder. RemainSubObject bones never roll and are never carried (they always
+	// stay on the remainder, as before). Each defaults to 100% (every part breaks off individually --
+	// exactly the pre-chance behavior); at >= 100% no random value is consumed at all.
+	Real								m_breakApartChance;
+	Real								m_overkillBreakApartChance;
+	Real								m_extremeOverkillBreakApartChance;
+
 	// GeneralsMod @fix Dimitar 21/09/2026, redesigned same day to an AND of two independent checks
 	// after the user identified a real gap in EACH check alone:
 	//   - Percentage-of-max-health ALONE (the first fix) misfires the other way: a moderate hit that
@@ -252,7 +265,7 @@ public:
 protected:
 
 	void doPhaseStuff( BreakApartPhaseType phase );
-	void spawnBreakApartDebris( const BADB_BoneNameVec& rootBones, Real force );
+	void spawnBreakApartDebris( const BADB_BoneNameVec& rootBones, Real force, Real chance );
 	Bool isBreakApartActivated() const { return (m_flags & (1<<BREAK_APART_ACTIVATED)) != 0; }
 
 private:

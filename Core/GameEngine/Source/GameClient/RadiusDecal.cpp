@@ -52,7 +52,7 @@ RadiusDecalTemplate::RadiusDecalTemplate() :
 }
 
 // ------------------------------------------------------------------------------------------------
-void RadiusDecalTemplate::createRadiusDecal(const Coord3D& pos, Real radius, const Player* owningPlayer, RadiusDecal& result, Bool allowOffscreenCulling) const
+void RadiusDecalTemplate::createRadiusDecal(const Coord3D& pos, Real radius, const Player* owningPlayer, RadiusDecal& result, Bool allowOffscreenCulling, Bool showInFog) const
 {
 	result.clear();
 
@@ -79,6 +79,7 @@ void RadiusDecalTemplate::createRadiusDecal(const Coord3D& pos, Real radius, con
 		decalInfo.m_sizeX = radius*2;									// world space dimensions
 		decalInfo.m_sizeY = radius*2;									// world space dimensions
 		decalInfo.m_allowOffscreenCulling = allowOffscreenCulling;	// GeneralsMod @feature Dimitar 14/09/2026: see the header declaration's comment
+		decalInfo.m_showInFog = showInFog;	// GeneralsMod @feature Dimitar 14/12/2026: see the header declaration's comment
 
 		result.m_decal = TheProjectedShadowManager->addDecal(&decalInfo);
 		if (result.m_decal)
@@ -284,6 +285,24 @@ void RadiusDecal::setRadius( Real r )
 }
 
 // ------------------------------------------------------------------------------------------------
+// GeneralsMod @feature Dimitar 09/12/2026: see RadiusDecal.h
+void RadiusDecal::setTexture( const AsciiString& textureName )
+{
+	if (m_decal && textureName.isNotEmpty())
+	{
+		m_decal->setDecalTexture(textureName.str());
+	}
+}
+
+// GeneralsMod @feature Dimitar 09/12/2026: see RadiusDecal.h
+void RadiusDecal::preloadTexture( const AsciiString& textureName )
+{
+	if (m_decal && textureName.isNotEmpty())
+	{
+		m_decal->preloadDecalTexture(textureName.str());
+	}
+}
+
 void RadiusDecal::setPosition(const Coord3D& pos)
 {
 	if (m_decal)

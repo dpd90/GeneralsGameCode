@@ -62,6 +62,13 @@ public:
 	void setOpacity( const Real o );
 	void setRadius( const Real r );	///< GeneralsMod @feature Dimitar 12/09/2026: grow/shrink after creation (Shadow already supports runtime resize, see Shadow::setSize()).
 
+	// GeneralsMod @feature Dimitar 09/12/2026: swap the live decal's texture in place (bare name, no
+	// ".tga"), and pre-load a texture so a later swap doesn't hitch on first use. Both are purely
+	// client-side and no-ops when this client holds no local Shadow (e.g. OnlyVisibleToOwningPlayer
+	// hid it from us) -- never affects isEmpty(), so safe to call identically on every client.
+	void setTexture( const AsciiString& textureName );
+	void preloadTexture( const AsciiString& textureName );
+
 	// GeneralsMod @feature Dimitar 12/09/2026: exposes the same OpacityMin/OpacityMax/OpacityThrobTime
 	// sine-throb math already used internally by update() (see RadiusDecal.cpp), but as a pure query
 	// against an arbitrary frame offset instead of always reading TheGameLogic->getFrame() and always
@@ -108,7 +115,9 @@ public:
 	// that must stay visible regardless of the local player's own vision/shroud). Only
 	// DecalUpdateV2 passes TRUE. See Shadow::ShadowTypeInfo::m_allowOffscreenCulling for the full
 	// rationale -- this parameter just forwards into that field.
-	void createRadiusDecal(const Coord3D& pos, Real radius, const Player* owningPlayer, RadiusDecal& result, Bool allowOffscreenCulling = FALSE) const;
+	// GeneralsMod @feature Dimitar 14/12/2026: showInFog (only used with allowOffscreenCulling) keeps the decal visible under fog and
+	// hides it only under black shroud -- see Shadow::ShadowTypeInfo::m_showInFog.
+	void createRadiusDecal(const Coord3D& pos, Real radius, const Player* owningPlayer, RadiusDecal& result, Bool allowOffscreenCulling = FALSE, Bool showInFog = FALSE) const;
 
 	static void parseRadiusDecalTemplate(INI* ini, void *instance, void * store, const void* /*userData*/);
 

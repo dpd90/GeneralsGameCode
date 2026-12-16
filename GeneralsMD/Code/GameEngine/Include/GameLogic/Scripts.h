@@ -62,6 +62,10 @@
 // Skirmish trigger names.
 #define MY_INNER_PERIMETER		"[Skirmish]MyInnerPerimeter"
 #define MY_OUTER_PERIMETER		"[Skirmish]MyOuterPerimeter"
+#define MY_DEFENSIVE_PATH		"[Skirmish]MyDefensivePath"	///< Waypoint alias: base entrance on one of my approach paths (Center/Flank/Backdoor, random).
+#define MY_VANTAGE_POINT		"[Skirmish]MyVantagePoint"	///< Waypoint alias for "move team": high ground overlooking my approach paths, one spot per unit.
+#define SKIRMISH_DRIVE_PREFIX	"[Skirmish]Drive "	///< Unit alias for "team enter": "[Skirmish]Drive <VehicleThing> with <RiderThing>".
+#define SKIRMISH_IN_RANGE_PREFIX	"[Skirmish]InRange "	///< GeneralsMod 11/12/2026: object type alias for "use button on nearest object type": "[Skirmish]InRange <KindOf> <KindOf> ..." -- each member with a ready FIRE_WEAPON button fires at the best enemy within that weapon's range, KindOf tiers in order.
 #define ENEMY_OUTER_PERIMETER "[Skirmish]EnemyOuterPerimeter"
 #define ENEMY_INNER_PERIMETER "[Skirmish]EnemyInnerPerimeter"
 

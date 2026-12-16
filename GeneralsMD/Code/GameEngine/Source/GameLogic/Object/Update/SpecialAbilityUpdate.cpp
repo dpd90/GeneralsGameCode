@@ -551,6 +551,11 @@ Bool SpecialAbilityUpdate::initiateIntentToDoSpecialPower( const SpecialPowerTem
   disableSA = getObject()->findSpecialAbilityUpdate( SPECIAL_BOOBY_TRAP );
   if( disableSA && disableSA != this )
     disableSA->onExit( FALSE );
+  // GeneralsMod @feature Dimitar 29/11/2026: OCLSpecialAbilityUpdateV2 -- starting any other special
+  // ability (e.g. capture building) stops it, and starting it stops the ones listed above.
+  disableSA = getObject()->findSpecialAbilityUpdate( SPECIAL_OCL_ABILITY );
+  if( disableSA && disableSA != this )
+    disableSA->onExit( FALSE );
 
 
   setWakeFrame(getObject(), UPDATE_SLEEP_NONE);
@@ -757,6 +762,9 @@ void SpecialAbilityUpdate::startPacking(Bool success)
   if (success)
   {
     AudioEventRTS event;
+    // GeneralsMod @feature Dimitar 29/11/2026: a subclass may supply its own "task complete" voice
+    // (OCLSpecialAbilityUpdateV2 TaskCompleteSound). Otherwise the vanilla per-type pick below.
+    if( !overrideTaskCompleteSound( event ) )
     switch( data->m_specialPowerTemplate->getSpecialPowerType() )
     {
       //case SPECIAL_HACKER_DISABLE_BUILDING:// Awaiting Mical's new sound

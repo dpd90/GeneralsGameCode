@@ -119,6 +119,11 @@ enum DamageType CPP_11(: Int)
 	DAMAGE_PURE									/*= 50*/,
 	DAMAGE_LIGHTNING							/*= 51*/,
 
+	// GeneralsMod @feature Dimitar 12/12/2026: general-purpose EMP damage type with its own ArmorSet
+	// Percent coefficient and DamageFX entry. Plain hitpoint damage, no special-cased behavior (it does
+	// NOT apply DISABLED_EMP by itself; that still comes from EMPUpdate/LeafletDropBehavior).
+	DAMAGE_EMP									/*= 52*/,
+
 	// Please note: There is a string array DamageTypeFlags::s_bitNameList[]
 
 	DAMAGE_NUM_TYPES
@@ -244,6 +249,16 @@ enum DeathType CPP_11(: Int)
 	DEATH_EXTRA_8		= 19,
 	DEATH_POISONED_GAMMA = 20,
 
+	// GeneralsMod @feature Dimitar 01/12/2026: death from DAMAGE_LIGHTNING (pair with it in the
+	// lightning weapons' DeathType), so DieModules/SlowDeathBehavior can play an electrocution death.
+	DEATH_ELECTROCUTED = 21,
+
+	// GeneralsMod @feature Dimitar 16/12/2026: death from a superweapon-sized blast (nuke / EMP missile
+	// blasts via NeutronMissileSlowDeathBehavior's DeathType, or any Weapon's DeathType), so e.g. a
+	// structure can skip its long death and go instantly. NOTE: DeathTypes lists that name EXPLODED do
+	// not include this automatically -- add SUPERWEAPON_EXPLODED next to EXPLODED where it should match.
+	DEATH_SUPERWEAPON_EXPLODED = 22,
+
 	DEATH_NUM_TYPES
 };
 
@@ -271,6 +286,8 @@ static const char *const TheDeathNames[] =
 	"EXTRA_7",
 	"EXTRA_8",
 	"POISONED_GAMMA",
+	"ELECTROCUTED",	///< GeneralsMod @feature Dimitar 01/12/2026
+	"SUPERWEAPON_EXPLODED",	///< GeneralsMod @feature Dimitar 16/12/2026
 
 	nullptr
 };

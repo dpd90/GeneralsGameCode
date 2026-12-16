@@ -24,121 +24,89 @@
 
 // FILE: DamageOverTimeUpdateV2.h ///////////////////////////////////////////////////////////////////
 //
-//	GeneralsMod @feature Dimitar 15/09/2026, extended 16/09/2026
-//	Generic "damage over time" module: reacts to being hit by a qualifying DamageType
-//	(TriggerDamageTypes below, default NONE +OVERTIME1 -- see the new DAMAGE_OVERTIME1..8 channels in
-//	GameLogic/Damage.h) by dealing Amount (+ Amount% of the triggering hit's own dealt damage) again,
-//	once per DamageType flagged in DealDamageTypes, every Rate frames, for a total of Lifetime frames,
-//	optionally firing Weapon/OCL/FXList (all at our own position) on every one of those ticks. Modeled
-//	directly on the vanilla PoisonedBehavior (same trigger-by-DamageType-in-onDamage / periodic-
-//	UPDATE_SLEEP idiom) crossed with ShieldGeneratorUpdateV2's Weapon/OCL/FXList-fired-at-self
-//	convention, generalized so a modder can point ANY weapon at this effect via TriggerDamageTypes
-//	instead of being hardcoded to one specific flavor (flame/poison) the way the two vanilla modules
-//	are.
+//	GeneralsMod @feature Dimitar 15/09/2026, extended 16/09/2026, reworked 01/12/2026
+//	Generic "damage over time" module: reacts to being hit by a qualifying DamageType (TriggerDamageTypes,
+//	default NONE +OVERTIME1 -- see the DAMAGE_OVERTIME1..8 channels in GameLogic/Damage.h) by firing Weapon
+//	at our own position every Rate frames, for a total of Lifetime frames, optionally also creating OCL /
+//	playing FXList at self on every tick. Modeled on the vanilla PoisonedBehavior trigger-in-onDamage /
+//	periodic UPDATE_SLEEP idiom.
 //
-//	16/09/2026: split what used to be a single dual-purpose "DamageTypes" field into two independent
-//	fields -- TriggerDamageTypes (what starts/refreshes the effect) and DealDamageTypes (what tick
-//	damage is dealt as) -- so the two no longer have to be the same list. Listing more than one type in
-//	DealDamageTypes (e.g. "NONE +ARMOR_PIERCING +FLAME") deals the FULL Amount/Amount% separately as
-//	EACH listed type, every tick -- not split across them -- so a single instance can deal a "mixed"
-//	effect that's independently mitigated by a unit's AP Percent AND its FLAME Percent at once, while
-//	still being triggered by whatever TriggerDamageTypes says (which need not overlap with
-//	DealDamageTypes at all -- e.g. triggered only by OVERTIME1, but always deals ARMOR_PIERCING +
-//	FLAME). Previously tick damage was dealt as a single captured m_triggerType (just whichever type
-//	happened to trigger the effect); that capture is gone now that ticks iterate DealDamageTypes
-//	directly.
+//	01/12/2026 rework -- damage credit via a firing object: every tick, the module spawns FiringObject at our
+//	position, owned by the player of the unit that triggered the effect, fires Weapon from it at its own
+//	position, and destroys it again right away (same frame; destroyed, not killed, so no "unit lost" / death
+//	effects). Because the tick Weapon is fired by an object of the attacker's side standing where we are:
+//	  - the shot's origin, FX, AffectsMask ALLIES/ENEMIES/NEUTRALS and kill score / general skill points all
+//	    work as if the attacker's side fired it from here (an "ENEMIES" area weapon hurts us and our friends);
+//	  - unit XP reaches the triggering unit through the firing object's experience sink (the same mechanism
+//	    Overlord/Helix riders and OCL-created objects use), and the firing object copies the triggering unit's
+//	    veterancy level, so veterancy weapon bonuses apply.
+//	If the triggering unit has died since, ticks still fire for its player (kill score / skill points still
+//	count), there's just no unit to receive XP. If that player has been defeated, ticks stop firing damage.
+//	Credit follows experience sinks: if the triggering hit came from an object that forwards its XP to
+//	someone (another DoT tick's firing object, an OCL-created object, ...), that someone is stored as the
+//	triggering unit. So an area tick Weapon that spreads the effect to nearby units (e.g. a toxic spread)
+//	keeps crediting the original attacker down the whole chain.
 //
-//	Also 16/09/2026: added FireInitially (default No). When Yes, every qualifying hit -- a fresh start
-//	AND a refresh of an already-active effect -- ALSO deals one tick's worth of damage/Weapon/OCL/
-//	FXList immediately, right when it (re)triggers, on top of (not instead of) the normal Rate-cadence
-//	tick already scheduled. Without it, the very first tick doesn't land until Rate frames after the
-//	triggering hit, same as before this field existed. See startOrRefresh()'s own comment for the
-//	one nuance worth knowing: the immediate tick runs synchronously from inside onDamage(), which
-//	itself runs from inside the ORIGINAL hit's own attemptDamage() call -- a nested/reentrant
-//	attemptDamage(), not a new top-level one like a normal scheduled tick gets from update(). This is
-//	safe (ActiveBody::attemptDamage() holds no static/reentrancy-unsafe state and the object's module
-//	list doesn't change during combat), but it does mean any sibling module later in the object's own
-//	module list gets notified of OUR immediate tick's hit before it gets notified of the ORIGINAL
-//	triggering hit that caused it, since our nested call's full module-notify pass completes before
-//	the outer one resumes.
+//	Two independent kinds of tick damage, both credited the same way (through the firing object):
+//	  - Weapon: the tick Weapon, with its own INI damage / radius / DamageType / DeathType. Area weapons hit
+//	    everything around us that their AffectsMask allows (and can spread the effect).
+//	  - Amount / Amount%: dealt to US ONLY, every tick, once per DamageType in DealDamageTypes (each type gets
+//	    the full amount, mitigated by our ArmorSet independently), with DeathType if given, otherwise the
+//	    triggering hit's DeathType.
+//	    Amount% is a fraction of the triggering hit's actually-dealt damage, captured at trigger/refresh time.
+//	    A Weapon can't be told to deal a different amount without engine changes, so this is separate: with
+//	    an area Weapon we take Amount/Amount% PLUS the Weapon's own damage. For "Amount% replaces the weapon
+//	    damage", use a Weapon with no damage radius (it then hits nothing and only plays its FX), or no Weapon.
 //
-//	Why new DamageTypes instead of reusing DAMAGE_FLAME/DAMAGE_POISON: reusing either ties this
-//	effect to their existing ArmorSet/DamageFX resistance tuning and visual baggage (FlammableUpdate's
-//	own "aflame" status/model-burn state, PoisonedBehavior's green tint) that has nothing to do with a
-//	generic overtime strike. DAMAGE_OVERTIME1..8 are clean, mod-owned channels with none of that --
-//	see GameLogic/Damage.h (enum) and GameLogic/System/Damage.cpp (DamageTypeFlags::s_bitNameList[]).
+//	Requirements:
+//	  - FiringObject is required when Weapon or Amount/Amount% is set. Keep it a minimal, harmless template: no model, no
+//	    vision (VisionRange 0), KindOf IGNORED_IN_GUI, nothing on-create. The module itself spawns it MASKED +
+//	    UNSELECTABLE, but anything the template does on creation still happens.
+//	  - The tick Weapon must be instant (no ProjectileObject): its damage has to land before the firing object
+//	    is destroyed. Because it fires from our own position at our own position, WeaponSpeed and
+//	    DamageDealtAtSelfPosition don't matter. A debug build DEBUG_CRASHes (once per module definition) if
+//	    either requirement is broken.
 //
-//	Usage -- give the TARGET object (the thing that should be able to suffer overtime damage) this
-//	module, and give the ATTACKER's Weapon a DamageType matching this module's TriggerDamageTypes:
+//	FireInitially (default No): when Yes, every qualifying hit (fresh start AND refresh) also fires one tick
+//	immediately, on top of the normal Rate cadence. That tick runs from inside the triggering hit's own
+//	attemptDamage() (nested call) -- safe, it just means later sibling modules see our tick's hit before the
+//	original one.
+//
+//	Usage -- give the TARGET object this module, and give the ATTACKER's Weapon a DamageType matching
+//	TriggerDamageTypes:
 //
 //	Behavior = DamageOverTimeUpdateV2 ModuleTag_01
 //	  Lifetime    = 8000              ; total duration of the effect once triggered, in msec
-//	  Rate        = 1000              ; how often (msec) the tick damage/Weapon/OCL/FXList re-fire
-//	  Amount      = 5.0               ; flat damage dealt on every tick
-//	  Amount%     = 10%               ; PLUS this percentage of the triggering hit's own dealt
-//	                                  ; damage (damageInfo->out.m_actualDamageDealt), captured once
-//	                                  ; when the effect starts/refreshes -- not re-measured per tick
-//	  FireInitially = No              ; optional, default No; if Yes, ALSO deals one tick's worth of
-//	                                  ; damage/Weapon/OCL/FXList immediately on every qualifying hit
-//	                                  ; (fresh start or refresh), instead of waiting Rate frames for
-//	                                  ; the first tick to land. See the header comment above for the
-//	                                  ; one nuance (nested attemptDamage()) this implies.
-//	  Weapon      = ...               ; optional; fired at self on every tick (subject to the
-//	                                  ; weapon's own ReadyToFire/ammo/reload state, same as any
-//	                                  ; other "fire at self" module in this mod)
-//	  OCL         = ...               ; optional; created at self on every tick
+//	  Rate        = 1000              ; how often (msec) a tick fires
+//	  Amount      = 5.0               ; optional; flat damage dealt to US every tick
+//	  Amount%     = 10%               ; optional; PLUS this % of the triggering hit's dealt damage (to US only)
+//	  DealDamageTypes = NONE +OVERTIME1   ; DamageType(s) Amount/Amount% is dealt as (default shown); each
+//	                                  ; listed type gets the full amount
+//	  DeathType   = BURNED            ; optional; death type of Amount/Amount% damage, regardless of what
+//	                                  ; triggered us (default: the triggering hit's death type). The Weapon
+//	                                  ; always uses its own DeathType.
+//	  Weapon      = ...               ; optional; instant weapon fired every tick from FiringObject at our
+//	                                  ; position. Also gated by the weapon's own reload/clip state.
+//	  FiringObject = ...              ; required with Weapon or Amount/Amount%; template spawned (and
+//	                                  ; destroyed) every tick, owned by the triggering unit's player, as the
+//	                                  ; source of all tick damage
+//	  FireInitially = No              ; optional; also fire one tick immediately on every qualifying hit
+//	  OCL         = ...               ; optional; created at self on every tick (owned by us)
 //	  FXList      = ...               ; optional; played at self on every tick
-//	  TriggerDamageTypes = NONE +OVERTIME1   ; which incoming DamageTypes start/refresh this effect.
-//	                                  ; Default shown here IS the module's actual default. 8 dedicated
-//	                                  ; channels exist (OVERTIME1..OVERTIME8, see GameLogic/Damage.h)
-//	                                  ; so up to 8 independently-configured instances of this module
-//	                                  ; can coexist on one object without refreshing/clobbering each
-//	                                  ; other -- give each instance a different single channel and a
-//	                                  ; different ModuleTag. Widen to more than one type (e.g.
-//	                                  ; "NONE +OVERTIME1 +FLAME") to also trigger from an existing
-//	                                  ; real DamageType.
-//	  DealDamageTypes    = NONE +OVERTIME1   ; which DamageType(s) tick damage is dealt as -- every
-//	                                  ; flagged type gets the FULL Amount/Amount% each tick (not split
-//	                                  ; across them), each passing through the target's own ArmorSet
-//	                                  ; Percent coefficient for that type independently. Default shown
-//	                                  ; here IS the module's actual default; does NOT have to match
-//	                                  ; TriggerDamageTypes -- e.g. TriggerDamageTypes = NONE +OVERTIME1
-//	                                  ; with DealDamageTypes = NONE +ARMOR_PIERCING +FLAME is a valid,
-//	                                  ; and common, setup (triggered by one channel, deals a mixed
-//	                                  ; real-type effect).
-//	  RequiredKindOf = INFANTRY       ; optional; if set, the TARGET must match at least one listed
-//	                                  ; KindOf to be affected at all (default: no restriction)
-//	  ForbiddenKindOf = INFANTRY      ; optional; if the TARGET matches any listed KindOf, this
-//	                                  ; instance never triggers/refreshes on it (default: none
-//	                                  ; excluded). Lets a DefaultThingTemplate-wide InheritableModule
-//	                                  ; instance exclude whole unit categories (e.g. INFANTRY) without
-//	                                  ; a RemoveModule on every excluded object individually.
+//	  TriggerDamageTypes = NONE +OVERTIME1   ; which incoming DamageTypes start/refresh this effect (this IS
+//	                                  ; the default). Give up to 8 instances on one object different single
+//	                                  ; OVERTIME channels (and ModuleTags) so they don't refresh each other.
+//	  RequiredKindOf = INFANTRY       ; optional; TARGET must match at least one listed KindOf
+//	  ForbiddenKindOf = INFANTRY      ; optional; TARGET must match none of these
 //	End
 //
-//	Every tick is dealt once per DamageType flagged in DealDamageTypes (NOT DAMAGE_UNRESISTABLE) --
-//	each flagged type gets the full Amount/Amount% independently, so it passes through the target's
-//	own ArmorSet Percent coefficient for that type exactly like any other hit of that type would. This
-//	is what makes overtime damage scale with armor: give a unit's Armor template a reduced (or
-//	increased) Percent for OVERTIME3, say, and both the initial hit AND every subsequent tick are
-//	affected by it identically -- and it's also what lets a single instance deal a genuinely mixed
-//	effect (DealDamageTypes = NONE +ARMOR_PIERCING +FLAME deals full Amount as BOTH types, every tick,
-//	each mitigated independently). The obvious risk -- a tick's own damage re-triggering/refreshing us
-//	forever, if a type in DealDamageTypes also happens to be flagged in TriggerDamageTypes -- is closed
-//	by m_dealingTick, a reentrancy flag set for the duration of the whole tick-dealing loop in
-//	update(); onDamage() ignores anything that arrives while it's set (this guards THIS instance
-//	against itself only -- a different DamageOverTimeUpdateV2 instance on the same object that also
-//	watches one of our dealt types is a separate, deliberately out-of-scope case; the intended 3
-//	KindOf x 8 OVERTIME-channel usage pattern, see the project checklist doc, never puts two instances
-//	watching the same channel on one object in the first place). Getting hit again by a qualifying
-//	DamageType (from an outer, non-self source) while already active is a REFRESH, not a stack:
-//	Amount/Amount% is recaptured from the newest qualifying hit, Lifetime restarts from now, but the
-//	in-progress Rate cadence is preserved (same "don't push the next tick further out" logic
-//	PoisonedBehavior::startPoisonedEffects() uses). Being healed (onHealing) cancels the effect
-//	outright, same as PoisonedBehavior.
+//	If the tick Weapon's own DamageType is also in TriggerDamageTypes, its hit on US would refresh the effect
+//	forever -- m_dealingTick ignores every hit that arrives while our own tick is being fired (works because
+//	the Weapon is instant). Other units hit by the same tick are NOT guarded -- that's how spreading works. A refresh recaptures the triggering unit and restarts Lifetime but keeps the
+//	in-progress Rate cadence (same as PoisonedBehavior). Being healed cancels the effect.
 //
-//	Intended to be usable from DefaultThingTemplate (wrapped in InheritableModule) so any unit in the
-//	game CAN be hit with this, while staying completely inert (no per-frame ticking at all -- see the
-//	constructor's UPDATE_SLEEP_FOREVER) until something actually deals it OVERTIME-flagged damage.
+//	Usable from DefaultThingTemplate (wrapped in InheritableModule): completely inert (UPDATE_SLEEP_FOREVER)
+//	until hit by a qualifying DamageType.
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
 #pragma once
@@ -159,17 +127,20 @@ class DamageOverTimeUpdateV2ModuleData : public UpdateModuleData
 public:
 
 	UnsignedInt										m_lifetimeFrames;			///< total duration of the effect once triggered/refreshed
-	UnsignedInt										m_rateFrames;					///< how often the tick damage/Weapon/OCL/FXList re-fire
-	Real													m_amount;							///< flat damage dealt on every tick
-	Real													m_amountPercent;			///< PLUS this fraction (0.10 for "10%") of the triggering hit's own dealt damage, captured once per trigger/refresh
-	Bool													m_fireInitially;			///< if TRUE, ALSO deal one tick's worth of damage/Weapon/OCL/FXList immediately on every qualifying hit (start or refresh), instead of waiting Rate frames for the first tick; default FALSE
-	const WeaponTemplate*				m_weaponTemplate;			///< optional; fired at our own position on every tick. nullptr if not given in INI.
+	UnsignedInt										m_rateFrames;					///< how often a tick fires
+	Bool													m_fireInitially;			///< if TRUE, also fire one tick immediately on every qualifying hit (start or refresh); default FALSE
+	Real													m_amount;							///< flat damage dealt to us every tick
+	Real													m_amountPercent;			///< PLUS this fraction of the triggering hit's dealt damage, captured at trigger/refresh
+	DamageTypeFlags								m_dealDamageTypes;		///< DamageType(s) Amount/Amount% is dealt as, full amount each; default NONE +OVERTIME1
+	DeathType											m_deathType;					///< death type of Amount/Amount% damage; DEATH_NUM_TYPES (default) = use the triggering hit's
+	const WeaponTemplate*				m_weaponTemplate;			///< fired every tick from m_firingObjectName at our position; nullptr = no tick damage
+	AsciiString										m_firingObjectName;		///< template spawned every tick (on the triggering unit's player's team) to fire m_weaponTemplate; required with Weapon
+	mutable Bool									m_validated;					///< runtime-only: requirements already checked once for this module definition (see constructor)
 	const ObjectCreationList*		m_ocl;								///< optional; created at our own position on every tick
 	const FXList*									m_fxList;							///< optional; played at our own position on every tick
-	DamageTypeFlags								m_triggerDamageTypes;	///< which incoming DamageTypes start/refresh this effect; default NONE +OVERTIME1. Independent of m_dealDamageTypes -- does not have to overlap with it
-	DamageTypeFlags								m_dealDamageTypes;		///< which DamageType(s) tick damage is dealt as -- each flagged type gets the full Amount/Amount%, independently, every tick; default NONE +OVERTIME1. Independent of m_triggerDamageTypes -- does not have to overlap with it
-	KindOfMaskType								m_requiredKindOf;			///< if any bits set, the TARGET must match at least one to be affected; empty (default) = no restriction
-	KindOfMaskType								m_forbiddenKindOf;		///< if the TARGET matches any bit set here, this effect never triggers/refreshes on it; empty (default) = no exclusion
+	DamageTypeFlags								m_triggerDamageTypes;	///< which incoming DamageTypes start/refresh this effect; default NONE +OVERTIME1
+	KindOfMaskType								m_requiredKindOf;			///< if any bits set, the TARGET must match at least one to be affected
+	KindOfMaskType								m_forbiddenKindOf;		///< if the TARGET matches any bit set here, this effect never triggers on it
 
 	DamageOverTimeUpdateV2ModuleData();
 
@@ -210,18 +181,18 @@ protected:
 	void startOrRefresh( const DamageInfo *damageInfo );
 	void stopEffect();
 	UpdateSleepTime calcSleepTime();
-	void dealTickDamage();	///< deals one tick's worth of damage (once per DealDamageTypes flag); shared by update()'s normal cadence and startOrRefresh()'s FireInitially immediate tick
-	void fireTickEffects();	///< fires Weapon/OCL/FXList at self; called once per tick from update() (and from startOrRefresh() when FireInitially)
+	void fireTick();	///< one tick: fireTickDamage() + OCL/FXList at self
+	void fireTickDamage();	///< spawns FiringObject for the triggering unit's player; deals Amount/Amount% to us and fires Weapon from it; destroys it
 
 private:
 
 	UnsignedInt		m_tickFrame;		///< absolute frame of the next tick; 0 = not currently active
 	UnsignedInt		m_stopFrame;		///< absolute frame the effect ends; 0 = not currently active
-	Real					m_tickAmount;		///< damage dealt on every tick, captured at trigger/refresh time (Amount + Amount% * triggering hit's dealt damage)
-	ObjectID			m_sourceID;			///< source of the triggering hit, credited on every tick (for XP/kill credit)
-	DeathType			m_deathType;		///< death type of the triggering hit, used if a tick kills us
-	Bool					m_dealingTick;	///< TRUE only during the tick-dealing loop in dealTickDamage() -- lets onDamage() tell a self-inflicted tick apart from a genuine new hit, in case a type in DealDamageTypes is also flagged in TriggerDamageTypes
+	Real					m_tickAmount;		///< Amount + Amount% * triggering hit's dealt damage, captured at trigger/refresh time
+	DeathType			m_deathType;		///< death type of the triggering hit, used for Amount/Amount% damage unless the DeathType field is set
+	ObjectID			m_sourceID;			///< the unit that triggered (or last refreshed) the effect -- gets the XP; already resolved through experience sinks
+	Int						m_sourcePlayerIndex;	///< that unit's player at trigger time (-1 = unknown) -- owns the firing object, even after the unit has died
+	Bool					m_dealingTick;	///< TRUE only while fireTick() fires the Weapon -- lets onDamage() ignore our own tick's hit on us
 	Weapon*				m_weapon;				///< allocated from m_weaponTemplate in the constructor; nullptr if none given
 
 };
-

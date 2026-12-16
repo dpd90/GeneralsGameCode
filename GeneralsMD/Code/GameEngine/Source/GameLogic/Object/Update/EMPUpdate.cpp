@@ -228,6 +228,14 @@ void EMPUpdate::doDisableAttack()
 				}
 			}
 
+			// GeneralsMod @bugfix Dimitar 12/12/2026: EMP_HARDENED objects are skipped entirely (no disable,
+			// no disable particle FX), whether airborne or on the ground. Object::setDisabledUntil() also
+			// guards this for every other DISABLED_EMP source.
+			if( curVictim->isKindOf( KINDOF_EMP_HARDENED ) )
+			{
+				continue;
+			}
+
 
 
 

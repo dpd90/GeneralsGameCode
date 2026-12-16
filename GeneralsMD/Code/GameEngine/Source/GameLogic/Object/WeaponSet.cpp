@@ -126,6 +126,7 @@ void WeaponTemplateSet::clear()
 {
 	m_isReloadTimeShared = false;
 	m_isWeaponLockSharedAcrossSets = FALSE;
+	m_sharedClipSlots = 0;	// GeneralsMod @feature Dimitar 11/12/2026
 	m_types.clear();
 	for (int i = 0; i < WEAPONSLOT_COUNT; ++i)
 	{
@@ -181,6 +182,7 @@ void WeaponTemplateSet::parseWeaponTemplateSet( INI* ini, const ThingTemplate* t
 		{ "PreferredAgainst", WeaponTemplateSet::parsePreferredAgainst, nullptr, 0 },
 		{ "ShareWeaponReloadTime", INI::parseBool, nullptr, offsetof( WeaponTemplateSet, m_isReloadTimeShared ) },
 		{ "WeaponLockSharedAcrossSets", INI::parseBool, nullptr, offsetof( WeaponTemplateSet, m_isWeaponLockSharedAcrossSets ) },
+		{ "ShareWeaponClip", INI::parseBitString32, TheWeaponSlotTypeNames, offsetof( WeaponTemplateSet, m_sharedClipSlots ) },	// GeneralsMod @feature Dimitar 11/12/2026
 		{ nullptr, nullptr, nullptr, 0 }
 	};
 

@@ -132,6 +132,7 @@ const char* const SpecialPowerMaskType::s_bitNameList[] =
 	"SPECIAL_SWITCH_STATE",
 	"SPECIAL_SHIELD_GENERATOR",
 	"SPECIAL_BUILD_TIME_MODIFIER", ///< GeneralsMod @feature Dimitar 10/11/2026
+	"SPECIAL_OCL_ABILITY", ///< GeneralsMod @feature Dimitar 28/11/2026
 
 	nullptr
 };

@@ -1371,6 +1371,20 @@ void W3DModelDraw::showSubObject( const AsciiString& name, Bool show )
 	}
 }
 
+//-------------------------------------------------------------------------------------------------
+// GeneralsMod @feature Dimitar 02/12/2026: remove a sub-object name from the persistent show/hide
+// list, e.g. when a new render object no longer has that mesh (would otherwise assert in updateSubObjects)
+void W3DModelDraw::forgetSubObject( const AsciiString& name )
+{
+	for( std::vector<ModelConditionInfo::HideShowSubObjInfo>::iterator it = m_subObjectVec.begin(); it != m_subObjectVec.end(); )
+	{
+		if( stricmp( it->subObjName.str(), name.str() ) == 0 )
+			it = m_subObjectVec.erase( it );
+		else
+			++it;
+	}
+}
+
 
 
 //-------------------------------------------------------------------------------------------------
@@ -3406,20 +3420,23 @@ void W3DModelDraw::replaceIndicatorColor(Color color)
 	if (!getW3DModelDrawModuleData()->m_okToChangeModelColor)
 		return;
 
+	// GeneralsMod @bugfix Dimitar 06/12/2026: remember the color even while the module shows no model
+	// (e.g. production lights with a Model = None idle state). The color is set when the drawable is bound
+	// to its object, before any model exists; previously it was dropped, so the model created later was
+	// never house colored (white HOUSECOLOR/HOUSEFX meshes).
+	Int newColor = (color == 0) ? 0 : (color | 0xFF000000);
+	if (newColor == m_hexColor)
+		return;
+	m_hexColor = newColor;
+
 	if (getRenderObject())
 	{
-		Int newColor = (color == 0) ? 0 : (color | 0xFF000000);
-		if (newColor != m_hexColor)
-		{
-			m_hexColor = newColor;
-
-			// set these to nullptr to force a regen of everything in setModelState.
-			const ModelConditionInfo* tmp = m_curState;
-			m_curState = nullptr;
-			m_nextState = nullptr;
-			m_nextStateAnimLoopDuration = NO_NEXT_DURATION;
-			setModelState(tmp);
-		}
+		// set these to nullptr to force a regen of everything in setModelState.
+		const ModelConditionInfo* tmp = m_curState;
+		m_curState = nullptr;
+		m_nextState = nullptr;
+		m_nextStateAnimLoopDuration = NO_NEXT_DURATION;
+		setModelState(tmp);
 	}
 }
 

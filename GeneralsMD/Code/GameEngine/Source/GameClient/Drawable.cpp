@@ -1132,7 +1132,20 @@ void Drawable::setEffectiveOpacity( Real pulseFactor, Real explicitOpacity /* = 
 
 	Real pf = MIN(1.0f, MAX(0.0f, pulseFactor));
 
-	Real pulseMargin = (1.0f - m_stealthOpacity);
+	// GeneralsMod @feature 15/12/2026: for the owner/ally stealth look the pulse goes from FriendlyOpacityMin up to
+	// FriendlyOpacityMax (was always up to 100%, FriendlyOpacityMax was ignored). Every other look still pulses up to
+	// 100% (an enemy-detected object has m_stealthOpacity 1, so it stays fully opaque). Disguised objects drive their
+	// opacity directly and are left alone.
+	Real pulseTop = 1.0f;
+	if( m_stealthLook == STEALTHLOOK_VISIBLE_FRIENDLY || m_stealthLook == STEALTHLOOK_VISIBLE_FRIENDLY_DETECTED )
+	{
+		const Object *obj = getObject();
+		const StealthUpdate *stealth = obj ? obj->getStealth() : nullptr;
+		if( stealth && !stealth->isDisguised() )
+			pulseTop = MIN( 1.0f, MAX( m_stealthOpacity, stealth->getFriendlyOpacityMax() ) );
+	}
+
+	Real pulseMargin = (pulseTop - m_stealthOpacity);
 	Real pulseAmount = pulseMargin * pf;
 
 	m_effectiveStealthOpacity = m_stealthOpacity + pulseAmount;
@@ -2584,9 +2597,9 @@ void Drawable::setStealthLook(StealthLookType look)
 				m_stealthOpacity = opacity;	// make as partially transparent as this while pulsing
 				m_hiddenByStealth = false;
 
-			/** @todo srj -- evil hack here... this whole heat-vision thing is fucked.
-				don't want it on mines but no good way to do that. hack for now. */
-				if (look == STEALTHLOOK_VISIBLE_FRIENDLY_DETECTED && !isKindOf(KINDOF_MINE))
+				// GeneralsMod @bugfix Dimitar 16/12/2026: removed the stock KINDOF_MINE exception -- detected mines
+				// get the heat-vision (yellow) pass like every other stealthed object.
+				if (look == STEALTHLOOK_VISIBLE_FRIENDLY_DETECTED)
 					m_secondMaterialPassOpacity = 1.0f;
 				else
 					m_secondMaterialPassOpacity = 0.0f;
@@ -2602,12 +2615,8 @@ void Drawable::setStealthLook(StealthLookType look)
 			// this is for the non-controllingplayer that can see me anyway
 			case STEALTHLOOK_VISIBLE_DETECTED:
 				m_hiddenByStealth = false;// let the scene omit the first drawing pass
-				/** @todo srj -- evil hack here... this whole heat-vision thing is fucked.
-					don't want it on mines but no good way to do that. hack for now. */
-				if (isKindOf(KINDOF_MINE))
-					m_secondMaterialPassOpacity = 0.0f;
-				else
-					m_secondMaterialPassOpacity = 1.0f;// Draw() will fade until it is set to 1 again
+				// GeneralsMod @bugfix Dimitar 16/12/2026: removed the stock KINDOF_MINE exception (see above).
+				m_secondMaterialPassOpacity = 1.0f;// Draw() will fade until it is set to 1 again
 				break;
 
 			case STEALTHLOOK_INVISIBLE:
@@ -3928,8 +3937,73 @@ void Drawable::drawHealthBar(const IRegion2D* healthBarRegion)
 		TheDisplay->drawFillRect( healthBarRegion->lo.x + 1, healthBarRegion->lo.y + 1,
 															(healthBoxWidth - 2) * healthRatio, healthBoxHeight - 2,
 															color );
+
+		// GeneralsMod @feature Dimitar 15/12/2026: shield bar, directly under the health bar
+		drawShieldBar( obj, healthBarRegion->lo.x, healthBarRegion->lo.y + (Int)healthBoxHeight,
+									 (Int)healthBoxWidth, (Int)healthBoxHeight );
 	}
 
+}
+
+//-------------------------------------------------------------------------------------------------
+/** GeneralsMod @feature Dimitar 15/12/2026: shield bar. A thin bar under the health bar, shown
+	* whenever the health bar is (selected / moused over). Asks the object's behavior modules for
+	* ShieldDisplayInfo; the first one that answers is drawn.
+	*   - up:       light gray, length = shield left
+	*   - disabled: gray-blue, length = shield left (paused)
+	*   - cooldown: dark gray, fills up as the cooldown runs out */
+//-------------------------------------------------------------------------------------------------
+void Drawable::drawShieldBar( const Object *obj, Int x, Int y, Int width, Int healthBoxHeight )
+{
+	if( obj == nullptr || width <= 2 )
+		return;
+
+	ShieldDisplayInfo info;
+	Bool found = FALSE;
+	for( BehaviorModule** m = obj->getBehaviorModules(); *m; ++m )
+	{
+		if( (*m)->getShieldDisplayInfo( info ) )
+		{
+			found = TRUE;
+			break;
+		}
+	}
+	if( !found )
+		return;
+
+	Real ratio = info.ratio;
+	if( ratio < 0.0f )
+		ratio = 0.0f;
+	else if( ratio > 1.0f )
+		ratio = 1.0f;
+
+	Color color, outlineColor;
+	switch( info.state )
+	{
+		case ShieldDisplayInfo::SHIELD_COOLDOWN:
+			color =        GameMakeColor(  85,  85,  85, 255 );
+			outlineColor = GameMakeColor(  40,  40,  40, 255 );
+			break;
+		case ShieldDisplayInfo::SHIELD_DISABLED:
+			color =        GameMakeColor( 120, 150, 200, 255 );
+			outlineColor = GameMakeColor(  60,  75, 100, 255 );
+			break;
+		case ShieldDisplayInfo::SHIELD_ACTIVE:
+		default:
+			color =        GameMakeColor( 205, 205, 205, 255 );
+			outlineColor = GameMakeColor( 100, 100, 100, 255 );
+			break;
+	}
+
+	// a bit thinner than the health bar, but never below 3 px (1 px outline + 1 px fill + 1 px outline)
+	Int height = (healthBoxHeight * 3) / 5;
+	if( height < 3 )
+		height = 3;
+
+	TheDisplay->drawOpenRect( x, y, width, height, 1.0f, outlineColor );
+
+	if( ratio > 0.0f )
+		TheDisplay->drawFillRect( x + 1, y + 1, (width - 2) * ratio, height - 2, color );
 }
 
 //-------------------------------------------------------------------------------------------------

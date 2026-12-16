@@ -421,6 +421,33 @@ void ScriptActions::doMoveToWaypoint(const AsciiString& team, const AsciiString&
 #else
 		theTeam->getTeamAsAIGroup(theGroup.Peek());
 #endif
+		if (waypoint == MY_VANTAGE_POINT) {
+			// Skirmish alias: each member goes to its own high-ground spot overlooking our approach paths
+			// (best spots first, starting at a random one). No high ground on this map: a base entrance.
+			Player *player = theTeam->getControllingPlayer();
+			if (!player) {
+				return;
+			}
+			const Int MAX_SPOTS = 6;
+			Coord3D spots[MAX_SPOTS];
+			Int numSpots = player->computeVantagePositions(spots, MAX_SPOTS);
+			Int next = numSpots > 1 ? GameLogicRandomValue(0, numSpots < 3 ? numSpots - 1 : 2) : 0;
+			for (DLINK_ITERATOR<Object> iter = theTeam->iterate_TeamMemberList(); !iter.done(); iter.advance()) {
+				Object *member = iter.cur();
+				if (!member || member->isEffectivelyDead() || !member->getAI()) {
+					continue;
+				}
+				Coord3D destination;
+				if (numSpots > 0) {
+					destination = spots[next % numSpots];
+					++next;
+				} else if (!player->computeDefensivePathPosition(&destination)) {
+					continue;
+				}
+				member->getAI()->aiMoveToPosition( &destination, CMD_FROM_SCRIPT );
+			}
+			return;
+		}
 		Waypoint *way = TheTerrainLogic->getWaypointByName(waypoint);
 		if (way) {
 			Coord3D destination = *way->getLocation();
@@ -1554,10 +1581,112 @@ void ScriptActions::doNamedEnterNamed(const AsciiString& unitSrcName, const Asci
 //-------------------------------------------------------------------------------------------------
 /** doTeamEnterNamed */
 //-------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------
+/** Skirmish helper for TEAM_ENTER_NAMED with the unit alias "[Skirmish]Drive <Vehicle> with <Rider>":
+	* every member of the team that is a <Rider> (and isn't inside something already, or on its way to a
+	* <Vehicle>) boards the nearest <Vehicle> of the same team that doesn't carry a <Rider> yet.
+	* Rider-change vehicles (RiderChangeContainV2) accept a new rider while full and kick the old one out,
+	* so e.g. Burton can take over an Assault Drone that came out of the factory with a Missile Defender. */
+static void doTeamDriveVehicles( Team *team, const AsciiString& spec )
+{
+	const char *rest = spec.str() + strlen( SKIRMISH_DRIVE_PREFIX );
+	const char *with = strstr( rest, " with " );
+	if( !with )
+	{
+		DEBUG_CRASH( ("Script unit alias '%s' must look like \"%s<Vehicle> with <Rider>\"", spec.str(), SKIRMISH_DRIVE_PREFIX) );
+		return;
+	}
+	AsciiString vehicleName, riderName;
+	vehicleName.set( rest );
+	vehicleName.truncateBy( (Int)strlen( with ) );
+	vehicleName.trim();
+	riderName.set( with + 6 );
+	riderName.trim();
+	const ThingTemplate *vehicleT = TheThingFactory->findTemplate( vehicleName );
+	const ThingTemplate *riderT = TheThingFactory->findTemplate( riderName );
+	if( !vehicleT || !riderT )
+	{
+		return;
+	}
+
+	std::vector<Object *> vehicles;
+	for( DLINK_ITERATOR<Object> iter = team->iterate_TeamMemberList(); !iter.done(); iter.advance() )
+	{
+		Object *obj = iter.cur();
+		if( !obj || obj->isEffectivelyDead() || !obj->getTemplate()->isEquivalentTo( vehicleT ) )
+			continue;
+		ContainModuleInterface *contain = obj->getContain();
+		if( !contain )
+			continue;
+		Bool hasRider = FALSE;
+		const ContainedItemsList *items = contain->getContainedItemsList();
+		if( items )
+		{
+			for( ContainedItemsList::const_iterator it = items->begin(); it != items->end(); ++it )
+			{
+				if( *it && (*it)->getTemplate()->isEquivalentTo( riderT ) )
+					hasRider = TRUE;
+			}
+		}
+		if( !hasRider )
+			vehicles.push_back( obj );
+	}
+
+	for( DLINK_ITERATOR<Object> iter = team->iterate_TeamMemberList(); !iter.done(); iter.advance() )
+	{
+		Object *rider = iter.cur();
+		if( !rider || rider->isEffectivelyDead() || rider->isContained() || !rider->getTemplate()->isEquivalentTo( riderT ) )
+			continue;
+		AIUpdateInterface *ai = rider->getAI();
+		if( !ai )
+			continue;
+
+		// Already walking to one of the vehicles: don't re-issue the order every time the script runs.
+		Object *goal = ai->getGoalObject();
+		Bool alreadyGoing = FALSE;
+		for( size_t v = 0; v < vehicles.size(); ++v )
+		{
+			if( vehicles[v] == goal )
+			{
+				vehicles.erase( vehicles.begin() + v );
+				alreadyGoing = TRUE;
+				break;
+			}
+		}
+		if( alreadyGoing )
+			continue;
+
+		Int best = -1;
+		Real bestDistSqr = 0.0f;
+		for( size_t v = 0; v < vehicles.size(); ++v )
+		{
+			if( !vehicles[v]->getContain()->isValidContainerFor( rider, FALSE ) )
+				continue;
+			Real distSqr = ThePartitionManager->getDistanceSquared( rider, vehicles[v], FROM_CENTER_2D );
+			if( best < 0 || distSqr < bestDistSqr )
+			{
+				best = (Int)v;
+				bestDistSqr = distSqr;
+			}
+		}
+		if( best < 0 )
+			continue;
+
+		ai->aiEnter( vehicles[best], CMD_FROM_SCRIPT );
+		vehicles.erase( vehicles.begin() + best );
+	}
+}
+
 void ScriptActions::doTeamEnterNamed(const AsciiString& teamName, const AsciiString& unitDestName)
 {
 	Team *theSrcTeam = TheScriptEngine->getTeamNamed( teamName );
 	if (!theSrcTeam) {
+		return;
+	}
+
+	if( unitDestName.startsWith( SKIRMISH_DRIVE_PREFIX ) )
+	{
+		doTeamDriveVehicles( theSrcTeam, unitDestName );
 		return;
 	}
 
@@ -4259,6 +4388,11 @@ void ScriptActions::doSkirmishFireSpecialPowerAtMostCost( const AsciiString &pla
 					continue;
 
 				SpecialPowerModuleInterface *mod = pObj->getSpecialPowerModule(power);
+				// GeneralsMod @bugfix Dimitar 30/11/2026: skip ScriptedSpecialPowerOnly copies (e.g. the one on the A10 itself),
+				// like Player.cpp does for human players. Planes are newer than the Command Center, so the AI used to fire
+				// through them; their USE_OWNER_OBJECT path then spawns fresh planes right next to the target.
+				if (mod && mod->isScriptOnly())
+					continue;
 				if (mod)
 				{
 					if( !mod->isReady() )
@@ -4533,17 +4667,52 @@ void ScriptActions::doTeamUseCommandButtonAbilityAtWaypoint( const AsciiString& 
 		return;
 	}
 
-	Waypoint *pWaypoint = TheTerrainLogic->getWaypointByName( waypoint );
-	if( !pWaypoint )
-	{
-		return;
-	}
-
 	const CommandButton *commandButton = TheControlBar->findCommandButton( ability );
 	if( !commandButton )
 	{
 		return;
 	}
+
+	if( waypoint == MY_DEFENSIVE_PATH )
+	{
+		// Skirmish alias: each member that actually has this button in its command set gets its own spot
+		// at our base edge on one of our approach paths (e.g. Rangers laying traps). Members without the
+		// button are left alone, so the rest of a mixed team doesn't fire its weapons at the ground.
+		Player *player = theTeam->getControllingPlayer();
+		if( !player )
+		{
+			return;
+		}
+		for( DLINK_ITERATOR<Object> iter = theTeam->iterate_TeamMemberList(); !iter.done(); iter.advance() )
+		{
+			Object *member = iter.cur();
+			if( !member || member->isEffectivelyDead() )
+				continue;
+			const CommandSet *set = TheControlBar->findCommandSet( member->getCommandSetString() );
+			if( !set )
+				continue;
+			Bool hasButton = FALSE;
+			for( Int buttonIndex = 0; buttonIndex < MAX_COMMANDS_PER_SET && !hasButton; buttonIndex++ )
+			{
+				hasButton = ( set->getCommandButton( buttonIndex ) == commandButton );
+			}
+			if( !hasButton )
+				continue;
+			Coord3D memberPos;
+			if( player->computeDefensivePathPosition( &memberPos ) )
+			{
+				member->doCommandButtonAtPosition( commandButton, &memberPos, CMD_FROM_SCRIPT );
+			}
+		}
+		return;
+	}
+
+	Waypoint *pWaypoint = TheTerrainLogic->getWaypointByName( waypoint );
+	if( !pWaypoint )
+	{
+		return;
+	}
+	Coord3D targetPos = *pWaypoint->getLocation();
 
 
 	AIGroupPtr theGroup = TheAI->createGroup();
@@ -4557,7 +4726,7 @@ void ScriptActions::doTeamUseCommandButtonAbilityAtWaypoint( const AsciiString& 
 #else
 	theTeam->getTeamAsAIGroup(theGroup.Peek());
 #endif
-	theGroup->groupDoCommandButtonAtPosition( commandButton, pWaypoint->getLocation(), CMD_FROM_SCRIPT );
+	theGroup->groupDoCommandButtonAtPosition( commandButton, &targetPos, CMD_FROM_SCRIPT );
 }
 
 
@@ -5895,6 +6064,225 @@ void ScriptActions::doTeamUseCommandButtonOnNearestBuildingClass( const AsciiStr
 //-------------------------------------------------------------------------------------------------
 /** doTeamUseCommandButtonOnNearestObjectType */
 //-------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------
+// GeneralsMod @feature Dimitar 11/12/2026: "[Skirmish]InRange <KindOf> <KindOf> ..." object type alias for
+// TEAM_ALL_USE_COMMANDBUTTON_ON_NEAREST_OBJECTTYPE, for FIRE_WEAPON + NEED_TARGET_POS buttons (e.g. the
+// Subduer's Static Burst). Per member, not from the team center, and never chasing anything:
+//  - only members that show the button and whose weapon in the button's slot is READY_TO_FIRE (reloaded);
+//  - candidates: alive, attackable enemies within that weapon's attack range (and beyond its minimum range);
+//  - KindOf tiers in the given order (e.g. HUGE_VEHICLE VEHICLE INFANTRY), nearest within the first tier
+//    that has one;
+//  - skipped if our own or allied objects (other than the shooter) are within the weapon's primary damage
+//    radius of the target.
+// The member locks the slot and fires one clip at the target's position (CMD_FROM_AI). Once it's idle again
+// it gets back what it was doing (hunt, attack-move / move, guard, waypoint path) so the shot doesn't take
+// it out of the team's attack.
+//-------------------------------------------------------------------------------------------------
+namespace
+{
+	struct InRangeResume
+	{
+		StateID state;
+		Coord3D goalPos;
+		Bool hasGoalPos;
+		const Waypoint *nextWaypoint;
+		UnsignedInt firedFrame;
+	};
+	typedef std::map<ObjectID, InRangeResume> InRangeResumeMap;
+	InRangeResumeMap s_inRangeResume;
+	const UnsignedInt IN_RANGE_RESUME_TIMEOUT = LOGICFRAMES_PER_SECOND * 15;
+}
+
+static void inRangeRememberState( Object *member, AIUpdateInterface *ai )
+{
+	InRangeResume r;
+	r.state = ai->getCurrentStateID();
+	const Coord3D *goal = ai->getGoalPosition();
+	r.hasGoalPos = goal && (goal->x != 0.0f || goal->y != 0.0f);
+	if( r.hasGoalPos )
+		r.goalPos = *goal;
+	else
+		r.goalPos.zero();
+	r.nextWaypoint = nullptr;
+	const Waypoint *done = ai->getCompletedWaypoint();
+	if( done )
+		r.nextWaypoint = done->getNumLinks() > 0 ? done->getLink( 0 ) : nullptr;
+	r.firedFrame = TheGameLogic->getFrame();
+	s_inRangeResume[ member->getID() ] = r;
+}
+
+static void inRangeResume( Object *member, AIUpdateInterface *ai, const InRangeResume& r )
+{
+	switch( r.state )
+	{
+		case AI_HUNT:
+			ai->aiHunt( CMD_FROM_AI );
+			return;
+		case AI_GUARD:
+			ai->aiGuardPosition( r.hasGoalPos ? &r.goalPos : member->getPosition(), GUARDMODE_NORMAL, CMD_FROM_AI );
+			return;
+		case AI_FOLLOW_WAYPOINT_PATH_AS_TEAM:
+		case AI_FOLLOW_WAYPOINT_PATH_AS_INDIVIDUALS:
+		case AI_FOLLOW_WAYPOINT_PATH_AS_TEAM_EXACT:
+		case AI_FOLLOW_WAYPOINT_PATH_AS_INDIVIDUALS_EXACT:
+			if( r.nextWaypoint )
+			{
+				ai->aiFollowWaypointPath( r.nextWaypoint, CMD_FROM_AI );
+				return;
+			}
+			break;
+		case AI_ATTACKFOLLOW_WAYPOINT_PATH_AS_TEAM:
+		case AI_ATTACKFOLLOW_WAYPOINT_PATH_AS_INDIVIDUALS:
+			if( r.nextWaypoint )
+			{
+				ai->aiAttackFollowWaypointPath( r.nextWaypoint, NO_MAX_SHOTS_LIMIT, CMD_FROM_AI );
+				return;
+			}
+			break;
+		case AI_MOVE_TO:
+			if( r.hasGoalPos )
+				ai->aiMoveToPosition( &r.goalPos, CMD_FROM_AI );
+			return;
+		case AI_IDLE:
+		case AI_ATTACK_OBJECT:
+		case AI_ATTACK_POSITION:
+			return;	// idle auto-acquires targets anyway
+		default:
+			break;
+	}
+	// Anything else that was heading somewhere: carry on fighting towards it.
+	if( r.hasGoalPos )
+		ai->aiAttackMoveToPosition( &r.goalPos, NO_MAX_SHOTS_LIMIT, CMD_FROM_AI );
+}
+
+static void doTeamUseFireWeaponButtonInRange( Team *team, const CommandButton *commandButton, const AsciiString& spec )
+{
+	if( commandButton->getCommandType() != GUI_COMMAND_FIRE_WEAPON || !BitIsSet( commandButton->getOptions(), NEED_TARGET_POS ) )
+	{
+		DEBUG_CRASH( ("%s only works with FIRE_WEAPON + NEED_TARGET_POS buttons, not %s", SKIRMISH_IN_RANGE_PREFIX, commandButton->getName().str()) );
+		return;
+	}
+
+	// KindOf tiers, in priority order.
+	std::vector<Int> tiers;
+	{
+		AsciiString rest( spec.str() + strlen( SKIRMISH_IN_RANGE_PREFIX ) );
+		AsciiString token;
+		while( rest.nextToken( &token, " \t" ) )
+		{
+			Int bit = KindOfMaskType::getSingleBitFromName( token.str() );
+			if( bit < 0 )
+			{
+				DEBUG_CRASH( ("%s: unknown KindOf '%s'", SKIRMISH_IN_RANGE_PREFIX, token.str()) );
+				continue;
+			}
+			tiers.push_back( bit );
+		}
+	}
+	if( tiers.empty() )
+		return;
+
+	const WeaponSlotType slot = commandButton->getWeaponSlot();
+	const UnsignedInt now = TheGameLogic->getFrame();
+
+	for( DLINK_ITERATOR<Object> iter = team->iterate_TeamMemberList(); !iter.done(); iter.advance() )
+	{
+		Object *member = iter.cur();
+		if( !member || member->isEffectivelyDead() )
+			continue;
+		AIUpdateInterface *ai = member->getAI();
+		if( !ai )
+			continue;
+
+		// After a shot: back to what it was doing, once it's idle again (and nobody else re-ordered it).
+		InRangeResumeMap::iterator pending = s_inRangeResume.find( member->getID() );
+		if( pending != s_inRangeResume.end() )
+		{
+			const InRangeResume r = pending->second;
+			if( r.firedFrame > now || now - r.firedFrame > IN_RANGE_RESUME_TIMEOUT || ai->getLastCommandSource() != CMD_FROM_AI )
+			{
+				s_inRangeResume.erase( pending );	// stale (new game / timed out) or someone else took over
+			}
+			else if( ai->getCurrentStateID() == AI_ATTACK_POSITION )
+			{
+				continue;	// still turning to / firing the shot
+			}
+			else
+			{
+				s_inRangeResume.erase( pending );
+				if( ai->isIdle() && !member->isDisabled() )
+					inRangeResume( member, ai, r );
+				continue;
+			}
+		}
+
+		if( member->isDisabled() || member->getContainedBy() )
+			continue;
+		if( !member->hasCommandButton( commandButton ) )
+			continue;
+
+		Weapon *weapon = member->getWeaponInWeaponSlot( slot );
+		if( !weapon || weapon->getStatus() != READY_TO_FIRE )
+			continue;
+
+		const Real range = weapon->getAttackRange( member );
+		const Real minRange = weapon->getTemplate()->getMinimumAttackRange();
+		const Real splash = weapon->getPrimaryDamageRadius( member );
+
+		PartitionFilterRelationship enemies( member, PartitionFilterRelationship::ALLOW_ENEMIES );
+		PartitionFilterAlive alive;
+		PartitionFilterSameMapStatus sameMap( member );
+		PartitionFilterPossibleToAttack attackable( ATTACK_NEW_TARGET, member, CMD_FROM_AI );
+		PartitionFilter *filters[] = { &enemies, &alive, &sameMap, &attackable, nullptr };
+
+		Object *best = nullptr;
+		size_t bestTier = tiers.size();
+		ObjectIterator *objIter = ThePartitionManager->iterateObjectsInRange( member, range, FROM_BOUNDINGSPHERE_2D, filters, ITER_SORTED_NEAR_TO_FAR );
+		MemoryPoolObjectHolder holder( objIter );
+		for( Object *other = objIter->first(); other && bestTier > 0; other = objIter->next() )
+		{
+			size_t tier = 0;
+			while( tier < bestTier && !other->isKindOf( (KindOfType)tiers[tier] ) )
+				++tier;
+			if( tier >= bestTier )
+				continue;	// no better than what we have (nearest-first, so a same-tier one was closer)
+			if( minRange > 0.0f && ThePartitionManager->getDistanceSquared( member, other, FROM_BOUNDINGSPHERE_2D ) < minRange * minRange )
+				continue;
+
+			// Don't splash our own side.
+			if( splash > 0.0f )
+			{
+				PartitionFilterRelationship friends( member, PartitionFilterRelationship::ALLOW_ALLIES );
+				PartitionFilterAlive friendsAlive;
+				PartitionFilter *friendFilters[] = { &friends, &friendsAlive, nullptr };
+				Bool friendlyFire = FALSE;
+				ObjectIterator *fIter = ThePartitionManager->iterateObjectsInRange( other->getPosition(), splash, FROM_BOUNDINGSPHERE_2D, friendFilters );
+				MemoryPoolObjectHolder fHolder( fIter );
+				for( Object *f = fIter->first(); f; f = fIter->next() )
+				{
+					if( f != member )
+					{
+						friendlyFire = TRUE;
+						break;
+					}
+				}
+				if( friendlyFire )
+					continue;
+			}
+
+			best = other;
+			bestTier = tier;
+		}
+
+		if( !best )
+			continue;
+
+		inRangeRememberState( member, ai );
+		member->setWeaponLock( slot, LOCKED_TEMPORARILY );
+		ai->aiAttackPosition( best->getPosition(), weapon->getClipSize() > 0 ? weapon->getClipSize() : 1, CMD_FROM_AI );
+	}
+}
+
 void ScriptActions::doTeamUseCommandButtonOnNearestObjectType( const AsciiString& teamName, const AsciiString& commandAbility, const AsciiString& objectType )
 {
 	Team *team = TheScriptEngine->getTeamNamed(teamName);
@@ -5911,6 +6299,12 @@ void ScriptActions::doTeamUseCommandButtonOnNearestObjectType( const AsciiString
 
 	const CommandButton *commandButton = TheControlBar->findCommandButton(commandAbility);
 	if (!commandButton) {
+		return;
+	}
+
+	// GeneralsMod @feature Dimitar 11/12/2026: "[Skirmish]InRange <KindOf> ..." alias (see above).
+	if (objectType.startsWith(SKIRMISH_IN_RANGE_PREFIX)) {
+		doTeamUseFireWeaponButtonInRange(team, commandButton, objectType);
 		return;
 	}
 

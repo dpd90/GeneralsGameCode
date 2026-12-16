@@ -29,6 +29,7 @@
 #include "Common/GlobalData.h"
 #include "Common/INI.h"
 #include "Common/Xfer.h"
+#include "GameClient/ClientRandomValue.h"
 #include "GameClient/FXList.h"
 #include "GameLogic/GameLogic.h"
 #include "GameLogic/Module/DecalUpdateV2.h"
@@ -45,6 +46,8 @@ DecalUpdateV2::DecalUpdateV2( Thing *thing, const ModuleData* moduleData ) : Upd
 	m_startFrame = TheGameLogic->getFrame();
 	m_countedTowardCap = FALSE;
 	m_decalAttempted = FALSE;
+	m_textureIndex = -1;
+	m_nextSwapFrame = 0;
 
 	setWakeFrame( getObject(), UPDATE_SLEEP_NONE );
 }
@@ -70,6 +73,10 @@ void DecalUpdateV2::tryCreateDecal()
 {
 	const DecalUpdateV2ModuleData *data = getDecalUpdateV2ModuleData();
 
+	// GeneralsMod @feature Dimitar 09/12/2026: a Textures list still needs DecalTemplate's own Texture --
+	// createRadiusDecal() creates nothing without it (use the first frame's name).
+	DEBUG_ASSERTCRASH( data->m_textures.empty() || data->m_decalTemplate.valid(), ("DecalUpdateV2: Textures is set but DecalTemplate has no Texture -- no decal will be created") );
+
 	// GeneralsMod @feature Dimitar 12/09/2026: CountToMaxDecalCount = No exempts this instance from
 	// the global MaxDecalCount pool entirely -- e.g. per-general superweapon ground indicators, which
 	// are already self-limited by their own multi-minute cooldowns (at most one per general at a
@@ -82,7 +89,7 @@ void DecalUpdateV2::tryCreateDecal()
 	// GeneralsMod @feature Dimitar 14/09/2026: allowOffscreenCulling=TRUE -- the only
 	// RadiusDecalTemplate consumer that opts into off-screen/fog-of-war culling (see
 	// Shadow::ShadowTypeInfo::m_allowOffscreenCulling for why every other consumer must not).
-	data->m_decalTemplate.createRadiusDecal( *self->getPosition(), data->m_radiusStart, self->getControllingPlayer(), m_decal, TRUE );
+	data->m_decalTemplate.createRadiusDecal( *self->getPosition(), data->m_radiusStart, self->getControllingPlayer(), m_decal, TRUE, data->m_showInFog );	// GeneralsMod @feature Dimitar 14/12/2026: + ShowInFog
 
 	// GeneralsMod @feature Dimitar 12/09/2026: RadiusDecal::isEmpty() is guaranteed consistent
 	// across all clients regardless of local visibility (see the comment on RadiusDecal.h) -- so
@@ -238,10 +245,12 @@ UpdateSleepTime DecalUpdateV2::update()
 	{
 		m_decalAttempted = TRUE;
 		tryCreateDecal();
+		startTextureAnimation();
 	}
 
 	const DecalUpdateV2ModuleData *data = getDecalUpdateV2ModuleData();
-	UnsignedInt elapsed = TheGameLogic->getFrame() - m_startFrame;
+	UnsignedInt now = TheGameLogic->getFrame();
+	UnsignedInt elapsed = now - m_startFrame;
 
 	if ( elapsed >= data->m_duration )
 	{
@@ -265,7 +274,118 @@ UpdateSleepTime DecalUpdateV2::update()
 
 	computeAndApplyDecalState( elapsed );
 
-	return computeNextSleepTime( elapsed );
+	UpdateSleepTime sleepTime = computeNextSleepTime( elapsed );
+
+	// GeneralsMod @feature Dimitar 09/12/2026: texture animation. Swap if due, then make sure we wake
+	// up again no later than the next swap -- computeNextSleepTime() may want to sleep through a
+	// long settled hold window, but the texture keeps changing through it.
+	if ( isSwappingTextures() )
+	{
+		if ( now >= m_nextSwapFrame )
+		{
+			advanceTexture();
+			UnsignedInt step = ( data->m_swapTime > 0 ) ? data->m_swapTime : 1;
+			while ( m_nextSwapFrame <= now )
+				m_nextSwapFrame += step;
+		}
+
+		UnsignedInt framesToSwap = m_nextSwapFrame - now;	// >= 1 here
+		if ( (UnsignedInt)sleepTime > framesToSwap )
+			sleepTime = UPDATE_SLEEP( framesToSwap );
+	}
+
+	return sleepTime;
+}
+
+//-------------------------------------------------------------------------------------------------
+/** GeneralsMod @feature Dimitar 09/12/2026: true when there is actually something to animate --
+	* at least two textures, a non-zero SwapTime, and a decal that exists (MaxDecalCount may have
+	* refused it). Note isEmpty() is consistent on every client, so this is too. */
+//-------------------------------------------------------------------------------------------------
+Bool DecalUpdateV2::isSwappingTextures() const
+{
+	const DecalUpdateV2ModuleData *data = getDecalUpdateV2ModuleData();
+	return data->m_textures.size() >= 2 && data->m_swapTime > 0 && !m_decal.isEmpty();
+}
+
+//-------------------------------------------------------------------------------------------------
+/** GeneralsMod @feature Dimitar 09/12/2026: called once, right after the decal is created. A
+	* single-entry Textures list is allowed too -- it just replaces DecalTemplate's Texture, no
+	* swapping. */
+//-------------------------------------------------------------------------------------------------
+void DecalUpdateV2::startTextureAnimation()
+{
+	const DecalUpdateV2ModuleData *data = getDecalUpdateV2ModuleData();
+	Int count = (Int)data->m_textures.size();
+
+	if ( count == 0 || m_decal.isEmpty() )
+		return;
+
+	preloadTextures();
+
+	m_textureIndex = ( data->m_randomizeTextures && count > 1 ) ? GameClientRandomValue( 0, count - 1 ) : 0;
+	applyCurrentTexture();
+
+	UnsignedInt step = ( data->m_swapTime > 0 ) ? data->m_swapTime : 1;
+	m_nextSwapFrame = TheGameLogic->getFrame() + step;
+}
+
+//-------------------------------------------------------------------------------------------------
+/** GeneralsMod @feature Dimitar 09/12/2026: textures are cached by name for the whole session by
+	* W3DProjectedShadowManager, so this only costs anything the first time a given name is used. */
+//-------------------------------------------------------------------------------------------------
+void DecalUpdateV2::preloadTextures()
+{
+	const DecalUpdateV2ModuleData *data = getDecalUpdateV2ModuleData();
+	for ( std::vector<AsciiString>::const_iterator it = data->m_textures.begin(); it != data->m_textures.end(); ++it )
+		m_decal.preloadTexture( *it );
+}
+
+//-------------------------------------------------------------------------------------------------
+/** GeneralsMod @feature Dimitar 09/12/2026: in-order cycling wraps around; random picks uniformly
+	* among every texture EXCEPT the current one, so the field never looks frozen for a swap. Uses the
+	* client random stream on purpose -- this is purely visual and must never touch the synced logic
+	* random sequence. */
+//-------------------------------------------------------------------------------------------------
+void DecalUpdateV2::advanceTexture()
+{
+	const DecalUpdateV2ModuleData *data = getDecalUpdateV2ModuleData();
+	Int count = (Int)data->m_textures.size();
+
+	if ( count < 2 )
+		return;
+
+	if ( data->m_randomizeTextures )
+	{
+		if ( m_textureIndex < 0 || m_textureIndex >= count )
+		{
+			m_textureIndex = GameClientRandomValue( 0, count - 1 );
+		}
+		else
+		{
+			Int pick = GameClientRandomValue( 0, count - 2 );
+			if ( pick >= m_textureIndex )
+				++pick;
+			m_textureIndex = pick;
+		}
+	}
+	else
+	{
+		m_textureIndex = ( m_textureIndex + 1 ) % count;
+		if ( m_textureIndex < 0 )
+			m_textureIndex = 0;
+	}
+
+	applyCurrentTexture();
+}
+
+//-------------------------------------------------------------------------------------------------
+//-------------------------------------------------------------------------------------------------
+void DecalUpdateV2::applyCurrentTexture()
+{
+	const DecalUpdateV2ModuleData *data = getDecalUpdateV2ModuleData();
+	if ( m_textureIndex >= 0 && m_textureIndex < (Int)data->m_textures.size() )
+		m_decal.setTexture( data->m_textures[ m_textureIndex ] );
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -334,13 +454,14 @@ void DecalUpdateV2::crc( Xfer *xfer )
 // ------------------------------------------------------------------------------------------------
 /** Xfer method
 	* Version Info:
-	* 1: Initial version */
+	* 1: Initial version
+	* 2: GeneralsMod @feature Dimitar 09/12/2026: m_textureIndex, m_nextSwapFrame (texture animation) */
 // ------------------------------------------------------------------------------------------------
 void DecalUpdateV2::xfer( Xfer *xfer )
 {
 
 	// version
-	XferVersion currentVersion = 1;
+	XferVersion currentVersion = 2;
 	XferVersion version = currentVersion;
 	xfer->xferVersion( &version, currentVersion );
 
@@ -348,6 +469,12 @@ void DecalUpdateV2::xfer( Xfer *xfer )
 	UpdateModule::xfer( xfer );
 
 	xfer->xferUnsignedInt( &m_startFrame );
+
+	if ( version >= 2 )
+	{
+		xfer->xferInt( &m_textureIndex );
+		xfer->xferUnsignedInt( &m_nextSwapFrame );
+	}
 
 	// GeneralsMod @feature Dimitar 12/09/2026: RadiusDecal::xferRadiusDecal() is an existing,
 	// engine-wide no-op on the actual save stream (see the "@todo implement me" in
@@ -375,6 +502,21 @@ void DecalUpdateV2::loadPostProcess()
 	{
 		m_decalAttempted = TRUE;
 		tryCreateDecal();
+
+		// GeneralsMod @feature Dimitar 09/12/2026: restore the texture that was showing (and keep the
+		// saved swap schedule); a version-1 save, or an out-of-range index, just starts fresh.
+		if ( m_textureIndex >= 0 && m_textureIndex < (Int)data->m_textures.size() && !m_decal.isEmpty() )
+		{
+			preloadTextures();
+			applyCurrentTexture();
+			if ( m_nextSwapFrame <= now )
+				m_nextSwapFrame = now + 1;
+		}
+		else
+		{
+			startTextureAnimation();
+		}
+
 		computeAndApplyDecalState( elapsed );
 	}
 

@@ -206,10 +206,11 @@ private:
 	Bool needsPerFrameUpdate() const;	///< FollowObjectScale or FollowOwnerRotation = No
 	void paintDecal( Drawable *draw );	///< setPersistentDecal(), plus the FollowObjectScale first-frame fix
 	void clearDecal( Drawable *draw );	///< setPersistentDecal() with an empty texture -- also clears W3DModelDraw's rebuild cache
-	Bool isDeadAndRemoved() const;			///< RemoveOnDeath and the object is effectively dead
+	Bool isDeadAndRemoved() const;			///< RemoveOnDeath and onDie() has run on this object
 
 	// saved
 	Real	m_lockedAngle;	///< FollowOwnerRotation = No: world facing captured when the decal was painted
+	Bool	m_hasDied;			///< GeneralsMod @bugfix Dimitar 01/12/2026: onDie() has run -- see isDeadAndRemoved()
 
 	// not saved (only avoid redundant calls; reset on load)
 	Real	m_lastScale;

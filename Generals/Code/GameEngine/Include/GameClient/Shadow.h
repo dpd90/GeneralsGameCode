@@ -87,6 +87,7 @@ public:
 						m_offsetX = 0.0f;
 						m_offsetY = 0.0f;
 						m_allowOffscreenCulling = false;
+						m_showInFog = false;
 				}
 
 				char	m_ShadowName[64];	//when set, overrides the default model shadow (used mostly for Decals).
@@ -109,9 +110,16 @@ public:
 				// something that should hide just because that spot hasn't been scouted. Only
 				// DecalUpdateV2 opts in (see its own createRadiusDecal() call site).
 				Bool	m_allowOffscreenCulling;
+
+				// GeneralsMod @feature Dimitar 14/12/2026: with m_allowOffscreenCulling, a decal is normally hidden as soon as its
+				// center isn't CELLSHROUD_CLEAR for the local player. m_showInFog keeps it visible under fog
+				// (explored but not currently seen) and only hides it under black shroud, like terrain scorch
+				// marks. Decals render after the terrain's shroud pass, so renderShadows() darkens a fogged
+				// one itself by GlobalData::m_fogAlpha. Only DecalUpdateV2's ShowInFog sets it.
+				Bool	m_showInFog;
 		};
 
-		Shadow() : m_diffuse(0xffffffff), m_color(0xffffffff), m_opacity (0x000000ff), m_localAngle(0.0f) {}
+		Shadow() : m_diffuse(0xffffffff), m_color(0xffffffff), m_opacity (0x000000ff), m_localAngle(0.0f), m_allowOffscreenCulling(false), m_showInFog(false) {}
 
 		///<if this is set, then no render will occur, even if enableShadowRender() is enabled. Used by Shroud.
 		void enableShadowInvisible(Bool isEnabled);
@@ -141,6 +149,16 @@ public:
 
 		};
 
+		// GeneralsMod @feature Dimitar 09/12/2026: runtime texture swap for an existing decal (used by
+		// DecalUpdateV2's Textures/SwapTime/RandomizeTextures). Non-pure, no-op defaults so every other
+		// Shadow implementer is unaffected; only W3DProjectedShadow (GeneralsMD) overrides them.
+		// NOTE (Generals/): mirrored verbatim from GeneralsMD's Shadow.h, inert here -- required only because
+		// the shared Core/ RadiusDecal.cpp calls these, so this target's Shadow must declare them too.
+		// textureName is the bare decal texture name, exactly like ShadowTypeInfo::m_ShadowName (".tga" is
+		// appended internally). Both return FALSE if unsupported or the texture could not be loaded.
+		virtual Bool setDecalTexture(const char * /*textureName*/) { return FALSE; }	///<swap this decal's texture in place
+		virtual Bool preloadDecalTexture(const char * /*textureName*/) { return FALSE; }	///<load a decal texture now so a later swap doesn't hitch
+
 		#if defined(RTS_DEBUG)
 		virtual void getRenderCost(RenderCost & rc) const = 0;
 		#endif
@@ -165,6 +183,7 @@ protected:
 		// free-floating decal is created, then read by renderShadows()'s m_decalList loop. See that
 		// field's own comment for the full rationale.
 		Bool	m_allowOffscreenCulling;
+		Bool	m_showInFog;		///< GeneralsMod @feature Dimitar 14/12/2026: mirrors ShadowTypeInfo::m_showInFog
 };
 
 

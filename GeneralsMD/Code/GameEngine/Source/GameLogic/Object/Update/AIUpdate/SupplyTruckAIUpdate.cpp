@@ -225,8 +225,7 @@ UnsignedInt SupplyTruckAIUpdate::getActionDelayForDock( Object *dock )
 	if (warehouseModule) {
 		return getSupplyTruckAIUpdateModuleData()->m_warehouseDelay;
 	}
-	static const NameKeyType key_centerUpdate = NAMEKEY("SupplyCenterDockUpdate");
-	SupplyCenterDockUpdate *centerModule = (SupplyCenterDockUpdate*) dock->findUpdateModule( key_centerUpdate );
+	SupplyCenterDockUpdate *centerModule = SupplyCenterDockUpdate::findSupplyCenterDock( dock );	// GeneralsMod @feature Dimitar 02/12/2026: also finds SupplyCenterDockUpdateV2
 	if (centerModule) {
 		return getSupplyTruckAIUpdateModuleData()->m_centerDelay;
 	}

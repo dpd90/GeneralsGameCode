@@ -154,6 +154,8 @@ public:
 	AIPlayer( Player *p );							///< constructor
 
 	virtual Bool computeSuperweaponTarget(const SpecialPowerTemplate *power, Coord3D *pos, Int playerNdx, Real weaponRadius); ///< Calculates best pos for weapon given radius.
+	virtual Bool computeDefensivePathPosition(Coord3D *pos) { return FALSE; } ///< Spot at the base edge on one of my approach paths (skirmish AI only).
+	virtual Int computeVantagePositions(Coord3D *positions, Int maxPositions) { return 0; } ///< High ground overlooking my approach paths (skirmish AI only).
 
 public: // AIPlayer interface, may be overridden by AISkirmishPlayer.  jba.
 
@@ -252,6 +254,8 @@ protected:
 	Bool dozerInQueue();
 	Object *findSupplyCenter(Int minSupplies);
 	static void getPlayerStructureBounds(Region2D *bounds, Int playerNdx, Bool conservative = FALSE );
+	// GeneralsMod @feature Dimitar 06/12/2026: StructurePlacement DockLaneOffset - supply center facing its docks at the supplies.
+	Bool computeDockFacingSupplyCenterPosition(const ThingTemplate *tTemplate, const Object *warehouse, Real dockLaneOffset, Coord3D *pos, Real *angle);
 
 protected:
 

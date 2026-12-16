@@ -99,6 +99,7 @@ ShieldGeneratorUpdateV2::ShieldGeneratorUpdateV2( Thing *thing, const ModuleData
 	m_isActive = FALSE;
 	m_revertFrame = 0;
 	m_shieldPool = 0.0f;
+	m_shieldPoolMax = 0.0f;
 
 	const ShieldGeneratorUpdateV2ModuleData *data = getShieldGeneratorUpdateV2ModuleData();
 
@@ -171,6 +172,7 @@ void ShieldGeneratorUpdateV2::enterShield()
 		return;	// nothing configured -- don't bother toggling condition/timers/FX for a no-op shield
 
 	m_shieldPool = pool;
+	m_shieldPoolMax = pool;
 
 	ShieldedBody *shielded = findShieldedBody();
 	if( shielded )
@@ -248,6 +250,20 @@ void ShieldGeneratorUpdateV2::revertShield( Bool wasDepleted )
 	m_isActive = FALSE;
 	m_revertFrame = 0;
 	m_shieldPool = 0.0f;
+	m_shieldPoolMax = 0.0f;
+}
+
+// ------------------------------------------------------------------------------------------------
+/** GeneralsMod @feature Dimitar 15/12/2026: shield bar. Only while the shield is up. */
+// ------------------------------------------------------------------------------------------------
+Bool ShieldGeneratorUpdateV2::getShieldDisplayInfo( ShieldDisplayInfo& info ) const
+{
+	if( !m_isActive || m_shieldPoolMax <= 0.0f )
+		return FALSE;
+
+	info.ratio = m_shieldPool / m_shieldPoolMax;
+	info.state = ShieldDisplayInfo::SHIELD_ACTIVE;
+	return TRUE;
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -351,12 +367,13 @@ void ShieldGeneratorUpdateV2::crc( Xfer *xfer )
 	*    header for why); m_preShieldMaxHealth / m_preShieldCurrentHealth are gone, replaced by a
 	*    single absorption-pool value, m_shieldPool. This intentionally does NOT preserve compatibility
 	*    with saves made under versions 1-2 -- acceptable here since this is actively-iterating,
-	*    mod-local content with no released saves to support. */
+	*    mod-local content with no released saves to support.
+	* 4: GeneralsMod 15/12/2026 -- m_shieldPoolMax (shield bar) */
 // ------------------------------------------------------------------------------------------------
 void ShieldGeneratorUpdateV2::xfer( Xfer *xfer )
 {
 	// version
-	XferVersion currentVersion = 3;
+	XferVersion currentVersion = 4;
 	XferVersion version = currentVersion;
 	xfer->xferVersion( &version, currentVersion );
 
@@ -366,6 +383,12 @@ void ShieldGeneratorUpdateV2::xfer( Xfer *xfer )
 	xfer->xferBool( &m_isActive );
 	xfer->xferUnsignedInt( &m_revertFrame );
 	xfer->xferReal( &m_shieldPool );
+
+	// shield bar (older saves: treat what's left as the full pool)
+	if( version >= 4 )
+		xfer->xferReal( &m_shieldPoolMax );
+	else
+		m_shieldPoolMax = m_shieldPool;
 
 	xfer->xferSnapshot( m_weaponIn );
 	xfer->xferSnapshot( m_weaponOut );

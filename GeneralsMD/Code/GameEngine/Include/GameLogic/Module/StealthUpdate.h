@@ -134,6 +134,7 @@ public:
 	void markAsDetected( UnsignedInt numFrames = 0 );
 	void disguiseAsObject( const Object *target ); //wrapper function for ease.
 	Real getFriendlyOpacity() const;
+	Real getFriendlyOpacityMax() const;	///< GeneralsMod 15/12/2026: top of the friendly stealth pulse (FriendlyOpacityMax)
 	UnsignedInt getStealthDelay() const { return getStealthUpdateModuleData()->m_stealthDelay; }
 	UnsignedInt getStealthLevel() const { return getStealthUpdateModuleData()->m_stealthLevel; }
   EvaMessage getEnemyDetectionEvaEvent() const { return getStealthUpdateModuleData()->m_enemyDetectionEvaEvent; }

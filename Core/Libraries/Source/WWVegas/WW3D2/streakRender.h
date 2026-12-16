@@ -58,6 +58,10 @@ struct VertexFormatXYZUV1;
 ** This class implements the low-level line rendering functionality used by both SegmentedLineClass
 ** and ParticleBufferClass
 */
+// GeneralsMod @debug 14/12/2026: name of the particle system whose streak is being rendered (set by
+// W3DParticleSystemManager around Render), so a bad-vertex report can say which INI entry it is.
+extern const char *TheStreakRenderDebugName;
+
 class StreakRendererClass
 {
 public:

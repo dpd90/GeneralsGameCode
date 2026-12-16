@@ -23,6 +23,7 @@
 
 #include "PreRTS.h"	// This must go first in EVERY cpp file in the GameEngine
 
+#include "Common/INI.h"
 #include "Common/Xfer.h"
 #include "GameClient/FXList.h"
 #include "GameLogic/GameLogic.h"
@@ -30,6 +31,7 @@
 #include "GameLogic/ObjectCreationList.h"
 #include "GameLogic/WeaponStatus.h"
 #include "GameLogic/Module/FireUpdateV2.h"
+#include "WWMath/wwmath.h"	// GeneralsMod @feature Dimitar 09/12/2026: WWMath::Ceilf in parseRate
 
 //-------------------------------------------------------------------------------------------------
 FireUpdateV2ModuleData::FireUpdateV2ModuleData()
@@ -39,7 +41,45 @@ FireUpdateV2ModuleData::FireUpdateV2ModuleData()
 	m_ocl = nullptr;
 	m_initialDelayFrames = 0;
 	m_exclusiveWeaponDelay = 0;
-	m_rateFrames = 0;
+	m_rateMinFrames = 0;
+	m_rateMaxFrames = 0;
+}
+
+//-------------------------------------------------------------------------------------------------
+/** GeneralsMod @feature Dimitar 09/12/2026: same smart parser as WeaponTemplate::parseShotDelay --
+	* a single number for a fixed rate, or a labeled "Min:x Max:y" pair for a random range. Values are
+	* ms, converted to frames rounding UP (same as parseDurationUnsignedInt / DelayBetweenShots). */
+//-------------------------------------------------------------------------------------------------
+/*static*/ void FireUpdateV2ModuleData::parseRate( INI* ini, void *instance, void * /*store*/, const void* /*userData*/ )
+{
+	FireUpdateV2ModuleData* self = (FireUpdateV2ModuleData*)instance;
+	static const char *MIN_LABEL = "Min";
+	static const char *MAX_LABEL = "Max";
+
+	Int minMs = 0;
+	Int maxMs = 0;
+
+	const char* token = ini->getNextToken(ini->getSepsColon());
+	if( stricmp(token, MIN_LABEL) == 0 )
+	{
+		minMs = INI::scanInt(ini->getNextToken(ini->getSepsColon()));
+		token = ini->getNextTokenOrNull(ini->getSepsColon());
+		if( token && stricmp(token, MAX_LABEL) == 0 )
+			maxMs = INI::scanInt(ini->getNextToken(ini->getSepsColon()));
+		else
+			maxMs = minMs;	// "Min:x" alone = fixed rate
+	}
+	else
+	{
+		minMs = INI::scanInt(token);
+		maxMs = minMs;
+	}
+
+	if( minMs < 0 ) minMs = 0;
+	if( maxMs < minMs ) maxMs = minMs;
+
+	self->m_rateMinFrames = (UnsignedInt)WWMath::Ceilf(ConvertDurationFromMsecsToFrames((Real)minMs));
+	self->m_rateMaxFrames = (UnsignedInt)WWMath::Ceilf(ConvertDurationFromMsecsToFrames((Real)maxMs));
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -53,7 +93,7 @@ FireUpdateV2ModuleData::FireUpdateV2ModuleData()
 		{ "FX",						INI::parseFXList,					nullptr, offsetof( FireUpdateV2ModuleData, m_fxList ) },
 		{ "OCL",					INI::parseObjectCreationList,		nullptr, offsetof( FireUpdateV2ModuleData, m_ocl ) },
 		{ "InitialDelay",			INI::parseDurationUnsignedInt,		nullptr, offsetof( FireUpdateV2ModuleData, m_initialDelayFrames ) },
-		{ "Rate",					INI::parseDurationUnsignedInt,		nullptr, offsetof( FireUpdateV2ModuleData, m_rateFrames ) },
+		{ "Rate",					FireUpdateV2ModuleData::parseRate,	nullptr, 0 },
 		{ "ExclusiveWeaponDelay",	INI::parseDurationUnsignedInt,		nullptr, offsetof( FireUpdateV2ModuleData, m_exclusiveWeaponDelay ) },
 		{ nullptr, nullptr, nullptr, 0 }
 	};
@@ -104,6 +144,19 @@ void FireUpdateV2::doEffects( const Coord3D& center )
 }
 
 //-------------------------------------------------------------------------------------------------
+/** GeneralsMod @feature Dimitar 09/12/2026: next FX/OCL interval. GameLogicRandomValue (synced) on
+	* purpose -- the OCL spawns real objects, so every client must agree on when it fires. */
+//-------------------------------------------------------------------------------------------------
+UnsignedInt FireUpdateV2::pickRateFrames() const
+{
+	const FireUpdateV2ModuleData *data = getFireUpdateV2ModuleData();
+	UnsignedInt frames = data->m_rateMinFrames;
+	if( data->m_rateMaxFrames > data->m_rateMinFrames )
+		frames = (UnsignedInt)GameLogicRandomValue( (Int)data->m_rateMinFrames, (Int)data->m_rateMaxFrames );
+	return ( frames > 0 ) ? frames : 1;
+}
+
+//-------------------------------------------------------------------------------------------------
 UpdateSleepTime FireUpdateV2::update()
 {
 	const FireUpdateV2ModuleData *data = getFireUpdateV2ModuleData();
@@ -129,12 +182,12 @@ UpdateSleepTime FireUpdateV2::update()
 	// FX / OCL
 	if( data->m_fxList || data->m_ocl )
 	{
-		if( data->m_rateFrames > 0 )
+		if( data->m_rateMaxFrames > 0 )
 		{
 			if( now >= m_nextEffectFrame )
 			{
 				doEffects( center );
-				m_nextEffectFrame = now + data->m_rateFrames;
+				m_nextEffectFrame = now + pickRateFrames();
 			}
 		}
 		else if( m_weapon )

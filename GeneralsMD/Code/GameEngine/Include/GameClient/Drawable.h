@@ -811,6 +811,7 @@ private:
 
 	void drawEmoticon( const IRegion2D* healthBarRegion );
 	void drawHealthBar( const IRegion2D* healthBarRegion );					///< draw heath bar
+	void drawShieldBar( const Object *obj, Int x, Int y, Int width, Int healthBoxHeight );	///< GeneralsMod 15/12/2026: shield bar under the health bar
 	void drawHealing( const IRegion2D* healthBarRegion );						///< draw icons
 	void drawEnthusiastic( const IRegion2D* healthBarRegin );				///< draw icons
 #ifdef ALLOW_DEMORALIZE

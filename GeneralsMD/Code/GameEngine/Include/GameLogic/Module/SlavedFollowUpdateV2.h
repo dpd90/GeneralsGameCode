@@ -186,6 +186,7 @@ private:
 	void stopSlavedEffects();
 
 	void computeFollowPoint( const Object *master, Coord3D *outPos );
+	void updateExperienceSink( Object *master );	///< GeneralsMod @feature Dimitar 08/12/2026: XP to the master, or to the rider vehicle he drives
 	void issueFollowMove( const Coord3D *followPoint, Bool findReachableSpot = FALSE );
 	Bool isStuck( const Coord3D *followPoint, UnsignedInt now );
 	Bool isAttackStalled( const Object *target, UnsignedInt now );
@@ -209,5 +210,6 @@ private:
 	Coord3D m_attackCheckPos;				///< our position at the previous attack-stall check
 	UnsignedInt m_attackCheckFrame;	///< frame of the previous attack-stall check
 	UnsignedInt m_attackStallFrames;	///< frames spent out of weapon range without moving while attacking
+	ObjectID m_xpVehicleID;					///< GeneralsMod @feature Dimitar 08/12/2026: rider vehicle we route XP to (INVALID_ID = the master himself)
 
 };

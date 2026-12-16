@@ -243,8 +243,7 @@ Bool ActionManager::canTransferSuppliesAt( const Object *obj, const Object *tran
 
 	// if it is a supply center, I must have boxes, and must be controlled by the same player
 	// (not merely an ally... otherwise you may find yourself funding your allies. ick.)
-	static const NameKeyType key_centerUpdate = NAMEKEY("SupplyCenterDockUpdate");
-	SupplyCenterDockUpdate *centerModule = (SupplyCenterDockUpdate*)transferDest->findUpdateModule( key_centerUpdate );
+	SupplyCenterDockUpdate *centerModule = SupplyCenterDockUpdate::findSupplyCenterDock( transferDest );	// GeneralsMod @feature Dimitar 02/12/2026: also finds SupplyCenterDockUpdateV2
 	if( centerModule  )
 		if( supplyTruck->getNumberBoxes() == 0  || transferDest->getControllingPlayer() != obj->getControllingPlayer() )
 			return FALSE;
@@ -1554,6 +1553,7 @@ Bool ActionManager::canDoSpecialPowerAtLocation( const Object *obj, const Coord3
 			case LAZR_SPECIAL_PARTICLE_UPLINK_CANNON:
 			case SPECIAL_CLEANUP_AREA:
 			case SPECIAL_BATTLESHIP_BOMBARDMENT:
+			case SPECIAL_OCL_ABILITY: ///< GeneralsMod @feature Dimitar 28/11/2026
 				//Don't allow "damaging" special powers in shrouded areas, but Fogged are okay.
 				return ThePartitionManager->getShroudStatusForPlayer( obj->getControllingPlayer()->getPlayerIndex(), loc ) != CELLSHROUD_SHROUDED;
 

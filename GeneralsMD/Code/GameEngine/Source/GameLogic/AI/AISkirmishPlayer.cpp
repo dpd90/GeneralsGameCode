@@ -431,6 +431,18 @@ void AISkirmishPlayer::buildSpecificAIBuilding(const AsciiString &thingName)
 			if (info->isPriorityBuild()) {
 				continue; // already marked for priority build.
 			}
+			// GeneralsMod @feature Dimitar 06/12/2026: StructurePlacement PlaceBehindBase - replace the fixed build list
+			// spot with a free one behind the base (away from the enemy). Keeps the build list spot if none fits.
+			const AIStructurePlacement *placement = TheAI->getAiData()->findStructurePlacement(name);
+			if (placement && placement->m_placeBehindBase) {
+				Coord3D behindPos;
+				Real behindAngle;
+				if (computeBehindBasePosition(bldgPlan, placement->m_clearance, &behindPos, &behindAngle)) {
+					behindPos.z = 0; // All build list locations are ground relative.
+					info->setLocation(behindPos);
+					info->setAngle(behindAngle);
+				}
+			}
 			foundUnbuilt = true;
 			info->markPriorityBuild();
 			break;
@@ -456,6 +468,93 @@ void AISkirmishPlayer::buildSpecificAIBuilding(const AsciiString &thingName)
 }
 
 
+
+//----------------------------------------------------------------------------------------------------------
+/** GeneralsMod @feature Dimitar 06/12/2026: StructurePlacement PlaceBehindBase.
+	* Finds a free spot on the far side of the base from the enemy, so attackers have to get past the base
+	* defenses and the army first. "Back" is the direction from the enemy's structures (or the map center when
+	* they have none) to my base center. Candidates: straight back, then +-20, +-40, +-60 degrees; at
+	* 0.8, 0.65, 0.95, 0.5 and 1.1 times the base radius. A spot counts as free when the footprint is legal
+	* (terrain, overlap, dozer path) and the footprint moved by 'clearance' in 8 directions still doesn't overlap
+	* anything, which keeps a lane around the building. */
+//----------------------------------------------------------------------------------------------------------
+Bool AISkirmishPlayer::computeBehindBasePosition(const ThingTemplate *tTemplate, Real clearance, Coord3D *pos, Real *angle)
+{
+	if (tTemplate == nullptr || pos == nullptr || angle == nullptr || !m_baseCenterSet)
+		return FALSE;
+
+	Coord2D away;
+	Region2D bounds;
+	getPlayerStructureBounds(&bounds, getMyEnemyPlayerIndex());
+	if (bounds.width() > 0.0f || bounds.height() > 0.0f) {
+		away.x = m_baseCenter.x - (bounds.lo.x + bounds.hi.x) * 0.5f;
+		away.y = m_baseCenter.y - (bounds.lo.y + bounds.hi.y) * 0.5f;
+	} else {
+		Region3D extent;
+		TheTerrainLogic->getExtent(&extent);
+		away.x = m_baseCenter.x - (extent.lo.x + extent.hi.x) * 0.5f;
+		away.y = m_baseCenter.y - (extent.lo.y + extent.hi.y) * 0.5f;
+	}
+	if (away.length() < 1.0f) {
+		away.x = 1.0f;
+		away.y = 0.0f;
+	}
+	const Real backAngle = WWMath::Atan2(away.y, away.x);
+	const Real radius = (m_baseRadius > 200.0f) ? m_baseRadius : 200.0f;
+	const Real buildAngle = tTemplate->getPlacementViewAngle();
+	const Real cb = WWMath::Cos(buildAngle);
+	const Real sb = WWMath::Sin(buildAngle);
+
+	static const Real ANGLE_OFFSETS[] = { 0.0f, 20.0f, -20.0f, 40.0f, -40.0f, 60.0f, -60.0f };
+	static const Real DIST_FACTORS[] = { 0.8f, 0.65f, 0.95f, 0.5f, 1.1f };
+	const UnsignedInt cheapChecks = BuildAssistant::TERRAIN_RESTRICTIONS | BuildAssistant::NO_OBJECT_OVERLAP;
+
+	Bool found = FALSE;
+	for (Int a = 0; a < (Int)ARRAY_SIZE(ANGLE_OFFSETS) && !found; ++a) {
+		Real dirAngle = backAngle + ANGLE_OFFSETS[a] * PI / 180.0f;
+		for (Int d = 0; d < (Int)ARRAY_SIZE(DIST_FACTORS) && !found; ++d) {
+			Coord3D candidate;
+			candidate.x = m_baseCenter.x + WWMath::Cos(dirAngle) * radius * DIST_FACTORS[d];
+			candidate.y = m_baseCenter.y + WWMath::Sin(dirAngle) * radius * DIST_FACTORS[d];
+			candidate.z = TheTerrainLogic->getGroundHeight(candidate.x, candidate.y);
+			if (TheBuildAssistant->isLocationLegalToBuild(&candidate, tTemplate, buildAngle, cheapChecks, nullptr, m_player) != LBC_OK)
+				continue;
+
+			// Clearance: the footprint moved by 'clearance' along the building's own axes and diagonals.
+			Bool clear = TRUE;
+			if (clearance > 0.0f) {
+				static const Real OFFS[8][2] = { {1,0}, {-1,0}, {0,1}, {0,-1}, {0.7071f,0.7071f}, {-0.7071f,0.7071f}, {0.7071f,-0.7071f}, {-0.7071f,-0.7071f} };
+				for (Int i = 0; i < 8 && clear; ++i) {
+					Coord3D shifted = candidate;
+					shifted.x += (OFFS[i][0] * cb - OFFS[i][1] * sb) * clearance;
+					shifted.y += (OFFS[i][0] * sb + OFFS[i][1] * cb) * clearance;
+					shifted.z = TheTerrainLogic->getGroundHeight(shifted.x, shifted.y);
+					if (TheBuildAssistant->isLocationLegalToBuild(&shifted, tTemplate, buildAngle, cheapChecks, nullptr, m_player) != LBC_OK)
+						clear = FALSE;
+				}
+			}
+			if (!clear)
+				continue;
+
+			if (TheBuildAssistant->isLocationLegalToBuild(&candidate, tTemplate, buildAngle,
+						cheapChecks | BuildAssistant::CLEAR_PATH, nullptr, m_player) != LBC_OK)
+				continue;
+
+			*pos = candidate;
+			*angle = buildAngle;
+			found = TRUE;
+		}
+	}
+	TheTerrainVisual->removeAllBibs();	// isLocationLegalToBuild adds bib feedback, turn it off.
+
+	AsciiString msg;
+	if (found)
+		msg.format("%s placed behind the base at (%.0f,%.0f).", tTemplate->getName().str(), pos->x, pos->y);
+	else
+		msg.format("%s: no free spot behind the base, using its build list spot.", tTemplate->getName().str());
+	TheScriptEngine->AppendDebugMessage(msg, false);
+	return found;
+}
 
 /**
 	Gets the player index of my enemy.
@@ -1126,6 +1225,148 @@ Object * AISkirmishPlayer::findDozer( const Coord3D *pos )
 	return AIPlayer::findDozer(pos);
 }
 
+
+//----------------------------------------------------------------------------------------------------------
+/**
+ * Find a spot on one of our own approach paths (Center/Flank/Backdoor, picked at random), at the edge of
+ * our base - where an attacker has to come through.  Same placement the AI uses for cluster mines, plus a
+ * little sideways scatter so several units asking for a spot don't all pick the same one.
+ * Used by scripts through the waypoint alias MY_DEFENSIVE_PATH ("[Skirmish]MyDefensivePath").
+ */
+Bool AISkirmishPlayer::computeDefensivePathPosition(Coord3D *retPos)
+{
+	if (!m_baseCenterSet) {
+		return FALSE;
+	}
+	const char *paths[3] = { SKIRMISH_CENTER, SKIRMISH_FLANK, SKIRMISH_BACKDOOR };
+	Int first = GameLogicRandomValue(0, 2);
+	Waypoint *way = nullptr;
+	for (Int i = 0; i < 3 && !way; ++i) {
+		// Try the random path first; fall back to the others if this map doesn't have it.
+		AsciiString pathLabel;
+		pathLabel.format("%s%d", paths[(first + i) % 3], m_player->getMpStartIndex()+1);
+		Coord3D goalPos = m_baseCenter;
+		way = TheTerrainLogic->getClosestWaypointOnPath( &goalPos, pathLabel );
+	}
+	if (!way) {
+		return FALSE;
+	}
+
+	Coord2D dir;
+	dir.x = way->getLocation()->x - m_baseCenter.x;
+	dir.y = way->getLocation()->y - m_baseCenter.y;
+	if (dir.x == 0.0f && dir.y == 0.0f) {
+		*retPos = *way->getLocation();
+		return TRUE;
+	}
+	dir.normalize();
+	Real along = m_baseRadius * GameLogicRandomValueReal(0.9f, 1.15f);
+	Real side = GameLogicRandomValueReal(-40.0f, 40.0f);
+	*retPos = m_baseCenter;
+	retPos->x += dir.x * along - dir.y * side;
+	retPos->y += dir.y * along + dir.x * side;
+	retPos->z = TheTerrainLogic->getGroundHeight(retPos->x, retPos->y);
+	return TRUE;
+}
+
+//----------------------------------------------------------------------------------------------------------
+/**
+ * High ground that overlooks our own approach paths (Center/Flank/Backdoor), for spotters such as
+ * cliff-climbing sentry drones. For every waypoint on our paths between ~1 and ~3.5 base radii from the base
+ * center, the highest dry ground within 200 units is taken if it is at least 20 units above the path there.
+ * Spots closer than 150 to a better one are dropped. Returns how many were written, best (highest) first.
+ * Used by scripts through the waypoint alias MY_VANTAGE_POINT ("[Skirmish]MyVantagePoint").
+ */
+Int AISkirmishPlayer::computeVantagePositions(Coord3D *positions, Int maxPositions)
+{
+	if (!m_baseCenterSet || maxPositions <= 0) {
+		return 0;
+	}
+	const Real SEARCH_RADIUS = 200.0f;
+	const Real STEP = 25.0f;
+	const Real MIN_RISE = 20.0f;
+	const Real MIN_SPACING = 150.0f;
+	Real minDist = m_baseRadius * 1.0f;
+	Real maxDist = m_baseRadius * 3.5f;
+	if (maxDist < 600.0f) maxDist = 600.0f;	// small bases: still look a bit outside
+
+	AsciiString labels[3];
+	labels[0].format("%s%d", SKIRMISH_CENTER, m_player->getMpStartIndex()+1);
+	labels[1].format("%s%d", SKIRMISH_FLANK, m_player->getMpStartIndex()+1);
+	labels[2].format("%s%d", SKIRMISH_BACKDOOR, m_player->getMpStartIndex()+1);
+
+	Region3D extent;
+	TheTerrainLogic->getExtent( &extent );
+
+	std::vector<Coord3D> spots;
+	std::vector<Real> scores;
+	for (Waypoint *way = TheTerrainLogic->getFirstWaypoint(); way; way = way->getNext()) {
+		Bool onPath = FALSE;
+		for (Int l = 0; l < 3 && !onPath; ++l) {
+			onPath = way->getPathLabel1() == labels[l] || way->getPathLabel2() == labels[l] || way->getPathLabel3() == labels[l];
+		}
+		if (!onPath) continue;
+
+		const Coord3D *wp = way->getLocation();
+		Real dx = wp->x - m_baseCenter.x;
+		Real dy = wp->y - m_baseCenter.y;
+		Real dist = (Real)sqrt(dx*dx + dy*dy);
+		if (dist < minDist || dist > maxDist) continue;
+
+		Real pathZ = TheTerrainLogic->getGroundHeight(wp->x, wp->y);
+		Coord3D best;
+		Real bestRise = MIN_RISE;
+		Bool found = FALSE;
+		for (Real ox = -SEARCH_RADIUS; ox <= SEARCH_RADIUS; ox += STEP) {
+			for (Real oy = -SEARCH_RADIUS; oy <= SEARCH_RADIUS; oy += STEP) {
+				Real x = wp->x + ox;
+				Real y = wp->y + oy;
+				if (x < extent.lo.x || y < extent.lo.y || x > extent.hi.x || y > extent.hi.y) continue;
+				if (ox*ox + oy*oy > SEARCH_RADIUS*SEARCH_RADIUS) continue;
+				if (TheTerrainLogic->isUnderwater(x, y)) continue;
+				Real z = TheTerrainLogic->getGroundHeight(x, y);
+				if (z - pathZ > bestRise) {
+					bestRise = z - pathZ;
+					best.x = x; best.y = y; best.z = z;
+					found = TRUE;
+				}
+			}
+		}
+		if (!found) continue;
+
+		// Keep spots apart: a close one only survives if it is higher.
+		Bool keep = TRUE;
+		for (size_t i = 0; i < spots.size(); ++i) {
+			Real sx = spots[i].x - best.x;
+			Real sy = spots[i].y - best.y;
+			if (sx*sx + sy*sy < MIN_SPACING*MIN_SPACING) {
+				if (bestRise > scores[i]) {
+					spots[i] = best;
+					scores[i] = bestRise;
+				}
+				keep = FALSE;
+				break;
+			}
+		}
+		if (keep) {
+			spots.push_back(best);
+			scores.push_back(bestRise);
+		}
+	}
+
+	// Best first (simple selection sort, the list is short).
+	Int count = 0;
+	while (count < maxPositions && !spots.empty()) {
+		size_t bestIdx = 0;
+		for (size_t i = 1; i < spots.size(); ++i) {
+			if (scores[i] > scores[bestIdx]) bestIdx = i;
+		}
+		positions[count++] = spots[bestIdx];
+		spots.erase(spots.begin() + bestIdx);
+		scores.erase(scores.begin() + bestIdx);
+	}
+	return count;
+}
 
 //----------------------------------------------------------------------------------------------------------
 /**

@@ -55,6 +55,15 @@
 //         switch automatically off qualifying damage rather than (or in addition to) the button. It
 //         calls notifyQualifyingDamage() below instead of initiateIntentToDoSpecialPower() -- see that
 //         method's declaration comment for how its semantics differ from the button's toggle.
+//
+//         GeneralsMod @feature Dimitar 09/12/2026: AlteredWhileDisabled = EMP SUBDUED ... (names with or
+//         without DISABLED_; default none). While the unit is disabled by any of these, it is held in
+//         AlteredState (WeaponIn/OCLIn/FXListIn play if it wasn't Altered already). When the last of those
+//         disables ends, it returns to the state it had before (WeaponOut/OCLOut/FXListOut if that is
+//         DefaultState). A Lifetime revert that came due during the disable happens then. Button presses,
+//         damage triggers and forceSwitchState() calls during the disable only change the state it returns
+//         to. Polls the disable state every 3 frames, only when the field is set. Don't use it on a
+//         SwitchStateV2 driven by PointDefenseUpdateV2 -- give that one DisabledTypes instead.
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
 #pragma once
@@ -106,6 +115,7 @@ public:
 	const ObjectCreationList*		m_oclOut;							///< optional; created once (at our own position) every time we switch back TO DefaultState. nullptr if not given in INI.
 	const FXList*								m_fxListIn;						///< optional; played once (at our own position) every time we switch TO AlteredState. nullptr if not given in INI.
 	const FXList*								m_fxListOut;					///< optional; played once (at our own position) every time we switch back TO DefaultState. nullptr if not given in INI.
+	DisabledMaskType							m_alteredWhileDisabled;	///< GeneralsMod 09/12/2026: AlteredWhileDisabled -- held in AlteredState while disabled by any of these. Empty (default) = off.
 
 	SwitchStateV2ModuleData();
 
@@ -164,6 +174,7 @@ public:
 
 protected:
 
+	Bool updateDisabledHold();	///< GeneralsMod 09/12/2026: AlteredWhileDisabled; returns TRUE while held
 	void applyState( Bool goToAltered );	///< sets everything for the target state, clearing whatever the other state would have set first
 	void fireInEffects();	///< fires WeaponIn/OCLIn/FXListIn once (at our own position) -- called whenever we switch TO AlteredState
 	void fireOutEffects();	///< fires WeaponOut/OCLOut/FXListOut once (at our own position) -- called whenever we switch back TO DefaultState
@@ -171,6 +182,8 @@ protected:
 private:
 
 	Bool					m_isAltered;		///< which of the two states we're currently in
+	Bool					m_disabledForced;		///< GeneralsMod 09/12/2026: held in AlteredState by AlteredWhileDisabled
+	Bool					m_preDisableAltered;	///< GeneralsMod 09/12/2026: the state to return to when that disable ends
 	UnsignedInt		m_revertFrame;	///< absolute frame to auto-revert on; 0 = no revert scheduled
 	Weapon*				m_weaponIn;		///< allocated from m_weaponInTemplate in the constructor; nullptr if no WeaponIn was given in INI
 	Weapon*				m_weaponOut;	///< allocated from m_weaponOutTemplate in the constructor; nullptr if no WeaponOut was given in INI

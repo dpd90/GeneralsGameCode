@@ -241,6 +241,13 @@ Bool ControlBar::isCommandSpent( const CommandButton *command, Object *obj ) con
 			return player != nullptr && player->hasUpgradeComplete( upgradeT );
 		}
 
+#if RTS_ZEROHOUR
+		// GeneralsMod @feature Dimitar 28/11/2026: a charge-limited special power (OCLSpecialAbilityUpdateV2)
+		// with no charges left can never be used again by this object.
+		case GUI_COMMAND_SPECIAL_POWER:
+			return obj->isOutOfSpecialPowerCharges( command->getSpecialPowerTemplate() );
+#endif
+
 		default:
 			return FALSE;
 	}

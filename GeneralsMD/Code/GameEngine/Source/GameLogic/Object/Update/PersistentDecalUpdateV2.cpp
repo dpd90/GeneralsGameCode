@@ -49,6 +49,7 @@ PersistentDecalUpdateV2::PersistentDecalUpdateV2( Thing *thing, const ModuleData
 	m_lastAngle		= -99999.0f;
 	m_deathFadeActive	= FALSE;
 	m_deathFadeElapsed	= 0;
+	m_hasDied			= FALSE;
 
 	setWakeFrame( getObject(), UPDATE_SLEEP_FOREVER );
 }
@@ -90,9 +91,13 @@ void PersistentDecalUpdateV2::clearDecal( Drawable *draw )
 }
 
 //-------------------------------------------------------------------------------------------------
+// GeneralsMod @bugfix Dimitar 01/12/2026: keyed on onDie() having actually run, NOT on isEffectivelyDead().
+// An object with no Body of its own gets Default/Object.ini's InactiveBody, whose constructor calls
+// setEffectivelyDead(true) -- so a bodiless decal carrier (e.g. SupW_DefenderBubble) was "dead" from birth
+// and RemoveOnDeath (default Yes) stopped upgradeImplementation() from ever painting its decal.
 Bool PersistentDecalUpdateV2::isDeadAndRemoved() const
 {
-	return getPersistentDecalUpdateV2ModuleData()->m_removeOnDeath && getObject()->isEffectivelyDead();
+	return getPersistentDecalUpdateV2ModuleData()->m_removeOnDeath && m_hasDied;
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -217,6 +222,8 @@ void PersistentDecalUpdateV2::onCreate()
 //-------------------------------------------------------------------------------------------------
 void PersistentDecalUpdateV2::onDie( const DamageInfo * /*damageInfo*/ )
 {
+	m_hasDied = TRUE;
+
 	const PersistentDecalUpdateV2ModuleData *data = getPersistentDecalUpdateV2ModuleData();
 	if( !data->m_removeOnDeath || data->m_textureName.isEmpty() || !isAlreadyUpgraded() )
 		return;
@@ -328,13 +335,14 @@ void PersistentDecalUpdateV2::crc( Xfer *xfer )
 /** Xfer method
 	* Version Info:
 	* 1: Initial version
-	* 2: GeneralsMod 02/10/2026 -- m_lockedAngle (FollowOwnerRotation = No) */
+	* 2: GeneralsMod 02/10/2026 -- m_lockedAngle (FollowOwnerRotation = No)
+	* 3: GeneralsMod 01/12/2026 -- m_hasDied (RemoveOnDeath) */
 // ------------------------------------------------------------------------------------------------
 void PersistentDecalUpdateV2::xfer( Xfer *xfer )
 {
 
 	// version
-	XferVersion currentVersion = 2;
+	XferVersion currentVersion = 3;
 	XferVersion version = currentVersion;
 	xfer->xferVersion( &version, currentVersion );
 
@@ -345,6 +353,10 @@ void PersistentDecalUpdateV2::xfer( Xfer *xfer )
 	// was repainted on load -- the object's facing at that moment)
 	if( version >= 2 )
 		xfer->xferReal( &m_lockedAngle );
+
+	// RemoveOnDeath: whether onDie() has run (older saves: treated as alive)
+	if( version >= 3 )
+		xfer->xferBool( &m_hasDied );
 
 }
 
@@ -363,8 +375,8 @@ void PersistentDecalUpdateV2::loadPostProcess()
 	m_lastAngle = -99999.0f;
 
 	// GeneralsMod @bugfix Dimitar 10/11/2026: RemoveOnDeath. Object::initObject() replayed
-	// upgradeImplementation() and repainted the decal BEFORE the object's own xfer restored its
-	// EFFECTIVELY_DEAD status, so a unit saved mid-death gets its decal back here -- clear it again.
+	// upgradeImplementation() and repainted the decal BEFORE our own xfer restored m_hasDied,
+	// so a unit saved mid-death gets its decal back here -- clear it again.
 	// (A DeathFadeTime fade in progress isn't saved; it just ends at once.)
 	if( isDeadAndRemoved() )
 		clearDecal( getObject()->getDrawable() );

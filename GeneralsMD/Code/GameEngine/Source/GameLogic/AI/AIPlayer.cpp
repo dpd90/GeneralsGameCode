@@ -58,6 +58,7 @@
 #include "GameLogic/ScriptEngine.h"
 #include "GameLogic/Module/ProductionUpdate.h"
 #include "GameLogic/Module/RebuildHoleBehavior.h"
+#include "GameLogic/Module/SupplyCenterDockUpdate.h"	// GeneralsMod @feature Dimitar 02/12/2026
 #include "GameLogic/Module/SupplyTruckAIUpdate.h"
 #include "GameLogic/Module/SupplyWarehouseDockUpdate.h"
 #include "GameLogic/PartitionManager.h"
@@ -187,10 +188,8 @@ void AIPlayer::onStructureProduced( Object *factory, Object *bldg )
 // ------------------------------------------------------------------------------------------------
 void AIPlayer::checkForSupplyCenter( BuildListInfo *info, Object *bldg )
 {
-	class SupplyCenterDockUpdate;
 	// if it is a supply center, I must have boxes
-	static const NameKeyType key_centerUpdate = NAMEKEY("SupplyCenterDockUpdate");
-	SupplyCenterDockUpdate *centerModule = (SupplyCenterDockUpdate*)bldg->findUpdateModule( key_centerUpdate );
+	SupplyCenterDockUpdate *centerModule = SupplyCenterDockUpdate::findSupplyCenterDock( bldg );	// GeneralsMod @feature Dimitar 02/12/2026: also finds SupplyCenterDockUpdateV2
 	if( centerModule  )
 	{
 		info->setSupplyBuilding(true);
@@ -1491,10 +1490,19 @@ Bool AIPlayer::isPossibleToBuildTeam( TeamPrototype *proto, Bool requireIdleFact
 	for( int i=0; i<proto->getTemplateInfo()->m_numUnitsInfo; i++ )
 	{
 		const TCreateUnitsInfo *unitInfo = &proto->getTemplateInfo()->m_unitsInfo[0];
+		// GeneralsMod @bugfix Dimitar 11/12/2026: a unit type the team never builds (max 0) is ignored, and an optional
+		// one (min 0) that can't be built right now (no factory, or prerequisites such as a rank science not met) is
+		// left out instead of blocking the whole team. Only required types (min > 0) still have to be buildable.
+		if (unitInfo[i].maxUnits < 1) {
+			continue;
+		}
 		const ThingTemplate *thing = TheThingFactory->findTemplate( unitInfo[i].unitThingName );
 		if (thing) {
 			Int thingCost = thing->calcCostToBuild(m_player);
 			if (nullptr == findFactory(thing, true)) {
+				if (unitInfo[i].minUnits < 1) {
+					continue; // optional and not buildable yet - the team is built without it.
+				}
 				// Couldn't find a factory.
 				return false;
 			}
@@ -1901,6 +1909,20 @@ void AIPlayer::buildBySupplies(Int minimumCash, const AsciiString& thingName)
 
 
 	if (bestSupplyWarehouse) {
+		// GeneralsMod @feature Dimitar 06/12/2026: buildings with a StructurePlacement DockLaneOffset are turned so their
+		// dock lane runs straight at the supplies. Falls through to the original placement if no spot fits.
+		const AIStructurePlacement *placement = TheAI->getAiData()->findStructurePlacement(thingName);
+		if (placement && placement->m_hasDockLane && tTemplate->isKindOf(KINDOF_CASH_GENERATOR)) {
+			Coord3D dockPos;
+			Real dockAngle;
+			if (computeDockFacingSupplyCenterPosition(tTemplate, bestSupplyWarehouse, placement->m_dockLaneOffset, &dockPos, &dockAngle)) {
+				dockPos.z = 0; // All build list locations are ground relative.
+				m_player->addToPriorityBuildList(thingName, &dockPos, dockAngle);
+				m_curWarehouseID = bestSupplyWarehouse->getID();
+				return;
+			}
+		}
+
 		Coord3D location;
 		location = *bestSupplyWarehouse->getPosition();
 		// offset back towards the base.
@@ -2005,6 +2027,74 @@ void AIPlayer::buildBySupplies(Int minimumCash, const AsciiString& thingName)
 		m_player->addToPriorityBuildList(thingName, &location, angle);
 		m_curWarehouseID = bestSupplyWarehouse->getID();
 	}
+}
+
+// ------------------------------------------------------------------------------------------------
+/** GeneralsMod @feature Dimitar 06/12/2026: StructurePlacement DockLaneOffset.
+	* Finds a spot where the supply center faces the warehouse with its dock lane: the building's front (+X) points
+	* at the warehouse and the building is shifted sideways by dockLaneOffset (model Y of the DockAction bone), so
+	* the warehouse lies straight down the lane. Directions are tried from "base -> warehouse" outwards (0, +-15 ...
+	* +-90 degrees); for each, the distance grows until the spot is legal. The legality check already covers the
+	* footprint, the FactoryExitWidth lane in front, CANNOT_BUILD_NEAR_SUPPLIES (SupplyBuildBorder) and terrain. */
+// ------------------------------------------------------------------------------------------------
+Bool AIPlayer::computeDockFacingSupplyCenterPosition(const ThingTemplate *tTemplate, const Object *warehouse, Real dockLaneOffset, Coord3D *pos, Real *angle)
+{
+	if (tTemplate == nullptr || warehouse == nullptr || pos == nullptr || angle == nullptr)
+		return FALSE;
+
+	const Coord3D *whPos = warehouse->getPosition();
+	Real baseAngle;
+	if (m_baseCenterSet) {
+		baseAngle = WWMath::Atan2(whPos->y - m_baseCenter.y, whPos->x - m_baseCenter.x);
+	} else {
+		baseAngle = tTemplate->getPlacementViewAngle();
+	}
+
+	const Real ANGLE_STEP = PI / 12.0f;	// 15 degrees
+	const Int MAX_ANGLE_STEPS = 6;			// up to 90 degrees each way
+	const Real DIST_STEP = PATHFIND_CELL_SIZE_F;
+	const Real minDist = tTemplate->getTemplateGeometryInfo().getMajorRadius() + DIST_STEP;
+	const Real maxDist = minDist + tTemplate->getFactoryExitWidth() + warehouse->getGeometryInfo().getBoundingCircleRadius()
+		+ TheGlobalData->m_SupplyBuildBorder * 2 + 15 * DIST_STEP;
+
+	Bool found = FALSE;
+	for (Int step = 0; step <= 2 * MAX_ANGLE_STEPS && !found; ++step) {
+		// 0, +1, -1, +2, -2, ...
+		Int k = (step + 1) / 2;
+		Real theta = baseAngle + ((step & 1) ? k : -k) * ANGLE_STEP;
+		Real c = WWMath::Cos(theta);
+		Real s = WWMath::Sin(theta);
+		for (Real dist = minDist; dist <= maxDist; dist += DIST_STEP) {
+			// warehouse = building + R(theta) * (dist, dockLaneOffset)
+			Coord3D candidate;
+			candidate.x = whPos->x - (dist * c - dockLaneOffset * s);
+			candidate.y = whPos->y - (dist * s + dockLaneOffset * c);
+			candidate.z = TheTerrainLogic->getGroundHeight(candidate.x, candidate.y);
+			if (TheBuildAssistant->isLocationLegalToBuild(&candidate, tTemplate, theta,
+						BuildAssistant::TERRAIN_RESTRICTIONS | BuildAssistant::NO_OBJECT_OVERLAP, nullptr, m_player) != LBC_OK) {
+				continue;
+			}
+			// Cheap checks passed: make sure a dozer can actually get there.
+			if (TheBuildAssistant->isLocationLegalToBuild(&candidate, tTemplate, theta,
+						BuildAssistant::TERRAIN_RESTRICTIONS | BuildAssistant::CLEAR_PATH | BuildAssistant::NO_OBJECT_OVERLAP,
+						nullptr, m_player) != LBC_OK) {
+				continue;
+			}
+			*pos = candidate;
+			*angle = theta;
+			found = TRUE;
+			break;
+		}
+	}
+	TheTerrainVisual->removeAllBibs();	// isLocationLegalToBuild adds bib feedback, turn it off.
+
+	if (TheGlobalData->m_debugSupplyCenterPlacement) {
+		if (found)
+			DEBUG_LOG(("computeDockFacingSupplyCenterPosition -- %s at (%.2f,%.2f) angle %.1f", tTemplate->getName().str(), pos->x, pos->y, *angle * 180.0f / PI));
+		else
+			DEBUG_LOG(("computeDockFacingSupplyCenterPosition -- no spot for %s, using default placement", tTemplate->getName().str()));
+	}
+	return found;
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -2502,6 +2592,19 @@ void AIPlayer::buildSpecificAITeam( TeamPrototype *teamProto, Bool priorityBuild
 		for( i=0; i<teamProto->getTemplateInfo()->m_numUnitsInfo; i++ )
 		{
 			const ThingTemplate *thing = TheThingFactory->findTemplate( unitInfo[i].unitThingName );
+			// GeneralsMod @bugfix Dimitar 11/12/2026: don't queue optional units that can't be built right now (no factory,
+			// or prerequisites such as a rank science not met) - they would only wait in the queue (forever when the team
+			// has no build time limit).
+			if (thing && unitInfo[i].maxUnits > unitInfo[i].minUnits && nullptr == findFactory(thing, true))
+			{
+				AsciiString teamStr = "Team '";
+				teamStr.concat(teamProto->getName());
+				teamStr.concat("' skips optional ");
+				teamStr.concat(thing->getName());
+				teamStr.concat(" - not buildable yet.");
+				TheScriptEngine->AppendDebugMessage(teamStr, false);
+				thing = nullptr;
+			}
 			if (thing)
 			{
 				int count = unitInfo[i].maxUnits-unitInfo[i].minUnits;

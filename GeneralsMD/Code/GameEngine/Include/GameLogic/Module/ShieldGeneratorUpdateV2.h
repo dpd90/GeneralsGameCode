@@ -191,6 +191,9 @@ public:
 	virtual void onHealing( DamageInfo *damageInfo ) override { }
 	virtual void onBodyDamageStateChange( const DamageInfo* damageInfo, BodyDamageType oldState, BodyDamageType newState ) override { }
 
+	// GeneralsMod @feature Dimitar 15/12/2026: shield bar (pool left / pool granted, while active)
+	virtual Bool getShieldDisplayInfo( ShieldDisplayInfo& info ) const override;
+
 protected:
 
 	void enterShield();							///< grants the pool, sets ConditionStateType, freezes damage state (if ShieldedBody), fires WeaponIn/OCLIn/FXListIn, schedules the Lifetime revert
@@ -203,6 +206,7 @@ private:
 	Bool					m_isActive;			///< whether the shield is currently applied
 	UnsignedInt		m_revertFrame;	///< absolute frame to auto-revert on; 0 = none scheduled
 	Real					m_shieldPool;		///< remaining absorption capacity; meaningless while !m_isActive
+	Real					m_shieldPoolMax;	///< GeneralsMod 15/12/2026: pool size granted by the last enterShield() (shield bar); 0 while !m_isActive
 	Weapon*				m_weaponIn;			///< allocated from m_weaponInTemplate in the constructor; nullptr if none given
 	Weapon*				m_weaponOut;		///< allocated from m_weaponOutTemplate in the constructor; nullptr if none given
 

@@ -157,6 +157,7 @@ private:
 	KindOfMaskType					m_preferredAgainst[WEAPONSLOT_COUNT];
 	Bool										m_isReloadTimeShared;
 	Bool										m_isWeaponLockSharedAcrossSets; ///< A weapon set so similar that it is safe to hold locks across
+	Int											m_sharedClipSlots;	///< GeneralsMod @feature Dimitar 11/12/2026: bitmask of WeaponSlotType that share one ammo clip (ShareWeaponClip)
 
 	static void parseWeapon(INI* ini, void *instance, void *store, const void* userData);
 	static void parseAutoChoose(INI* ini, void *instance, void *store, const void* userData);
@@ -176,6 +177,7 @@ public:
 	Bool testWeaponSetFlag( WeaponSetType wst ) const;
 	Bool isSharedReloadTime() const { return m_isReloadTimeShared; }
 	Bool isWeaponLockSharedAcrossSets() const {return m_isWeaponLockSharedAcrossSets; }
+	Int getSharedClipSlots() const { return m_sharedClipSlots; }	// GeneralsMod @feature Dimitar 11/12/2026
 
 	Bool hasAnyWeapons() const;
 	inline const WeaponTemplate* getNth(WeaponSlotType n) const { return m_template[n]; }
@@ -264,6 +266,7 @@ public:
 	Bool setWeaponLock( WeaponSlotType weaponSlot, WeaponLockType lockType, const Object *owner = nullptr );	///< GeneralsMod @debug: owner is only used for the failure log
 	void releaseWeaponLock(WeaponLockType lockType);
 	Bool isSharedReloadTime() const;
+	Int getSharedClipSlots() const { return m_curWeaponTemplateSet ? m_curWeaponTemplateSet->getSharedClipSlots() : 0; }	// GeneralsMod @feature Dimitar 11/12/2026
 
 	//When an AIAttackState is over, it needs to clean up any weapons that might be in leech range mode
 	//or else those weapons will have unlimited range!

@@ -138,6 +138,7 @@ void BreakApartJetSlowDeathBehaviorV2::onDie( const DamageInfo *damageInfo )
 	}
 
 	JetSlowDeathBehavior::onDie( damageInfo );
+
 }
 
 //-------------------------------------------------------------------------------------------------

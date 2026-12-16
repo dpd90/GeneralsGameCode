@@ -201,7 +201,7 @@ public:
 	SpecialPowerType getSpecialPowerType() const;
 
 protected:
-	void onExit( Bool cleanup );
+	virtual void onExit( Bool cleanup ); ///< GeneralsMod @feature Dimitar 29/11/2026: virtual so OCLSpecialAbilityUpdateV2 can clear its ConditionWhileActive flag. Every way an ability ends goes through here.
 
 	const SpecialPowerTemplate* getTemplate() const;
 
@@ -218,7 +218,7 @@ protected:
 	Bool approachTarget();			//Approaches the target before starting the special attack (if appropriate)
 	void startPreparation();		//Begins the preparation of ability -- like firing off a hacker attack, or laser tracer, etc.
 	Bool continuePreparation();	//Updates the preparation of ability -- like recalculating tracer lines.
-	void triggerAbilityEffect();	//After the preparation time has elapsed, this part actually triggers the desired effect of the special ability.
+	virtual void triggerAbilityEffect();	//After the preparation time has elapsed, this part actually triggers the desired effect of the special ability. GeneralsMod @feature Dimitar 28/11/2026: virtual so OCLSpecialAbilityUpdateV2 can extend it.
 	void finishAbility();
 
 	void validateSpecialObjects();
@@ -244,6 +244,15 @@ protected:
   // Lorenzen added this additional flag to support the NapalmBombDrop
   // It causes this update to force a recharge of the SPM between drops
   Bool getDoesPersistenceRequireRecharge() const { return getSpecialAbilityUpdateModuleData()->m_persistenceRequiresRecharge; }
+
+	// GeneralsMod @feature Dimitar 29/11/2026: lets a subclass replace the "task complete" voice played when the
+	// unit starts packing after a successful trigger. Return TRUE to play 'event' instead (an empty event = silent);
+	// FALSE keeps the vanilla per-type choice (default: the object's VoiceTaskComplete).
+	virtual Bool overrideTaskCompleteSound( AudioEventRTS &event ) const { return FALSE; }
+
+	// GeneralsMod @feature Dimitar 28/11/2026: read-only access to the current target for subclasses (OCLSpecialAbilityUpdateV2)
+	ObjectID getAbilityTargetID() const { return m_targetID; }
+	const Coord3D& getAbilityTargetPos() const { return m_targetPos; }
 //	void setBusy ( Bool is ) { m_isBusy = is; }
 //	Bool m_isBusy; ///< whether I am between trigger and completion
 

@@ -332,6 +332,9 @@ public:
 	SpecialPowerCompletionDie* findSpecialPowerCompletionDie() const;
 	SpecialPowerUpdateInterface* findSpecialPowerWithOverridableDestinationActive( SpecialPowerType type = SPECIAL_INVALID ) const;
 	SpecialPowerUpdateInterface* findSpecialPowerWithOverridableDestination( SpecialPowerType type = SPECIAL_INVALID ) const;
+	// GeneralsMod @feature Dimitar 28/11/2026: charge-limited special powers (OCLSpecialAbilityUpdateV2)
+	SpecialPowerUpdateInterface* findSpecialPowerChargeUpdate( const SpecialPowerTemplate *spTemplate ) const; ///< the module limiting spTemplate's charges, or nullptr if it isn't charge-limited
+	Bool isOutOfSpecialPowerCharges( const SpecialPowerTemplate *spTemplate ) const; ///< TRUE only when spTemplate is charge-limited AND has 0 charges left
 
 	CountermeasuresBehaviorInterface* getCountermeasuresBehaviorInterface();
 	const CountermeasuresBehaviorInterface* getCountermeasuresBehaviorInterface() const;
@@ -474,6 +477,7 @@ public:
 
 	/// People are faking their commandsets, and, Surprise!, they are authoritative.  Challenge everything.
 	Bool canProduceUpgrade( const UpgradeTemplate *upgrade );
+	Bool hasCommandButton( const CommandButton *commandButton ) const;	///< GeneralsMod @bugfix Dimitar 08/12/2026: button is in the current command set
 
 
 	// Weapons & Damage -------------------------------------------------------------------------------------------------
@@ -490,6 +494,7 @@ public:
 
 	// see if this current weapon set's weapons has shared reload times
 	Bool isReloadTimeShared() const { return m_weaponSet.isSharedReloadTime(); }
+	Int getSharedClipSlots() const { return m_weaponSet.getSharedClipSlots(); }	// GeneralsMod @feature Dimitar 11/12/2026
 
 	Weapon* getCurrentWeapon(WeaponSlotType* wslot = nullptr);
 	const Weapon* getCurrentWeapon(WeaponSlotType* wslot = nullptr) const;

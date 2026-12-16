@@ -79,6 +79,25 @@ SupplyCenterDockUpdate::~SupplyCenterDockUpdate()
 {
 }
 
+// ------------------------------------------------------------------------------------------------
+// GeneralsMod @feature Dimitar 02/12/2026: name lookup that also finds SupplyCenterDockUpdateV2 (a subclass registered
+// under its own module name, which plain NAMEKEY("SupplyCenterDockUpdate") lookups would miss)
+// ------------------------------------------------------------------------------------------------
+/*static*/ SupplyCenterDockUpdate* SupplyCenterDockUpdate::findSupplyCenterDock( const Object* obj )
+{
+	if( obj == nullptr )
+		return nullptr;
+
+	static const NameKeyType key_centerUpdate = NAMEKEY("SupplyCenterDockUpdate");
+	static const NameKeyType key_centerUpdateV2 = NAMEKEY("SupplyCenterDockUpdateV2");
+
+	UpdateModule *module = obj->findUpdateModule( key_centerUpdate );
+	if( module == nullptr )
+		module = obj->findUpdateModule( key_centerUpdateV2 );
+
+	return (SupplyCenterDockUpdate*)module;
+}
+
 // TheSuperHackers @bugfix arcticdolphin 12/03/2026 Scale supply bonus proportionally to delivered boxes.
 static UnsignedInt getUpgradedSupplyBoostValue( SupplyTruckAIInterface* supplyTruckAI )
 {

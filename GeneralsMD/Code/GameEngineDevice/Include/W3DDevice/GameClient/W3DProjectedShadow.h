@@ -74,6 +74,10 @@ class W3DProjectedShadowManager	: public ProjectedShadowManager
 		void queueSimpleDecal(W3DProjectedShadow *shadow);	///< add shadow decal to render list - decal floats on terrain.
 		void flushDecals(W3DShadowTexture *texture, ShadowType type);	///<empty queue by rendering all decals with given texture
 
+		// GeneralsMod @feature Dimitar 09/12/2026: decal texture swap support (see Shadow::setDecalTexture).
+		W3DShadowTexture *findOrLoadDecalTexture(const char *textureName);	///<cached lookup by bare name, loads + caches on first use (nullptr on failure)
+		Bool setDecalTexture(W3DProjectedShadow *shadow, const char *textureName);	///<swap a decal's texture in place, keeping m_decalList grouped by texture
+
 	private:
 		Int renderProjectedTerrainShadow(W3DProjectedShadow *shadow, AABoxClass &box);	///<render shadow on map terrain.
 		void updateShadowNumbers(ShadowType shadowType, Int addNum);
@@ -133,4 +137,9 @@ class W3DProjectedShadow	: public Shadow
 		Real	m_decalOffsetV;		/// texture coordinate offset so not centered at object origin.
 		Int		m_flags;			/// custom rendering flags
 		virtual void release() override	{TheW3DProjectedShadowManager->removeShadow(this);}	///<release shadow from manager
+
+	public:
+		// GeneralsMod @feature Dimitar 09/12/2026: see Shadow::setDecalTexture/preloadDecalTexture.
+		virtual Bool setDecalTexture(const char *textureName) override	{return TheW3DProjectedShadowManager->setDecalTexture(this, textureName);}
+		virtual Bool preloadDecalTexture(const char *textureName) override	{return TheW3DProjectedShadowManager->findOrLoadDecalTexture(textureName) != nullptr;}
 };

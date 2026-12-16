@@ -194,10 +194,11 @@ public:
 	void computeAggregateStates();
 //	void notifySelfTasking( Bool isSelfTasking );
 
-private:
+// GeneralsMod @feature Dimitar 08/12/2026: protected (was private) and createSpawn virtual, for SpawnBehaviorV2.
+protected:
 
 	Bool shouldTryToSpawn(); ///< For my own use, should I even think of spawning
-	Bool createSpawn();										///< Actual work of creating a guy
+	virtual Bool createSpawn();										///< Actual work of creating a guy
 
 	const ThingTemplate* m_spawnTemplate;	///< What it is I spawn
 	Int m_oneShotCountdown;						///< and if so, this is what "once" entails

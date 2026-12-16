@@ -449,6 +449,13 @@ Real StealthUpdate::getFriendlyOpacity() const
 	return getStealthUpdateModuleData()->m_friendlyOpacityMin;
 }
 
+// GeneralsMod @feature 15/12/2026: FriendlyOpacityMax was parsed but never used -- the friendly pulse always
+// went up to 100%. Drawable::setEffectiveOpacity() now uses this as the top of the pulse for the friendly look.
+Real StealthUpdate::getFriendlyOpacityMax() const
+{
+	return getStealthUpdateModuleData()->m_friendlyOpacityMax;
+}
+
 
 //=============================================================================
 // indicate how the given unit is "stealthed" with respect to a given player.
@@ -644,14 +651,11 @@ UpdateSleepTime StealthUpdate::update()
 	{
 		const StealthUpdateModuleData *data = getStealthUpdateModuleData();
 		//Are we disguise transitioning (either gaining or losing disguise look?)
-		/** @todo srj -- evil hack here... this whole heat-vision thing is fucked.
-			don't want it on mines but no good way to do that. hack for now. */
-		if (self->isKindOf(KINDOF_MINE))
-		{
-			// special case for mines
-			draw->setEffectiveOpacity( 0.0f, 0.0f );
-		}
-		else if( m_disguiseTransitionFrames )
+		// GeneralsMod @bugfix 15/12/2026: removed the stock mine hack that forced every stealthed KINDOF_MINE to 0%
+		// opacity every frame, for all players -- including enemies who had detected it and owners whose
+		// FriendlyOpacity said otherwise. Mines now use the normal stealth look like every other stealthed object
+		// (heat vision is still skipped for mines in Drawable::setStealthLook()).
+		if( m_disguiseTransitionFrames )
 		{
 			m_disguiseTransitionFrames--;
 			Real factor;

@@ -52,4 +52,9 @@ public:
 
 	static void _Enable_Triangle_Draw(bool enable) { _EnableTriangleDraw=enable; }
 	static bool _Is_Triangle_Draw_Enabled() { return _EnableTriangleDraw; }
+
+	// GeneralsMod @feature 13/12/2026: load statistics for PerfStatsLog.
+	// peak/total = transparent vertices per pool flush, flushes = pool flushes, early = flushes forced by the 65535 vertex limit
+	static void Get_Stats(unsigned& peak_vertices, unsigned& total_vertices, unsigned& flushes, unsigned& early_flushes);
+	static void Reset_Stats();
 };

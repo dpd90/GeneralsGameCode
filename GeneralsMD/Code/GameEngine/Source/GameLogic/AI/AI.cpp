@@ -30,6 +30,7 @@
 #include "Common/CRCDebug.h"
 #include "Common/GameState.h"
 #include "Common/PerfTimer.h"
+#include "Common/PerfStatsLog.h"	// GeneralsMod
 #include "Common/Player.h"
 #include "Common/PlayerList.h"
 #include "Common/ThingTemplate.h"
@@ -55,6 +56,31 @@ void TAiData::addSideInfo(AISideInfo *infoToAdd)
 {
 	infoToAdd->m_next = m_sideInfo;
 	m_sideInfo = infoToAdd;
+}
+
+// GeneralsMod @feature Dimitar 06/12/2026: StructurePlacement rules; a later block for the same building replaces
+// the earlier one (like SideInfo).
+void TAiData::addStructurePlacement(const AIStructurePlacement &placement)
+{
+	for (size_t i = 0; i < m_structurePlacements.size(); ++i)
+	{
+		if (m_structurePlacements[i].m_thingName == placement.m_thingName)
+		{
+			m_structurePlacements[i] = placement;
+			return;
+		}
+	}
+	m_structurePlacements.push_back(placement);
+}
+
+const AIStructurePlacement *TAiData::findStructurePlacement(const AsciiString &thingName) const
+{
+	for (size_t i = 0; i < m_structurePlacements.size(); ++i)
+	{
+		if (m_structurePlacements[i].m_thingName == thingName)
+			return &m_structurePlacements[i];
+	}
+	return nullptr;
 }
 
 void TAiData::addFactionBuildList(AISideBuildList *buildList)
@@ -176,6 +202,7 @@ static const FieldParse TheAIFieldParseTable[] =
 
 
 	{ "SkirmishBuildList",			AI::parseSkirmishBuildList,			nullptr, 0 },
+	{ "StructurePlacement",			AI::parseStructurePlacement,			nullptr, 0 },	// GeneralsMod @feature Dimitar 06/12/2026
 
 
  	{ "MinInfantryForGroup",		INI::parseInt,nullptr,			offsetof( TAiData, m_minInfantryForGroup ) },
@@ -291,6 +318,41 @@ void AI::parseSkirmishBuildList(INI *ini, void *instance, void* /*store*/, const
 }
 
 //--------------------------------------------------------------------------------------------------------
+// GeneralsMod @feature Dimitar 06/12/2026: DockLaneOffset also switches the dock-facing placement on.
+static void parseDockLaneOffset(INI *ini, void *instance, void * /*store*/, const void * /*userData*/)
+{
+	AIStructurePlacement *placement = (AIStructurePlacement *)instance;
+	placement->m_dockLaneOffset = INI::scanReal(ini->getNextToken());
+	placement->m_hasDockLane = TRUE;
+}
+
+// GeneralsMod @feature Dimitar 06/12/2026:
+//   StructurePlacement SupW_AmericaSupplyCenter
+//     DockLaneOffset  = 39.1   ; AI_PLAYER_BUILD_SUPPLY_CENTER: dock lane (model Y of DockAction) faces the supplies
+//   End
+//   StructurePlacement SupW_AmericaParticleCannonUplink
+//     PlaceBehindBase = Yes    ; SKIRMISH_BUILD_BUILDING: on the far side of the base from the enemy
+//     Clearance       = 30     ; free space kept around the footprint
+//   End
+void AI::parseStructurePlacement(INI *ini, void *instance, void* /*store*/, const void* /*userData*/)
+{
+	const char* c = ini->getNextToken();
+
+	static const FieldParse myFieldParse[] =
+		{
+			{ "DockLaneOffset",		parseDockLaneOffset,	nullptr, 0 },
+			{ "PlaceBehindBase",	INI::parseBool,				nullptr, offsetof( AIStructurePlacement, m_placeBehindBase ) },
+			{ "Clearance",				INI::parseReal,				nullptr, offsetof( AIStructurePlacement, m_clearance ) },
+			{ nullptr,						nullptr,							nullptr, 0 }
+		};
+
+	AIStructurePlacement placement;
+	placement.m_thingName = c;
+	ini->initFromINI(&placement, myFieldParse);
+	((TAiData*)instance)->addStructurePlacement(placement);
+}
+
+//--------------------------------------------------------------------------------------------------------
 
 /// The AI system singleton
 AI *TheAI = nullptr;
@@ -356,11 +418,15 @@ void AI::reset()
 void AI::update()
 {
 	// Do pathfinding.
+	PerfStatsLog::beginPhase(PerfStatsLog::PHASE_PATHFIND);
 	m_pathfinder->processPathfindQueue();
+	PerfStatsLog::endPhase(PerfStatsLog::PHASE_PATHFIND);
 
 	// run player updates
 	{
+		PerfStatsLog::beginPhase(PerfStatsLog::PHASE_PLAYERS);
 		ThePlayerList->UPDATE();
+		PerfStatsLog::endPhase(PerfStatsLog::PHASE_PLAYERS);
 	}
 
 }

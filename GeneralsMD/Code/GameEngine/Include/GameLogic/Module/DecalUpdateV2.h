@@ -44,6 +44,15 @@
 //	handles MaxTerrainTracks in this engine (refuse when the pool is full, not evict-the-oldest --
 //	see Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DTerrainTracks.cpp).
 //
+//	Texture animation (added 09/12/2026): an optional Textures list plus SwapTime makes the decal
+//	cycle through several textures in place (in order, or at random with RandomizeTextures = Yes) --
+//	e.g. 4 different crackle patterns at SwapTime = 66 for an electrified-ground look. The swap
+//	happens on the existing Shadow via Shadow::setDecalTexture(), so fade/resize/throb/culling all
+//	carry on untouched. DecalTemplate's own Texture is still required (it's what the decal is
+//	created with); Textures then takes over immediately. Logic runs at 30 fps, so the fastest
+//	possible swap is one texture per logic frame (~33ms); SwapTime is rounded UP to whole frames.
+//	Purely visual: the random pick uses the client random stream, never the synced logic one.
+//
 //	Update() sleeps through a fully settled hold window (e.g. a short ResizeInTime, then a long
 //	stretch of nothing changing, then a short ResizeOutTime) instead of ticking every logic frame
 //	for no visible reason -- see computeNextSleepTime() in the .cpp. Disabled automatically whenever
@@ -86,6 +95,10 @@ public:
 	Bool								m_countToMaxDecalCount;	///< if No, this instance is exempt from GameData.ini's MaxDecalCount pool entirely
 	const ObjectCreationList*	m_onRemovalOCL;	///< GeneralsMod @feature Dimitar 12/09/2026: fired when this object is removed at end of Duration (nullptr = none)
 	const FXList*				m_onRemovalFX;		///< GeneralsMod @feature Dimitar 12/09/2026: same, but an FXList.ini entry instead of an OCL (nullptr = none)
+	std::vector<AsciiString>	m_textures;	///< GeneralsMod @feature Dimitar 09/12/2026: textures to cycle through (empty = just DecalTemplate's Texture)
+	UnsignedInt					m_swapTime;				///< GeneralsMod @feature Dimitar 09/12/2026: frames per texture (0 = never swap)
+	Bool								m_randomizeTextures;	///< GeneralsMod @feature Dimitar 09/12/2026: random order (never the same texture twice in a row) instead of list order
+	Bool								m_showInFog;			///< GeneralsMod @feature Dimitar 14/12/2026: stay visible (darkened) under fog, hide only under black shroud -- like a scorch mark
 
 	DecalUpdateV2ModuleData()
 	{
@@ -99,6 +112,9 @@ public:
 		m_countToMaxDecalCount = TRUE;
 		m_onRemovalOCL = nullptr;
 		m_onRemovalFX = nullptr;
+		m_swapTime = 0;
+		m_randomizeTextures = FALSE;
+		m_showInFog = FALSE;
 	}
 
 	static void buildFieldParse(MultiIniFieldParse& p)
@@ -117,6 +133,10 @@ public:
 			{ "CountToMaxDecalCount",	INI::parseBool,						nullptr, offsetof( DecalUpdateV2ModuleData, m_countToMaxDecalCount ) },
 			{ "OnRemovalOCL",		INI::parseObjectCreationList,		nullptr, offsetof( DecalUpdateV2ModuleData, m_onRemovalOCL ) },
 			{ "OnRemovalFX",		INI::parseFXList,								nullptr, offsetof( DecalUpdateV2ModuleData, m_onRemovalFX ) },
+			{ "Textures",				INI::parseAsciiStringVector,		nullptr, offsetof( DecalUpdateV2ModuleData, m_textures ) },
+			{ "SwapTime",				INI::parseDurationUnsignedInt,	nullptr, offsetof( DecalUpdateV2ModuleData, m_swapTime ) },
+			{ "ShowInFog",			INI::parseBool,									nullptr, offsetof( DecalUpdateV2ModuleData, m_showInFog ) },	///< GeneralsMod @feature Dimitar 14/12/2026
+			{ "RandomizeTextures",	INI::parseBool,							nullptr, offsetof( DecalUpdateV2ModuleData, m_randomizeTextures ) },
 			{ 0, 0, 0, 0 }
 		};
 		p.add(dataFieldParse);
@@ -150,6 +170,16 @@ private:
 	// .cpp for the full rationale, including why an OpacityMin/OpacityMax throb range disables
 	// this entirely rather than trying to sleep through it.
 	UpdateSleepTime computeNextSleepTime( UnsignedInt elapsed ) const;
+
+	// GeneralsMod @feature Dimitar 09/12/2026: Textures/SwapTime/RandomizeTextures support.
+	Bool isSwappingTextures() const;					///< 2+ textures, SwapTime > 0, and we hold a decal
+	void startTextureAnimation();							///< preload all, pick + show the first texture, schedule the first swap
+	void preloadTextures();										///< load every listed texture up front, so no swap ever hitches on disk I/O
+	void advanceTexture();										///< next (or random, never-repeating) texture
+	void applyCurrentTexture();								///< push m_textureIndex's texture to the live decal
+
+	Int						m_textureIndex;				///< index into Textures currently shown (-1 = none chosen yet)
+	UnsignedInt		m_nextSwapFrame;			///< absolute logic frame of the next texture swap
 
 	RadiusDecal		m_decal;
 	UnsignedInt		m_startFrame;

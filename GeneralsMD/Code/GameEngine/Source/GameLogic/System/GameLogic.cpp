@@ -33,6 +33,7 @@
 #include "Common/AudioHandleSpecialValues.h"
 #include "Common/BuildAssistant.h"
 #include "Common/CRCDebug.h"
+#include "Common/PerfStatsLog.h"	// GeneralsMod: logic phase / module timing
 #include "Common/FramePacer.h"
 #include "Common/GameAudio.h"
 #include "Common/GameEngine.h"
@@ -3742,7 +3743,9 @@ void GameLogic::update()
 
 	// update (execute) scripts
 	{
+		PerfStatsLog::beginPhase(PerfStatsLog::PHASE_SCRIPTS);
 		TheScriptEngine->UPDATE();
+		PerfStatsLog::endPhase(PerfStatsLog::PHASE_SCRIPTS);
 	}
 
 	// TheSuperHackers @info Updates the frozen time status because it may have changed after the script engine update.
@@ -3754,7 +3757,9 @@ void GameLogic::update()
 	// Note - TerrainLogic update needs to happen after ScriptEngine update, but before object updates.  jba.
 	// This way changes in bridges are noted in the script engine before being cleared in TerrainLogic->update
 	{
+		PerfStatsLog::beginPhase(PerfStatsLog::PHASE_TERRAIN);
 		TheTerrainLogic->UPDATE();
+		PerfStatsLog::endPhase(PerfStatsLog::PHASE_TERRAIN);
 	}
 
 	// force CRC calculation, so we can keep a cache of the last N CRCs.  We do this right where the recorder
@@ -3777,7 +3782,9 @@ void GameLogic::update()
 
 	if (generateForSolo || generateForMP)
 	{
+		PerfStatsLog::beginPhase(PerfStatsLog::PHASE_CRC);
 		m_CRC = getCRC( CRC_RECALC );
+		PerfStatsLog::endPhase(PerfStatsLog::PHASE_CRC);
 
 		// TheSuperHackers @tweak Caball009 30/09/2026 Playback CRC is now separate from regular CRC,
 		// removing the need for the second parameter used to distinguish them. Older clients can still
@@ -3798,6 +3805,8 @@ void GameLogic::update()
 		DEBUG_LOG(("Appended %sCRC on frame %d: %8.8X", isPlayback ? "Playback " : "", m_frame, m_CRC));
 	}
 
+	PerfStatsLog::beginPhase(PerfStatsLog::PHASE_COMMANDS);
+
 	// collect stats
 	if(TheStatsCollector)
 	{
@@ -3813,6 +3822,9 @@ void GameLogic::update()
 	{
 		processCommandList( TheCommandList );
 	}
+
+	PerfStatsLog::endPhase(PerfStatsLog::PHASE_COMMANDS);
+	PerfStatsLog::beginPhase(PerfStatsLog::PHASE_MODULES);
 
 #ifdef ALLOW_NONSLEEPY_UPDATES
 	{
@@ -3834,12 +3846,14 @@ void GameLogic::update()
 
 				m_curUpdateModule = u;
 
+				const double perfStart = PerfStatsLog::moduleBegin();
 				#ifdef DEBUG_LOGGING
 					UpdateSleepTime sleep = u->update();
 					DEBUG_ASSERTCRASH(sleep == UPDATE_SLEEP_NONE, ("you must return SLEEPNONE from all nonsleepy modules"));
 				#else
 					u->update();
 				#endif
+				PerfStatsLog::moduleEnd(perfStart, (unsigned int)u->getModuleNameKey(), u->friend_getObject()->getTemplate());
 
 				m_curUpdateModule = nullptr;
 			}
@@ -3883,7 +3897,12 @@ void GameLogic::update()
 				//DEBUG_LOG(("calling update %08lx (%d %d)...",u,u->friend_getNextCallFrame(),u->friend_getNextCallPhase()));
 				m_curUpdateModule = u;
 
+				// GeneralsMod: per-module timing for PerfStats.txt. Read the object's template BEFORE the
+				// update -- the update may kill/destroy-queue it (the Object itself stays valid this frame).
+				const ThingTemplate *perfTmpl = u->friend_getObject()->getTemplate();
+				const double perfStart = PerfStatsLog::moduleBegin();
 				sleepLen = u->update();
+				PerfStatsLog::moduleEnd(perfStart, (unsigned int)u->getModuleNameKey(), perfTmpl);
 				DEBUG_ASSERTCRASH(sleepLen > 0, ("you may not return 0 from update"));
 				if (sleepLen < 1)
 					sleepLen = UPDATE_SLEEP_NONE;
@@ -3900,19 +3919,25 @@ void GameLogic::update()
 
 	validateSleepyUpdate();
 
+	PerfStatsLog::endPhase(PerfStatsLog::PHASE_MODULES);
+
 	// update the Artificial Intelligence system
 	{
-		TheAI->UPDATE();
+		TheAI->UPDATE();	// GeneralsMod: timed inside AI::update() (pathfind / players)
 	}
 
 	// production updates
 	{
+		PerfStatsLog::beginPhase(PerfStatsLog::PHASE_BUILD);
 		TheBuildAssistant->UPDATE();
+		PerfStatsLog::endPhase(PerfStatsLog::PHASE_BUILD);
 	}
 
 	// update partition info
 	{
+		PerfStatsLog::beginPhase(PerfStatsLog::PHASE_PARTITION);
 		ThePartitionManager->UPDATE();
+		PerfStatsLog::endPhase(PerfStatsLog::PHASE_PARTITION);
 	}
 
 	//
@@ -3920,14 +3945,18 @@ void GameLogic::update()
 	//
 
 	// destroy all pending objects
+	PerfStatsLog::beginPhase(PerfStatsLog::PHASE_DESTROY);
 	processDestroyList();
+	PerfStatsLog::endPhase(PerfStatsLog::PHASE_DESTROY);
 
 	// reset the command list, destroying all messages
 	TheCommandList->reset();
 
+	PerfStatsLog::beginPhase(PerfStatsLog::PHASE_STORES);
 	TheWeaponStore->UPDATE();
 	TheLocomotorStore->UPDATE();
 	TheVictoryConditions->UPDATE();
+	PerfStatsLog::endPhase(PerfStatsLog::PHASE_STORES);
 
 	{
 		//Handle disabled statii (and re-enable objects once frame matches)

@@ -80,6 +80,24 @@ class ParticleSystemTemplate;
 class StealthUpdate;
 class SpyVisionUpdate;
 
+//-------------------------------------------------------------------------------------------------
+// GeneralsMod @feature Dimitar 15/12/2026: shield bar. Filled in by shield modules
+// (ShieldGeneratorUpdateV2, PointDefenseUpdateV2) so the Drawable can draw a gray bar under the
+// health bar. Client-side read only -- nothing here touches game logic.
+//-------------------------------------------------------------------------------------------------
+struct ShieldDisplayInfo
+{
+	enum State
+	{
+		SHIELD_ACTIVE,		///< shield up: ratio = shield left (0..1)
+		SHIELD_DISABLED,	///< shield paused by a disable: ratio = shield left (0..1)
+		SHIELD_COOLDOWN		///< shield down and recharging: ratio = cooldown progress (0 = just broke, 1 = back up)
+	};
+
+	Real	ratio;
+	State	state;
+};
+
 
 //-------------------------------------------------------------------------------------------------
 class BehaviorModuleData : public ModuleData
@@ -173,6 +191,10 @@ public:
 	// for a ground shot. The engine notifies even when the weapon silently refused to fire (e.g. inside
 	// MinimumAttackRange) -- check weaponFired->getLastShotFrame() == now if that matters.
 	virtual void onOwnerShotFired( const Weapon* /*weaponFired*/, ObjectID /*victimID*/ ) { }
+
+	// GeneralsMod @feature Dimitar 15/12/2026: shield bar. Return TRUE and fill info to have the
+	// Drawable draw a shield bar under the health bar (the first module that answers wins).
+	virtual Bool getShieldDisplayInfo( ShieldDisplayInfo& /*info*/ ) const { return FALSE; }
 
 	virtual ParkingPlaceBehaviorInterface* getParkingPlaceBehaviorInterface() override { return nullptr; }
 	virtual RebuildHoleBehaviorInterface* getRebuildHoleBehaviorInterface() override { return nullptr; }

@@ -148,9 +148,15 @@ static AsciiString debugDescribeTransitionHop( State *st, Int depth, StateReturn
 /**
  * Given a return code, handle state transitions
  */
+static Int checkfortransitionsnum = 0;
+
+Int State::getTransitionDepth()
+{
+	return checkfortransitionsnum;
+}
+
 StateReturnType State::friend_checkForTransitions( StateReturnType status )
 {
-	static Int checkfortransitionsnum = 0;
 
 	StIncrementer inc(checkfortransitionsnum);
 #ifdef DEBUG_LOGGING

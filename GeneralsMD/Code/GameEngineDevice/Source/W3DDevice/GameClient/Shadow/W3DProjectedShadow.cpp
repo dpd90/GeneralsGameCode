@@ -1504,6 +1504,7 @@ Int W3DProjectedShadowManager::renderShadows(RenderInfoClass & rinfo)
 				// already runs once per client's own render pass, same as Is_Really_Visible() itself), so
 				// there's no desync risk -- neither ever touches synced game-logic state.
 				Bool visible = TRUE;
+				Bool fogged = FALSE;	// GeneralsMod @feature Dimitar 14/12/2026: set for a ShowInFog decal under fog
 
 				if (shadow->m_robj)
 				{
@@ -1527,7 +1528,17 @@ Int W3DProjectedShadowManager::renderShadows(RenderInfoClass & rinfo)
 					else
 					{
 						Coord3D pos = { shadow->m_x, shadow->m_y, shadow->m_z };
-						if (ThePartitionManager->getShroudStatusForPlayer(localPlayerIndex, &pos) != CELLSHROUD_CLEAR)
+						CellShroudStatus shroudStatus = ThePartitionManager->getShroudStatusForPlayer(localPlayerIndex, &pos);
+						// GeneralsMod @feature Dimitar 14/12/2026: ShowInFog decals stay visible under fog and only hide under
+						// black shroud, like terrain scorch marks.
+						if (shadow->m_showInFog)
+						{
+							if (shroudStatus == CELLSHROUD_SHROUDED)
+								visible = FALSE;
+							else if (shroudStatus == CELLSHROUD_FOGGED)
+								fogged = TRUE;
+						}
+						else if (shroudStatus != CELLSHROUD_CLEAR)
 							visible = FALSE;
 					}
 				}
@@ -1536,8 +1547,25 @@ Int W3DProjectedShadowManager::renderShadows(RenderInfoClass & rinfo)
 
 				if (visible)
 				{
+					// GeneralsMod @feature Dimitar 14/12/2026: decals are drawn after the terrain's shroud pass, so a ShowInFog
+					// decal under fog would otherwise stay at full brightness on darkened ground. Darken its
+					// color by the same fog factor the terrain gets (GlobalData::m_fogAlpha, 127 = about half)
+					// just for this draw. queueDecal() writes the color into the vertices right away, so the
+					// original is restored straight after. SHADOW_DECAL (multiply) needs nothing: it only
+					// multiplies the already darkened terrain.
+					Int savedDiffuse = shadow->m_diffuse;
+					if (fogged && (shadow->m_type & (SHADOW_ALPHA_DECAL | SHADOW_ADDITIVE_DECAL)))
+					{
+						UnsignedInt c = (UnsignedInt)shadow->m_diffuse;
+						UnsignedInt f = TheGlobalData ? TheGlobalData->m_fogAlpha : 127;
+						UnsignedInt r = (((c >> 16) & 0xff) * f) / 255;
+						UnsignedInt g = (((c >> 8) & 0xff) * f) / 255;
+						UnsignedInt b = ((c & 0xff) * f) / 255;
+						shadow->m_diffuse = (Int)((c & 0xff000000) | (r << 16) | (g << 8) | b);
+					}
 					//queueSimpleDecal(shadow);
 					queueDecal(shadow);	//only draw decal if casting object (if any) is visible, decal itself is on-screen, and not shrouded
+					shadow->m_diffuse = savedDiffuse;
 					projectionCount++;
 				}
 			}
@@ -1559,7 +1587,6 @@ Shadow* W3DProjectedShadowManager::addDecal(Shadow::ShadowTypeInfo *shadowInfo)
 	Real	decalSizeY=0.0f;
 
 	Bool	allowSunDirection=FALSE;
-	Char texture_name[ARRAY_SIZE(shadowInfo->m_ShadowName)];
 
 	if (!shadowInfo)
 		return nullptr;	//right now we require hardware render-to-texture support
@@ -1567,31 +1594,11 @@ Shadow* W3DProjectedShadowManager::addDecal(Shadow::ShadowTypeInfo *shadowInfo)
 	//simple decal using the premade texture specified.
 	//can be always perpendicular to model's z-axis or projected
 	//onto world geometry.
-	static_assert(ARRAY_SIZE(texture_name) >= ARRAY_SIZE(shadowInfo->m_ShadowName), "Incorrect array size");
-	strcpy(texture_name, shadowInfo->m_ShadowName);
-	strlcat(texture_name, ".tga", ARRAY_SIZE(texture_name));
-
-	//Check if we previously added a decal using this texture
-	st=m_W3DShadowTextureManager->getTexture(texture_name);
+	// GeneralsMod @feature Dimitar 09/12/2026: texture lookup/load moved verbatim into
+	// findOrLoadDecalTexture() so setDecalTexture() can share it -- behavior unchanged.
+	st=findOrLoadDecalTexture(shadowInfo->m_ShadowName);
 	if (st == nullptr)
-	{
-		//Adding a new decal texture
-		TextureClass *w3dTexture=WW3DAssetManager::Get_Instance()->Get_Texture(texture_name);
-		w3dTexture->Get_Filter().Set_U_Addr_Mode(TextureFilterClass::TEXTURE_ADDRESS_CLAMP);
-		w3dTexture->Get_Filter().Set_V_Addr_Mode(TextureFilterClass::TEXTURE_ADDRESS_CLAMP);
-		w3dTexture->Get_Filter().Set_Mip_Mapping(TextureFilterClass::FILTER_TYPE_NONE);
-
-		DEBUG_ASSERTCRASH(w3dTexture != nullptr, ("Could not load decal texture: %s",texture_name));
-
-		if (!w3dTexture)
-			return nullptr;
-
-		st = NEW W3DShadowTexture;	// poolify
-		SET_REF_OWNER( st );
-		st->Set_Name(texture_name);
-		m_W3DShadowTextureManager->addTexture( st );
-		st->setTexture(w3dTexture);
-	}
+		return nullptr;
 
 	shadowType=shadowInfo->m_type;
 	allowWorldAlign=shadowInfo->allowWorldAlign;
@@ -1626,6 +1633,7 @@ Shadow* W3DProjectedShadowManager::addDecal(Shadow::ShadowTypeInfo *shadowInfo)
 	// persistent Shadow object -- renderShadows()'s m_decalList loop reads it from here, not from
 	// shadowInfo (which is a transient, caller-owned struct that doesn't outlive this call).
 	shadow->m_allowOffscreenCulling = shadowInfo->m_allowOffscreenCulling;
+	shadow->m_showInFog = shadowInfo->m_showInFog;	// GeneralsMod @feature Dimitar 14/12/2026
 
 	shadow->init();
 
@@ -1656,6 +1664,104 @@ Shadow* W3DProjectedShadowManager::addDecal(Shadow::ShadowTypeInfo *shadowInfo)
 
 	updateShadowNumbers(shadow->m_type, +1);
 	return shadow;
+}
+
+//-------------------------------------------------------------------------------------------------
+/** GeneralsMod @feature Dimitar 09/12/2026: shared decal-texture lookup, extracted unchanged from
+	addDecal(ShadowTypeInfo*). Textures are cached by name in m_W3DShadowTextureManager for the whole
+	session, so only the very first use of a given name touches the disk. One fix vs. the original:
+	the null check now happens BEFORE the filter setup dereferences the texture. */
+//-------------------------------------------------------------------------------------------------
+W3DShadowTexture *W3DProjectedShadowManager::findOrLoadDecalTexture(const char *textureName)
+{
+	if (textureName == nullptr || textureName[0] == '\0')
+		return nullptr;
+
+	Char texture_name[sizeof(Shadow::ShadowTypeInfo::m_ShadowName)];	//same buffer size addDecal always used
+	strlcpy(texture_name, textureName, ARRAY_SIZE(texture_name));
+	strlcat(texture_name, ".tga", ARRAY_SIZE(texture_name));
+
+	//Check if we previously added a decal using this texture
+	W3DShadowTexture *st=m_W3DShadowTextureManager->getTexture(texture_name);
+	if (st == nullptr)
+	{
+		//Adding a new decal texture
+		TextureClass *w3dTexture=WW3DAssetManager::Get_Instance()->Get_Texture(texture_name);
+
+		DEBUG_ASSERTCRASH(w3dTexture != nullptr, ("Could not load decal texture: %s",texture_name));
+
+		if (!w3dTexture)
+			return nullptr;
+
+		w3dTexture->Get_Filter().Set_U_Addr_Mode(TextureFilterClass::TEXTURE_ADDRESS_CLAMP);
+		w3dTexture->Get_Filter().Set_V_Addr_Mode(TextureFilterClass::TEXTURE_ADDRESS_CLAMP);
+		w3dTexture->Get_Filter().Set_Mip_Mapping(TextureFilterClass::FILTER_TYPE_NONE);
+
+		st = NEW W3DShadowTexture;	// poolify
+		SET_REF_OWNER( st );
+		st->Set_Name(texture_name);
+		m_W3DShadowTextureManager->addTexture( st );
+		st->setTexture(w3dTexture);
+	}
+
+	return st;
+}
+
+//-------------------------------------------------------------------------------------------------
+/** GeneralsMod @feature Dimitar 09/12/2026: swap an existing decal's texture in place (no
+	release/re-add, so position/size/color/opacity/culling flag all carry over untouched). The
+	render loop already flushes whenever consecutive decals use different textures, so a swapped
+	decal would render correctly even left where it is -- it is re-linked next to other decals using
+	the new texture anyway, purely to preserve the list's batching (one flush per texture). Must only
+	be called from outside renderShadows() (it is: DecalUpdateV2 calls it from its logic update). */
+//-------------------------------------------------------------------------------------------------
+Bool W3DProjectedShadowManager::setDecalTexture(W3DProjectedShadow *shadow, const char *textureName)
+{
+	if (shadow == nullptr || !(shadow->m_type & (SHADOW_ALPHA_DECAL|SHADOW_ADDITIVE_DECAL)))
+		return FALSE;
+
+	W3DShadowTexture *st = findOrLoadDecalTexture(textureName);
+	if (st == nullptr)
+		return FALSE;
+
+	if (shadow->m_shadowTexture[0] == st)
+		return TRUE;	//already showing it
+
+	// unlink from m_decalList
+	W3DProjectedShadow *prevShadow=nullptr, *nextShadow=nullptr;
+	for (nextShadow = m_decalList; nextShadow && nextShadow != shadow; prevShadow=nextShadow, nextShadow = nextShadow->m_next)
+		;
+
+	shadow->setTexture(0,st);
+
+	if (nextShadow == nullptr)
+		return TRUE;	//not in our list (shouldn't happen) -- texture is set, nothing to re-link
+
+	if (prevShadow)
+		prevShadow->m_next = shadow->m_next;
+	else
+		m_decalList = shadow->m_next;
+	shadow->m_next = nullptr;
+
+	// re-insert next to other decals using the same texture (same policy as addDecal)
+	prevShadow = nullptr;
+	for (nextShadow = m_decalList; nextShadow; prevShadow=nextShadow, nextShadow = nextShadow->m_next)
+	{
+		if (nextShadow->m_shadowTexture[0]==st)
+		{
+			shadow->m_next=nextShadow;
+			if (prevShadow)
+				prevShadow->m_next=shadow;
+			else
+				m_decalList=shadow;
+			return TRUE;
+		}
+	}
+
+	//no other decal uses this texture -- add to top of list.
+	shadow->m_next = m_decalList;
+	m_decalList = shadow;
+	return TRUE;
 }
 
 /** Generic function which can be used to create arbitrary decals that follow the renderObject but don't have to be used for shadows.

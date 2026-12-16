@@ -29,6 +29,8 @@
 
 // INCLUDES ///////////////////////////////////////////////////////////////////////////////////////
 #include "PreRTS.h"	// This must go first in EVERY cpp file in the GameEngine
+
+#define DEFINE_DEATH_NAMES	// TheDeathNames, for the DeathType field
 #include "Common/GameState.h"
 #include "Common/GlobalData.h"
 #include "Common/Player.h"
@@ -72,6 +74,7 @@ NeutronMissileSlowDeathBehaviorModuleData::NeutronMissileSlowDeathBehaviorModule
 	}
 	m_scorchSize = 0.0f;
 	m_fxList		 = nullptr;
+	m_deathType	 = DEATH_EXPLODED;	// GeneralsMod: was hard-coded
 
 }
 
@@ -86,6 +89,8 @@ NeutronMissileSlowDeathBehaviorModuleData::NeutronMissileSlowDeathBehaviorModule
 	{
 		{ "ScorchMarkSize", INI::parseReal, nullptr, offsetof( NeutronMissileSlowDeathBehaviorModuleData, m_scorchSize ) },
 		{ "FXList",					INI::parseFXList, nullptr, offsetof( NeutronMissileSlowDeathBehaviorModuleData, m_fxList ) },
+		// GeneralsMod @feature Dimitar 16/12/2026: DeathType of all blasts (default EXPLODED), e.g. SUPERWEAPON_EXPLODED
+		{ "DeathType",			INI::parseIndexList, TheDeathNames, offsetof( NeutronMissileSlowDeathBehaviorModuleData, m_deathType ) },
 
 		{ "Blast1Enabled", INI::parseBool, nullptr, offsetof( NeutronMissileSlowDeathBehaviorModuleData, m_blastInfo[ NEUTRON_BLAST_1 ].enabled ) },
 		{ "Blast1Delay", INI::parseDurationReal, nullptr, offsetof( NeutronMissileSlowDeathBehaviorModuleData, m_blastInfo[ NEUTRON_BLAST_1 ].delay ) },
@@ -345,7 +350,7 @@ void NeutronMissileSlowDeathBehavior::doBlast( const BlastInfo *blastInfo )
 	// setup a damage info structure to do some damage
 	DamageInfo damageInfo;
 	damageInfo.in.m_damageType = DAMAGE_EXPLOSION;
-	damageInfo.in.m_deathType = DEATH_EXPLODED;
+	damageInfo.in.m_deathType = modData->m_deathType;	// GeneralsMod: was hard-coded DEATH_EXPLODED
 	damageInfo.in.m_sourceID = missile->getID();
 	damageInfo.in.m_amount = blastInfo->minDamage;
 

@@ -291,6 +291,11 @@ Bool SpecialPowerModule::isModuleForPower( const SpecialPowerTemplate *specialPo
 //-------------------------------------------------------------------------------------------------
 Bool SpecialPowerModule::isReady() const
 {
+	// GeneralsMod @feature Dimitar 28/11/2026: out of charges is never "ready" (also in retail-CRC builds,
+	// where the canDoSpecialPower() call below is compiled out), so the AI doesn't keep trying to use it.
+	if (getObject()->isOutOfSpecialPowerCharges(getSpecialPowerModuleData()->m_specialPowerTemplate))
+		return FALSE;
+
 #if !RETAIL_COMPATIBLE_CRC
 	if (!canDoSpecialPower())
 		return FALSE;
@@ -328,6 +333,11 @@ Bool SpecialPowerModule::isReady() const
 //-------------------------------------------------------------------------------------------------
 Real SpecialPowerModule::getPercentReady() const
 {
+	// GeneralsMod @feature Dimitar 28/11/2026: out of charges -> 0%, so ActionManager's
+	// "getPercentReady() < 1.0f" checks reject it too.
+	if (getObject()->isOutOfSpecialPowerCharges(getSpecialPowerModuleData()->m_specialPowerTemplate))
+		return 0.0f;
+
 #if RETAIL_COMPATIBLE_CRC
 	if( m_pausedCount > 0 && m_pausedPercent == 1.0f )
 	{
@@ -706,6 +716,12 @@ void SpecialPowerModule::aboutToDoSpecialPower( const Coord3D *location )
 Bool SpecialPowerModule::canDoSpecialPower() const
 {
 	if (getObject()->isDisabled())
+		return false;
+
+	// GeneralsMod @feature Dimitar 28/11/2026: a charge-limited power (OCLSpecialAbilityUpdateV2) with no
+	// charges left can't be used by anyone -- player, skirmish AI or script. Every doSpecialPower*()
+	// path (forced or not) goes through this check before telling the update module anything.
+	if (getObject()->isOutOfSpecialPowerCharges(getSpecialPowerModuleData()->m_specialPowerTemplate))
 		return false;
 
 #if !RETAIL_COMPATIBLE_CRC

@@ -1,0 +1,2007 @@
+; ============================================================================
+;  Decoded by scb_tool.py from SkirmishScripts.scb (SupW vehicle update)
+; ----------------------------------------------------------------------------
+;  Format notes
+;   - Everything after ';' is a comment and is ignored (also the sentences that
+;     scb_tool writes next to conditions/actions - they're just for reading).
+;   - Blocks end with "End".  Strings use "double quotes"; U"..." is a Unicode
+;     string.  Yes/No are booleans.  In Team blocks a number with a '.' is a
+;     Real, without one an Int - keep it the same type as the original.
+;   - Script: the actions run when ANY "If" block is true; an "If" block is true
+;     when ALL its conditions are true.  No "If" block at all = never true.
+;     "ElseAction"s run when the conditions are false.
+;   - Script settings are only listed when they differ from the default:
+;       Active = Yes, OneShot = No, Easy/Normal/Hard = Yes, Subroutine = No,
+;       EvaluateEvery = 0 (check every frame), Comment = ""
+;   - Condition/Action parameters are listed in order, one per line, as
+;     TYPE = value.  The order and types must match the template - see
+;     scb_reference.txt for every condition/action and its parameters.
+;   - teamOwner must be a Player name, otherwise the game ignores the team.
+;     Unit types are object names from the INI.
+; ============================================================================
+
+; ============================================================================
+; Player 1: PlyrCivilian
+; ============================================================================
+; Scripts: 84
+;   (not in a group)                                     4 scripts
+;   GLA Music Events                                     4 scripts
+;   GLA Music                                           23 scripts
+;   China Music Events                                   4 scripts
+;   China Music                                         21 scripts
+;   USA Music Events                                     4 scripts
+;   USA Music                                           23 scripts
+;   Observer Music                                       1 scripts
+; Teams: 1
+;   teamPlyrCivilian
+; ============================================================================
+
+Player "PlyrCivilian"                            ; player 1
+  SideProperties
+    playerName = "PlyrCivilian"
+    playerIsHuman = No
+    playerDisplayName = U"PlyrCivilian"
+    playerFaction = "FactionCivilian"
+    playerAllies = ""
+    playerEnemies = ""
+  End
+  Script "Start Music Timer"
+    OneShot = Yes                                ; deactivates itself after running once
+    If                                           ; true when ALL conditions in this block are true
+      Condition CONDITION_TRUE                   ; True.
+      End
+    End
+    Action SET_MILLISECOND_TIMER                 ; Set timer <MUSIC_TIMER> to expire in <1e+01> seconds.
+      COUNTER = "MUSIC_TIMER"
+      REAL = 1e+01
+    End
+  End
+  Script "Set GLA Faction"
+    OneShot = Yes                                ; deactivates itself after running once
+    If                                           ; true when ALL conditions in this block are true
+      Condition SKIRMISH_PLAYER_FACTION          ; <<Local Player>> is <GLA>
+        SIDE = "<Local Player>"
+        FACTION_NAME = "GLA"
+      End
+    End
+    If                                           ; true when ALL conditions in this block are true
+      Condition SKIRMISH_PLAYER_FACTION          ; <<Local Player>> is <GLAToxinGeneral>
+        SIDE = "<Local Player>"
+        FACTION_NAME = "GLAToxinGeneral"
+      End
+    End
+    If                                           ; true when ALL conditions in this block are true
+      Condition SKIRMISH_PLAYER_FACTION          ; <<Local Player>> is <GLADemolitionGeneral>
+        SIDE = "<Local Player>"
+        FACTION_NAME = "GLADemolitionGeneral"
+      End
+    End
+    If                                           ; true when ALL conditions in this block are true
+      Condition SKIRMISH_PLAYER_FACTION          ; <<Local Player>> is <GLAStealthGeneral>
+        SIDE = "<Local Player>"
+        FACTION_NAME = "GLAStealthGeneral"
+      End
+    End
+    Action SET_COUNTER                           ; Set <Music - Faction> to <2>
+      COUNTER = "Music - Faction"
+      INT = 2
+    End
+  End
+  Script "Set China Faction"
+    OneShot = Yes                                ; deactivates itself after running once
+    If                                           ; true when ALL conditions in this block are true
+      Condition SKIRMISH_PLAYER_FACTION          ; <<Local Player>> is <China>
+        SIDE = "<Local Player>"
+        FACTION_NAME = "China"
+      End
+    End
+    If                                           ; true when ALL conditions in this block are true
+      Condition SKIRMISH_PLAYER_FACTION          ; <<Local Player>> is <ChinaNukeGeneral>
+        SIDE = "<Local Player>"
+        FACTION_NAME = "ChinaNukeGeneral"
+      End
+    End
+    If                                           ; true when ALL conditions in this block are true
+      Condition SKIRMISH_PLAYER_FACTION          ; <<Local Player>> is <ChinaInfantryGeneral>
+        SIDE = "<Local Player>"
+        FACTION_NAME = "ChinaInfantryGeneral"
+      End
+    End
+    If                                           ; true when ALL conditions in this block are true
+      Condition SKIRMISH_PLAYER_FACTION          ; <<Local Player>> is <ChinaTankGeneral>
+        SIDE = "<Local Player>"
+        FACTION_NAME = "ChinaTankGeneral"
+      End
+    End
+    Action SET_COUNTER                           ; Set <Music - Faction> to <1>
+      COUNTER = "Music - Faction"
+      INT = 1
+    End
+  End
+  Script "Set America Faction"
+    OneShot = Yes                                ; deactivates itself after running once
+    If                                           ; true when ALL conditions in this block are true
+      Condition SKIRMISH_PLAYER_FACTION          ; <<Local Player>> is <America>
+        SIDE = "<Local Player>"
+        FACTION_NAME = "America"
+      End
+    End
+    If                                           ; true when ALL conditions in this block are true
+      Condition SKIRMISH_PLAYER_FACTION          ; <<Local Player>> is <AmericaSuperWeaponGeneral>
+        SIDE = "<Local Player>"
+        FACTION_NAME = "AmericaSuperWeaponGeneral"
+      End
+    End
+    If                                           ; true when ALL conditions in this block are true
+      Condition SKIRMISH_PLAYER_FACTION          ; <<Local Player>> is <AmericaLaserGeneral>
+        SIDE = "<Local Player>"
+        FACTION_NAME = "AmericaLaserGeneral"
+      End
+    End
+    If                                           ; true when ALL conditions in this block are true
+      Condition SKIRMISH_PLAYER_FACTION          ; <<Local Player>> is <AmericaAirForceGeneral>
+        SIDE = "<Local Player>"
+        FACTION_NAME = "AmericaAirForceGeneral"
+      End
+    End
+    Action SET_COUNTER                           ; Set <Music - Faction> to <0>
+      COUNTER = "Music - Faction"
+      INT = 0
+    End
+  End
+  Group "GLA Music Events"
+    Script "GLA Music Player Build SCUD"
+      Active = No
+      If                                         ; true when ALL conditions in this block are true
+        Condition PLAYER_HAS_OBJECT_COMPARISON   ; <<Local Player>> has <==> <1> unit or structure of type <Super Weapons>
+          SIDE = "<Local Player>"
+          COMPARISON = EQUAL
+          INT = 1
+          OBJECT_TYPE = "Super Weapons"
+        End
+        Condition COUNTER                        ; Counter <GLA Music Scud> IS <==> <0>
+          COUNTER = "GLA Music Scud"
+          COMPARISON = EQUAL
+          INT = 0
+        End
+        Condition COUNTER                        ; Counter <Music - Faction> IS <==> <2>
+          COUNTER = "Music - Faction"
+          COMPARISON = EQUAL
+          INT = 2
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <End_GLA> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "End_GLA"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <GLA Music Track 6 Start> to expire in <5e+01> seconds.
+        COUNTER = "GLA Music Track 6 Start"
+        REAL = 5e+01
+      End
+      Action SET_COUNTER                         ; Set <GLA Music Track> to <6>
+        COUNTER = "GLA Music Track"
+        INT = 6
+      End
+      Action SET_COUNTER                         ; Set <GLA Music Scud> to <1>
+        COUNTER = "GLA Music Scud"
+        INT = 1
+      End
+      Action SET_COUNTER                         ; Set <GLA Lost Important 1> to <0>
+        COUNTER = "GLA Lost Important 1"
+        INT = 0
+      End
+    End
+    Script "GLA Music SCUD Silence"
+      Active = No
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <GLA Music Scud> IS <==> <1>
+          COUNTER = "GLA Music Scud"
+          COMPARISON = EQUAL
+          INT = 1
+        End
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <End_GLA> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "End_GLA"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "GLA Music Player Lost Building"
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <GLA Lost Important 1> IS <==> <0>
+          COUNTER = "GLA Lost Important 1"
+          COMPARISON = EQUAL
+          INT = 0
+        End
+        Condition COUNTER                        ; Counter <Music - Faction> IS <==> <2>
+          COUNTER = "Music - Faction"
+          COMPARISON = EQUAL
+          INT = 2
+        End
+        Condition PLAYER_LOST_OBJECT_TYPE        ; <<Local Player>> has lost an object of type <GLAArmsDealer> (can be an object type list).
+          SIDE = "<Local Player>"
+          OBJECT_TYPE = "GLAArmsDealer"
+        End
+      End
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <GLA Lost Important 1> IS <==> <0>
+          COUNTER = "GLA Lost Important 1"
+          COMPARISON = EQUAL
+          INT = 0
+        End
+        Condition COUNTER                        ; Counter <Music - Faction> IS <==> <2>
+          COUNTER = "Music - Faction"
+          COMPARISON = EQUAL
+          INT = 2
+        End
+        Condition PLAYER_LOST_OBJECT_TYPE        ; <<Local Player>> has lost an object of type <GLAPalace> (can be an object type list).
+          SIDE = "<Local Player>"
+          OBJECT_TYPE = "GLAPalace"
+        End
+      End
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <GLA Lost Important 1> IS <==> <0>
+          COUNTER = "GLA Lost Important 1"
+          COMPARISON = EQUAL
+          INT = 0
+        End
+        Condition COUNTER                        ; Counter <Music - Faction> IS <==> <2>
+          COUNTER = "Music - Faction"
+          COMPARISON = EQUAL
+          INT = 2
+        End
+        Condition PLAYER_LOST_OBJECT_TYPE        ; <<Local Player>> has lost an object of type <GLASupplyStash> (can be an object type list).
+          SIDE = "<Local Player>"
+          OBJECT_TYPE = "GLASupplyStash"
+        End
+      End
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <GLA Lost Important 1> IS <==> <0>
+          COUNTER = "GLA Lost Important 1"
+          COMPARISON = EQUAL
+          INT = 0
+        End
+        Condition COUNTER                        ; Counter <Music - Faction> IS <==> <2>
+          COUNTER = "Music - Faction"
+          COMPARISON = EQUAL
+          INT = 2
+        End
+        Condition PLAYER_LOST_OBJECT_TYPE        ; <<Local Player>> has lost an object of type <GLACommandCenter> (can be an object type list).
+          SIDE = "<Local Player>"
+          OBJECT_TYPE = "GLACommandCenter"
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <End_GLA_Failure> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "End_GLA_Failure"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <GLA Music Track 9 Start> to expire in <7e+01> seconds.
+        COUNTER = "GLA Music Track 9 Start"
+        REAL = 7e+01
+      End
+      Action SET_COUNTER                         ; Set <GLA Music Track> to <9>
+        COUNTER = "GLA Music Track"
+        INT = 9
+      End
+      Action SET_COUNTER                         ; Set <GLA Lost Important 1> to <1>
+        COUNTER = "GLA Lost Important 1"
+        INT = 1
+      End
+    End
+    Script "GLA Music Lost Important Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <GLA Lost Important 1> IS <==> <1>
+          COUNTER = "GLA Lost Important 1"
+          COMPARISON = EQUAL
+          INT = 1
+        End
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <End_GLA_Failure> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "End_GLA_Failure"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_COUNTER                         ; Set <GLA Lost Important 1> to <0>
+        COUNTER = "GLA Lost Important 1"
+        INT = 0
+      End
+    End
+  End
+  Group "GLA Music"
+    Script "GLA Set Default Music Track"
+      OneShot = Yes                              ; deactivates itself after running once
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <Music - Faction> IS <==> <2>
+          COUNTER = "Music - Faction"
+          COMPARISON = EQUAL
+          INT = 2
+        End
+        Condition TIMER_EXPIRED                  ; Timer <MUSIC_TIMER> has expired.
+          COUNTER = "MUSIC_TIMER"
+        End
+      End
+      Action SET_COUNTER                         ; Set <GLA Music Track> to <1>
+        COUNTER = "GLA Music Track"
+        INT = 1
+      End
+    End
+    Script "GLA Play Music Track 1"
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <GLA Music Track> IS <==> <1>
+          COUNTER = "GLA Music Track"
+          COMPARISON = EQUAL
+          INT = 1
+        End
+      End
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <GLA Music Track> IS <==> <10>
+          COUNTER = "GLA Music Track"
+          COMPARISON = EQUAL
+          INT = 10
+        End
+        Condition TIMER_EXPIRED                  ; Timer <GLA Music Restart Cycle> has expired.
+          COUNTER = "GLA Music Restart Cycle"
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_GLA_01> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_GLA_01"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <GLA Music Track 2 Start> to expire in <2.1e+02> seconds.
+        COUNTER = "GLA Music Track 2 Start"
+        REAL = 2.1e+02
+      End
+      Action SET_COUNTER                         ; Set <GLA Music Track> to <2>
+        COUNTER = "GLA Music Track"
+        INT = 2
+      End
+    End
+    Script "GLA Post Track 1 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_GLA_01> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_GLA_01"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "GLA Play Music Track 2"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <GLA Music Track 2 Start> has expired.
+          COUNTER = "GLA Music Track 2 Start"
+        End
+        Condition COUNTER                        ; Counter <GLA Music Track> IS <==> <2>
+          COUNTER = "GLA Music Track"
+          COMPARISON = EQUAL
+          INT = 2
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_GLA_02> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_GLA_02"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <GLA Music Track 3 Start> to expire in <2.4e+02> seconds.
+        COUNTER = "GLA Music Track 3 Start"
+        REAL = 2.4e+02
+      End
+      Action SET_COUNTER                         ; Set <GLA Music Track> to <3>
+        COUNTER = "GLA Music Track"
+        INT = 3
+      End
+    End
+    Script "GLA Post Track 2 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_GLA_02> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_GLA_02"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "GLA Play Music Track 3"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <GLA Music Track 3 Start> has expired.
+          COUNTER = "GLA Music Track 3 Start"
+        End
+        Condition COUNTER                        ; Counter <GLA Music Track> IS <==> <3>
+          COUNTER = "GLA Music Track"
+          COMPARISON = EQUAL
+          INT = 3
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_GLA_03> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_GLA_03"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <GLA Music Track 4 Start> to expire in <2.1e+02> seconds.
+        COUNTER = "GLA Music Track 4 Start"
+        REAL = 2.1e+02
+      End
+      Action SET_COUNTER                         ; Set <GLA Music Track> to <4>
+        COUNTER = "GLA Music Track"
+        INT = 4
+      End
+    End
+    Script "GLA Post Track 3 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_GLA_03> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_GLA_03"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "GLA Play Music Track 4"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <GLA Music Track 4 Start> has expired.
+          COUNTER = "GLA Music Track 4 Start"
+        End
+        Condition COUNTER                        ; Counter <GLA Music Track> IS <==> <4>
+          COUNTER = "GLA Music Track"
+          COMPARISON = EQUAL
+          INT = 4
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_GLA_04> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_GLA_04"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <GLA Music Track 5 Start> to expire in <2.1e+02> seconds.
+        COUNTER = "GLA Music Track 5 Start"
+        REAL = 2.1e+02
+      End
+      Action SET_COUNTER                         ; Set <GLA Music Track> to <5>
+        COUNTER = "GLA Music Track"
+        INT = 5
+      End
+    End
+    Script "GLA Post Track 4 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_GLA_04> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_GLA_04"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "GLA Play Music Track 5"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <GLA Music Track 5 Start> has expired.
+          COUNTER = "GLA Music Track 5 Start"
+        End
+        Condition COUNTER                        ; Counter <GLA Music Track> IS <==> <5>
+          COUNTER = "GLA Music Track"
+          COMPARISON = EQUAL
+          INT = 5
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_GLA_05> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_GLA_05"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_COUNTER                         ; Set <GLA Music Track> to <6>
+        COUNTER = "GLA Music Track"
+        INT = 6
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <GLA Music Track 6 Start> to expire in <2.2e+02> seconds.
+        COUNTER = "GLA Music Track 6 Start"
+        REAL = 2.2e+02
+      End
+    End
+    Script "GLA Post Track 5 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_GLA_05> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_GLA_05"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "GLA Play Music Track 6"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <GLA Music Track 6 Start> has expired.
+          COUNTER = "GLA Music Track 6 Start"
+        End
+        Condition COUNTER                        ; Counter <GLA Music Track> IS <==> <6>
+          COUNTER = "GLA Music Track"
+          COMPARISON = EQUAL
+          INT = 6
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_GLA_06> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_GLA_06"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_COUNTER                         ; Set <GLA Music Track> to <7>
+        COUNTER = "GLA Music Track"
+        INT = 7
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <GLA Music Track 7 Start> to expire in <2.2e+02> seconds.
+        COUNTER = "GLA Music Track 7 Start"
+        REAL = 2.2e+02
+      End
+    End
+    Script "GLA Post Track 6 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_GLA_06> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_GLA_06"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "GLA Play Music Track 7"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <GLA Music Track 7 Start> has expired.
+          COUNTER = "GLA Music Track 7 Start"
+        End
+        Condition COUNTER                        ; Counter <GLA Music Track> IS <==> <7>
+          COUNTER = "GLA Music Track"
+          COMPARISON = EQUAL
+          INT = 7
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_GLA_07> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_GLA_07"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_COUNTER                         ; Set <GLA Music Track> to <8>
+        COUNTER = "GLA Music Track"
+        INT = 8
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <GLA Music Track 8 Start> to expire in <2.2e+02> seconds.
+        COUNTER = "GLA Music Track 8 Start"
+        REAL = 2.2e+02
+      End
+    End
+    Script "GLA Post Track 7 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_GLA_07> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_GLA_07"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "GLA Play Music Track 8"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <GLA Music Track 8 Start> has expired.
+          COUNTER = "GLA Music Track 8 Start"
+        End
+        Condition COUNTER                        ; Counter <GLA Music Track> IS <==> <8>
+          COUNTER = "GLA Music Track"
+          COMPARISON = EQUAL
+          INT = 8
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_GLA_08> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_GLA_08"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_COUNTER                         ; Set <GLA Music Track> to <9>
+        COUNTER = "GLA Music Track"
+        INT = 9
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <GLA Music Track 9 Start> to expire in <2e+02> seconds.
+        COUNTER = "GLA Music Track 9 Start"
+        REAL = 2e+02
+      End
+    End
+    Script "GLA Post Track 8 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_GLA_08> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_GLA_08"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "GLA Play Music Track 9"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <GLA Music Track 9 Start> has expired.
+          COUNTER = "GLA Music Track 9 Start"
+        End
+        Condition COUNTER                        ; Counter <GLA Music Track> IS <==> <9>
+          COUNTER = "GLA Music Track"
+          COMPARISON = EQUAL
+          INT = 9
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_GLA_09> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_GLA_09"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_COUNTER                         ; Set <GLA Music Track> to <10>
+        COUNTER = "GLA Music Track"
+        INT = 10
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <GLA Music Track 10 Start> to expire in <2e+02> seconds.
+        COUNTER = "GLA Music Track 10 Start"
+        REAL = 2e+02
+      End
+    End
+    Script "GLA Post Track 9 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_GLA_09> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_GLA_09"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "GLA Play Music Track 10"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <GLA Music Track 10 Start> has expired.
+          COUNTER = "GLA Music Track 10 Start"
+        End
+        Condition COUNTER                        ; Counter <GLA Music Track> IS <==> <10>
+          COUNTER = "GLA Music Track"
+          COMPARISON = EQUAL
+          INT = 10
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_GLA_10> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_GLA_10"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_COUNTER                         ; Set <GLA Music Track> to <11>
+        COUNTER = "GLA Music Track"
+        INT = 11
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <GLA Music Track 11 Start> to expire in <2e+02> seconds.
+        COUNTER = "GLA Music Track 11 Start"
+        REAL = 2e+02
+      End
+    End
+    Script "GLA Post Track 10 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_GLA_10> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_GLA_10"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "GLA Play Music Track 11"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <GLA Music Track 11 Start> has expired.
+          COUNTER = "GLA Music Track 11 Start"
+        End
+        Condition COUNTER                        ; Counter <GLA Music Track> IS <==> <11>
+          COUNTER = "GLA Music Track"
+          COMPARISON = EQUAL
+          INT = 11
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_GLA_11> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_GLA_11"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_COUNTER                         ; Set <GLA Music Track> to <12>
+        COUNTER = "GLA Music Track"
+        INT = 12
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <GLA Music Silence> to expire in <2e+02> seconds.
+        COUNTER = "GLA Music Silence"
+        REAL = 2e+02
+      End
+    End
+    Script "GLA Music Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <GLA Music Track> IS <==> <12>
+          COUNTER = "GLA Music Track"
+          COMPARISON = EQUAL
+          INT = 12
+        End
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_GLA_11> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_GLA_11"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <GLA Music Restart Cycle> to expire in <3e+01> seconds.
+        COUNTER = "GLA Music Restart Cycle"
+        REAL = 3e+01
+      End
+    End
+  End
+  Group "China Music Events"
+    Script "China Music Player Built Nuke"
+      Active = No
+      If                                         ; true when ALL conditions in this block are true
+        Condition PLAYER_HAS_OBJECT_COMPARISON   ; <<Local Player>> has <==> <1> unit or structure of type <Super Weapons>
+          SIDE = "<Local Player>"
+          COMPARISON = EQUAL
+          INT = 1
+          OBJECT_TYPE = "Super Weapons"
+        End
+        Condition COUNTER                        ; Counter <China Music Nuke> IS <==> <0>
+          COUNTER = "China Music Nuke"
+          COMPARISON = EQUAL
+          INT = 0
+        End
+        Condition COUNTER                        ; Counter <Music - Faction> IS <==> <1>
+          COUNTER = "Music - Faction"
+          COMPARISON = EQUAL
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <End_Chi> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "End_Chi"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <China Music Track 6 Start> to expire in <5e+01> seconds.
+        COUNTER = "China Music Track 6 Start"
+        REAL = 5e+01
+      End
+      Action SET_COUNTER                         ; Set <China Music Track> to <6>
+        COUNTER = "China Music Track"
+        INT = 6
+      End
+      Action SET_COUNTER                         ; Set <China Music Nuke> to <1>
+        COUNTER = "China Music Nuke"
+        INT = 1
+      End
+      Action SET_COUNTER                         ; Set <China Lost Important 1> to <0>
+        COUNTER = "China Lost Important 1"
+        INT = 0
+      End
+    End
+    Script "China Music Nuke Silence"
+      Active = No
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <China Music Nuke> IS <==> <1>
+          COUNTER = "China Music Nuke"
+          COMPARISON = EQUAL
+          INT = 1
+        End
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <End_Chi> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "End_Chi"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "China Music Player Lost Building"
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <China Lost Important 1> IS <==> <0>
+          COUNTER = "China Lost Important 1"
+          COMPARISON = EQUAL
+          INT = 0
+        End
+        Condition COUNTER                        ; Counter <Music - Faction> IS <==> <1>
+          COUNTER = "Music - Faction"
+          COMPARISON = EQUAL
+          INT = 1
+        End
+        Condition PLAYER_LOST_OBJECT_TYPE        ; <<Local Player>> has lost an object of type <ChinaWarFactory> (can be an object type list).
+          SIDE = "<Local Player>"
+          OBJECT_TYPE = "ChinaWarFactory"
+        End
+      End
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <China Lost Important 1> IS <==> <0>
+          COUNTER = "China Lost Important 1"
+          COMPARISON = EQUAL
+          INT = 0
+        End
+        Condition COUNTER                        ; Counter <Music - Faction> IS <==> <1>
+          COUNTER = "Music - Faction"
+          COMPARISON = EQUAL
+          INT = 1
+        End
+        Condition PLAYER_LOST_OBJECT_TYPE        ; <<Local Player>> has lost an object of type <ChinaPropagandaCenter> (can be an object type list).
+          SIDE = "<Local Player>"
+          OBJECT_TYPE = "ChinaPropagandaCenter"
+        End
+      End
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <China Lost Important 1> IS <==> <0>
+          COUNTER = "China Lost Important 1"
+          COMPARISON = EQUAL
+          INT = 0
+        End
+        Condition COUNTER                        ; Counter <Music - Faction> IS <==> <1>
+          COUNTER = "Music - Faction"
+          COMPARISON = EQUAL
+          INT = 1
+        End
+        Condition PLAYER_LOST_OBJECT_TYPE        ; <<Local Player>> has lost an object of type <ChinaSupplyCenter> (can be an object type list).
+          SIDE = "<Local Player>"
+          OBJECT_TYPE = "ChinaSupplyCenter"
+        End
+      End
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <China Lost Important 1> IS <==> <0>
+          COUNTER = "China Lost Important 1"
+          COMPARISON = EQUAL
+          INT = 0
+        End
+        Condition COUNTER                        ; Counter <Music - Faction> IS <==> <1>
+          COUNTER = "Music - Faction"
+          COMPARISON = EQUAL
+          INT = 1
+        End
+        Condition PLAYER_LOST_OBJECT_TYPE        ; <<Local Player>> has lost an object of type <ChinaCommandCenter> (can be an object type list).
+          SIDE = "<Local Player>"
+          OBJECT_TYPE = "ChinaCommandCenter"
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <End_Chi_Failure> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "End_Chi_Failure"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <China Music Track 6 Start> to expire in <7e+01> seconds.
+        COUNTER = "China Music Track 6 Start"
+        REAL = 7e+01
+      End
+      Action SET_COUNTER                         ; Set <China Music Track> to <6>
+        COUNTER = "China Music Track"
+        INT = 6
+      End
+      Action SET_COUNTER                         ; Set <China Lost Important 1> to <1>
+        COUNTER = "China Lost Important 1"
+        INT = 1
+      End
+    End
+    Script "China Music Lost Important Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <China Lost Important 1> IS <==> <1>
+          COUNTER = "China Lost Important 1"
+          COMPARISON = EQUAL
+          INT = 1
+        End
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <End_Chi_Failure> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "End_Chi_Failure"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_COUNTER                         ; Set <China Lost Important 1> to <0>
+        COUNTER = "China Lost Important 1"
+        INT = 0
+      End
+    End
+  End
+  Group "China Music"
+    Script "China Set Default Music Track"
+      OneShot = Yes                              ; deactivates itself after running once
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <Music - Faction> IS <==> <1>
+          COUNTER = "Music - Faction"
+          COMPARISON = EQUAL
+          INT = 1
+        End
+        Condition TIMER_EXPIRED                  ; Timer <MUSIC_TIMER> has expired.
+          COUNTER = "MUSIC_TIMER"
+        End
+      End
+      Action SET_COUNTER                         ; Set <China Music Track> to <1>
+        COUNTER = "China Music Track"
+        INT = 1
+      End
+    End
+    Script "China Play Music Track 1"
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <China Music Track> IS <==> <1>
+          COUNTER = "China Music Track"
+          COMPARISON = EQUAL
+          INT = 1
+        End
+      End
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <China Music Track> IS <==> <9>
+          COUNTER = "China Music Track"
+          COMPARISON = EQUAL
+          INT = 9
+        End
+        Condition TIMER_EXPIRED                  ; Timer <China Music Restart Cycle> has expired.
+          COUNTER = "China Music Restart Cycle"
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_CHI_01> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_CHI_01"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <China Music Track 2 Start> to expire in <2.1e+02> seconds.
+        COUNTER = "China Music Track 2 Start"
+        REAL = 2.1e+02
+      End
+      Action SET_COUNTER                         ; Set <China Music Track> to <2>
+        COUNTER = "China Music Track"
+        INT = 2
+      End
+    End
+    Script "China Post Track 1 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_CHI_01> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_CHI_01"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "China Play Music Track 2"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <China Music Track 2 Start> has expired.
+          COUNTER = "China Music Track 2 Start"
+        End
+        Condition COUNTER                        ; Counter <China Music Track> IS <==> <2>
+          COUNTER = "China Music Track"
+          COMPARISON = EQUAL
+          INT = 2
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_CHI_02> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_CHI_02"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <China Music Track 3 Start> to expire in <2.1e+02> seconds.
+        COUNTER = "China Music Track 3 Start"
+        REAL = 2.1e+02
+      End
+      Action SET_COUNTER                         ; Set <China Music Track> to <3>
+        COUNTER = "China Music Track"
+        INT = 3
+      End
+    End
+    Script "China Post Track 2 Silence "
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_CHI_02> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_CHI_02"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "China Play Music Track 3"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <China Music Track 3 Start> has expired.
+          COUNTER = "China Music Track 3 Start"
+        End
+        Condition COUNTER                        ; Counter <China Music Track> IS <==> <3>
+          COUNTER = "China Music Track"
+          COMPARISON = EQUAL
+          INT = 3
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_CHI_03> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_CHI_03"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <China Music Track 4 Start> to expire in <2.1e+02> seconds.
+        COUNTER = "China Music Track 4 Start"
+        REAL = 2.1e+02
+      End
+      Action SET_COUNTER                         ; Set <China Music Track> to <4>
+        COUNTER = "China Music Track"
+        INT = 4
+      End
+    End
+    Script "China Post Track 3 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_CHI_03> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_CHI_03"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "China Play Music Track 4"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <China Music Track 4 Start> has expired.
+          COUNTER = "China Music Track 4 Start"
+        End
+        Condition COUNTER                        ; Counter <China Music Track> IS <==> <4>
+          COUNTER = "China Music Track"
+          COMPARISON = EQUAL
+          INT = 4
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_CHI_04> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_CHI_04"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <China Music Track 5 Start> to expire in <2.1e+02> seconds.
+        COUNTER = "China Music Track 5 Start"
+        REAL = 2.1e+02
+      End
+      Action SET_COUNTER                         ; Set <China Music Track> to <5>
+        COUNTER = "China Music Track"
+        INT = 5
+      End
+    End
+    Script "China Post Track 4 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_CHI_04> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_CHI_04"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "China Play Music Track 5"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <China Music Track 5 Start> has expired.
+          COUNTER = "China Music Track 5 Start"
+        End
+        Condition COUNTER                        ; Counter <China Music Track> IS <==> <5>
+          COUNTER = "China Music Track"
+          COMPARISON = EQUAL
+          INT = 5
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_CHI_05> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_CHI_05"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_COUNTER                         ; Set <China Music Track> to <6>
+        COUNTER = "China Music Track"
+        INT = 6
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <China Music Track 6 Start> to expire in <2.2e+02> seconds.
+        COUNTER = "China Music Track 6 Start"
+        REAL = 2.2e+02
+      End
+    End
+    Script "China Post Track 5 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_CHI_05> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_CHI_05"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "China Play Music Track 6"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <China Music Track 6 Start> has expired.
+          COUNTER = "China Music Track 6 Start"
+        End
+        Condition COUNTER                        ; Counter <China Music Track> IS <==> <6>
+          COUNTER = "China Music Track"
+          COMPARISON = EQUAL
+          INT = 6
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_CHI_06> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_CHI_06"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <China Music Track 7 Start> to expire in <2.1e+02> seconds.
+        COUNTER = "China Music Track 7 Start"
+        REAL = 2.1e+02
+      End
+      Action SET_COUNTER                         ; Set <China Music Track> to <7>
+        COUNTER = "China Music Track"
+        INT = 7
+      End
+    End
+    Script "China Post Track 6 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_CHI_06> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_CHI_06"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "China Play Music Track 7"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <China Music Track 7 Start> has expired.
+          COUNTER = "China Music Track 7 Start"
+        End
+        Condition COUNTER                        ; Counter <China Music Track> IS <==> <7>
+          COUNTER = "China Music Track"
+          COMPARISON = EQUAL
+          INT = 7
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_CHI_07> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_CHI_07"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <China Music Track 8 Start> to expire in <2.2e+02> seconds.
+        COUNTER = "China Music Track 8 Start"
+        REAL = 2.2e+02
+      End
+      Action SET_COUNTER                         ; Set <China Music Track> to <8>
+        COUNTER = "China Music Track"
+        INT = 8
+      End
+    End
+    Script "China Post Track 7 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_CHI_07> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_CHI_07"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "China Play Music Track 8"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <China Music Track 8 Start> has expired.
+          COUNTER = "China Music Track 8 Start"
+        End
+        Condition COUNTER                        ; Counter <China Music Track> IS <==> <8>
+          COUNTER = "China Music Track"
+          COMPARISON = EQUAL
+          INT = 8
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_CHI_08> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_CHI_08"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_COUNTER                         ; Set <China Music Track> to <9>
+        COUNTER = "China Music Track"
+        INT = 9
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <China Music Track 9 Start> to expire in <2.2e+02> seconds.
+        COUNTER = "China Music Track 9 Start"
+        REAL = 2.2e+02
+      End
+    End
+    Script "China Post Track 8 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_CHI_08> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_CHI_08"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "China Play Music Track 9"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <China Music Track 9 Start> has expired.
+          COUNTER = "China Music Track 9 Start"
+        End
+        Condition COUNTER                        ; Counter <China Music Track> IS <==> <9>
+          COUNTER = "China Music Track"
+          COMPARISON = EQUAL
+          INT = 9
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_CHI_09> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_CHI_09"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_COUNTER                         ; Set <China Music Track> to <10>
+        COUNTER = "China Music Track"
+        INT = 10
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <China Music Track 10 Start> to expire in <2.2e+02> seconds.
+        COUNTER = "China Music Track 10 Start"
+        REAL = 2.2e+02
+      End
+    End
+    Script "China Post Track 9 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_CHI_09> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_CHI_09"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "China Play Music Track 10"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <China Music Track 10 Start> has expired.
+          COUNTER = "China Music Track 10 Start"
+        End
+        Condition COUNTER                        ; Counter <China Music Track> IS <==> <10>
+          COUNTER = "China Music Track"
+          COMPARISON = EQUAL
+          INT = 10
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_CHI_10> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_CHI_10"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_COUNTER                         ; Set <China Music Track> to <11>
+        COUNTER = "China Music Track"
+        INT = 11
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <China Music Silence> to expire in <2.2e+02> seconds.
+        COUNTER = "China Music Silence"
+        REAL = 2.2e+02
+      End
+    End
+    Script "China Music Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <China Music Track> IS <==> <11>
+          COUNTER = "China Music Track"
+          COMPARISON = EQUAL
+          INT = 11
+        End
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_CHI_10> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_CHI_10"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <China Music Restart Cycle> to expire in <3e+01> seconds.
+        COUNTER = "China Music Restart Cycle"
+        REAL = 3e+01
+      End
+    End
+  End
+  Group "USA Music Events"
+    Script "USA Music Player Built Particle Cannon"
+      Active = No
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <USA Music Particle Cannon> IS <==> <0>
+          COUNTER = "USA Music Particle Cannon"
+          COMPARISON = EQUAL
+          INT = 0
+        End
+        Condition PLAYER_HAS_OBJECT_COMPARISON   ; <<Local Player>> has <>=> <1> unit or structure of type <Super Weapons>
+          SIDE = "<Local Player>"
+          COMPARISON = GREATER_EQUAL
+          INT = 1
+          OBJECT_TYPE = "Super Weapons"
+        End
+        Condition COUNTER                        ; Counter <Music - Faction> IS <==> <0>
+          COUNTER = "Music - Faction"
+          COMPARISON = EQUAL
+          INT = 0
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <End_USA> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "End_USA"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <USA Music Track 6 Start> to expire in <5e+01> seconds.
+        COUNTER = "USA Music Track 6 Start"
+        REAL = 5e+01
+      End
+      Action SET_COUNTER                         ; Set <USA Music Track> to <6>
+        COUNTER = "USA Music Track"
+        INT = 6
+      End
+      Action SET_COUNTER                         ; Set <USA Music Particle Cannon> to <1>
+        COUNTER = "USA Music Particle Cannon"
+        INT = 1
+      End
+      Action SET_COUNTER                         ; Set <USA Lost Important 1> to <0>
+        COUNTER = "USA Lost Important 1"
+        INT = 0
+      End
+    End
+    Script "USA Music Particle Cannon Silence"
+      Active = No
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <USA Music Particle Cannon> IS <==> <1>
+          COUNTER = "USA Music Particle Cannon"
+          COMPARISON = EQUAL
+          INT = 1
+        End
+        Condition COUNTER                        ; Counter <Music - Faction> IS <==> <0>
+          COUNTER = "Music - Faction"
+          COMPARISON = EQUAL
+          INT = 0
+        End
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <End_USA> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "End_USA"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "USA Music Player Lost Building"
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <USA Lost Important 1> IS <==> <0>
+          COUNTER = "USA Lost Important 1"
+          COMPARISON = EQUAL
+          INT = 0
+        End
+        Condition COUNTER                        ; Counter <Music - Faction> IS <==> <0>
+          COUNTER = "Music - Faction"
+          COMPARISON = EQUAL
+          INT = 0
+        End
+        Condition PLAYER_LOST_OBJECT_TYPE        ; <<Local Player>> has lost an object of type <AmericaWarFactory> (can be an object type list).
+          SIDE = "<Local Player>"
+          OBJECT_TYPE = "AmericaWarFactory"
+        End
+      End
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <USA Lost Important 1> IS <==> <0>
+          COUNTER = "USA Lost Important 1"
+          COMPARISON = EQUAL
+          INT = 0
+        End
+        Condition COUNTER                        ; Counter <Music - Faction> IS <==> <0>
+          COUNTER = "Music - Faction"
+          COMPARISON = EQUAL
+          INT = 0
+        End
+        Condition PLAYER_LOST_OBJECT_TYPE        ; <<Local Player>> has lost an object of type <AmericaStrategyCenter> (can be an object type list).
+          SIDE = "<Local Player>"
+          OBJECT_TYPE = "AmericaStrategyCenter"
+        End
+      End
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <USA Lost Important 1> IS <==> <0>
+          COUNTER = "USA Lost Important 1"
+          COMPARISON = EQUAL
+          INT = 0
+        End
+        Condition COUNTER                        ; Counter <Music - Faction> IS <==> <0>
+          COUNTER = "Music - Faction"
+          COMPARISON = EQUAL
+          INT = 0
+        End
+        Condition PLAYER_LOST_OBJECT_TYPE        ; <<Local Player>> has lost an object of type <AmericaSupplyCenter> (can be an object type list).
+          SIDE = "<Local Player>"
+          OBJECT_TYPE = "AmericaSupplyCenter"
+        End
+      End
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <USA Lost Important 1> IS <==> <0>
+          COUNTER = "USA Lost Important 1"
+          COMPARISON = EQUAL
+          INT = 0
+        End
+        Condition COUNTER                        ; Counter <Music - Faction> IS <==> <0>
+          COUNTER = "Music - Faction"
+          COMPARISON = EQUAL
+          INT = 0
+        End
+        Condition PLAYER_LOST_OBJECT_TYPE        ; <<Local Player>> has lost an object of type <AmericaCommandCenter> (can be an object type list).
+          SIDE = "<Local Player>"
+          OBJECT_TYPE = "AmericaCommandCenter"
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <End_USA_Failure> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "End_USA_Failure"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <USA Music Track 9 Start> to expire in <6e+01> seconds.
+        COUNTER = "USA Music Track 9 Start"
+        REAL = 6e+01
+      End
+      Action SET_COUNTER                         ; Set <USA Music Track> to <9>
+        COUNTER = "USA Music Track"
+        INT = 9
+      End
+      Action SET_COUNTER                         ; Set <USA Lost Important 1> to <1>
+        COUNTER = "USA Lost Important 1"
+        INT = 1
+      End
+    End
+    Script "USA Music Lost Important Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <USA Lost Important 1> IS <==> <1>
+          COUNTER = "USA Lost Important 1"
+          COMPARISON = EQUAL
+          INT = 1
+        End
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <End_USA_Failure> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "End_USA_Failure"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_COUNTER                         ; Set <USA Lost Important 1> to <0>
+        COUNTER = "USA Lost Important 1"
+        INT = 0
+      End
+    End
+  End
+  Group "USA Music"
+    Script "USA Set Default Music Track"
+      OneShot = Yes                              ; deactivates itself after running once
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <Music - Faction> IS <==> <0>
+          COUNTER = "Music - Faction"
+          COMPARISON = EQUAL
+          INT = 0
+        End
+        Condition TIMER_EXPIRED                  ; Timer <MUSIC_TIMER> has expired.
+          COUNTER = "MUSIC_TIMER"
+        End
+      End
+      Action SET_COUNTER                         ; Set <USA Music Track> to <1>
+        COUNTER = "USA Music Track"
+        INT = 1
+      End
+    End
+    Script "USA Play Music Track 1"
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <USA Music Track> IS <==> <1>
+          COUNTER = "USA Music Track"
+          COMPARISON = EQUAL
+          INT = 1
+        End
+      End
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <USA Music Track> IS <==> <10>
+          COUNTER = "USA Music Track"
+          COMPARISON = EQUAL
+          INT = 10
+        End
+        Condition TIMER_EXPIRED                  ; Timer <USA Music Restart Cycle> has expired.
+          COUNTER = "USA Music Restart Cycle"
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_USA_01> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_USA_01"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <USA Music Track 2 Start> to expire in <2.1e+02> seconds.
+        COUNTER = "USA Music Track 2 Start"
+        REAL = 2.1e+02
+      End
+      Action SET_COUNTER                         ; Set <USA Music Track> to <2>
+        COUNTER = "USA Music Track"
+        INT = 2
+      End
+    End
+    Script "USA Post Track 1 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_USA_01> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_USA_01"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "USA Play Music Track 2"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <USA Music Track 2 Start> has expired.
+          COUNTER = "USA Music Track 2 Start"
+        End
+        Condition COUNTER                        ; Counter <USA Music Track> IS <==> <2>
+          COUNTER = "USA Music Track"
+          COMPARISON = EQUAL
+          INT = 2
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_USA_02> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_USA_02"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <USA Music Track 3 Start> to expire in <2.2e+02> seconds.
+        COUNTER = "USA Music Track 3 Start"
+        REAL = 2.2e+02
+      End
+      Action SET_COUNTER                         ; Set <USA Music Track> to <3>
+        COUNTER = "USA Music Track"
+        INT = 3
+      End
+    End
+    Script "USA Post Track 2 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_USA_02> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_USA_02"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "USA Play Music Track 3"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <USA Music Track 3 Start> has expired.
+          COUNTER = "USA Music Track 3 Start"
+        End
+        Condition COUNTER                        ; Counter <USA Music Track> IS <==> <3>
+          COUNTER = "USA Music Track"
+          COMPARISON = EQUAL
+          INT = 3
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_USA_03> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_USA_03"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <USA Music Track 4 Start> to expire in <2.3e+02> seconds.
+        COUNTER = "USA Music Track 4 Start"
+        REAL = 2.3e+02
+      End
+      Action SET_COUNTER                         ; Set <USA Music Track> to <4>
+        COUNTER = "USA Music Track"
+        INT = 4
+      End
+    End
+    Script "USA Post Track 3 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_USA_03> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_USA_03"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "USA Play Music Track 4"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <USA Music Track 4 Start> has expired.
+          COUNTER = "USA Music Track 4 Start"
+        End
+        Condition COUNTER                        ; Counter <USA Music Track> IS <==> <4>
+          COUNTER = "USA Music Track"
+          COMPARISON = EQUAL
+          INT = 4
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_USA_04> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_USA_04"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <USA Music Track 5 Start> to expire in <2.2e+02> seconds.
+        COUNTER = "USA Music Track 5 Start"
+        REAL = 2.2e+02
+      End
+      Action SET_COUNTER                         ; Set <USA Music Track> to <5>
+        COUNTER = "USA Music Track"
+        INT = 5
+      End
+    End
+    Script "USA Post Track 4 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_USA_04> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_USA_04"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "USA Play Music Track 5"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <USA Music Track 5 Start> has expired.
+          COUNTER = "USA Music Track 5 Start"
+        End
+        Condition COUNTER                        ; Counter <USA Music Track> IS <==> <5>
+          COUNTER = "USA Music Track"
+          COMPARISON = EQUAL
+          INT = 5
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_USA_05> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_USA_05"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_COUNTER                         ; Set <USA Music Track> to <6>
+        COUNTER = "USA Music Track"
+        INT = 6
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <USA Music Track 6 Start> to expire in <2e+02> seconds.
+        COUNTER = "USA Music Track 6 Start"
+        REAL = 2e+02
+      End
+    End
+    Script "USA Post Track 5 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_USA_05> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_USA_05"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "USA Play Music Track 6"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <USA Music Track 6 Start> has expired.
+          COUNTER = "USA Music Track 6 Start"
+        End
+        Condition COUNTER                        ; Counter <USA Music Track> IS <==> <6>
+          COUNTER = "USA Music Track"
+          COMPARISON = EQUAL
+          INT = 6
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_USA_06> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_USA_06"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_COUNTER                         ; Set <USA Music Track> to <7>
+        COUNTER = "USA Music Track"
+        INT = 7
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <USA Music Track 7 Start> to expire in <2e+02> seconds.
+        COUNTER = "USA Music Track 7 Start"
+        REAL = 2e+02
+      End
+    End
+    Script "USA Post Track 6 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_USA_06> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_USA_06"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "USA Play Music Track 7"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <USA Music Track 7 Start> has expired.
+          COUNTER = "USA Music Track 7 Start"
+        End
+        Condition COUNTER                        ; Counter <USA Music Track> IS <==> <7>
+          COUNTER = "USA Music Track"
+          COMPARISON = EQUAL
+          INT = 7
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_USA_07> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_USA_07"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_COUNTER                         ; Set <USA Music Track> to <8>
+        COUNTER = "USA Music Track"
+        INT = 8
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <USA Music Track 8 Start> to expire in <2.2e+02> seconds.
+        COUNTER = "USA Music Track 8 Start"
+        REAL = 2.2e+02
+      End
+    End
+    Script "USA Post Track 7 Silence "
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_USA_07> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_USA_07"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "USA Play Music Track 8"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <USA Music Track 8 Start> has expired.
+          COUNTER = "USA Music Track 8 Start"
+        End
+        Condition COUNTER                        ; Counter <USA Music Track> IS <==> <8>
+          COUNTER = "USA Music Track"
+          COMPARISON = EQUAL
+          INT = 8
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_USA_08> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_USA_08"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_COUNTER                         ; Set <USA Music Track> to <9>
+        COUNTER = "USA Music Track"
+        INT = 9
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <USA Music Track 9 Start> to expire in <2e+02> seconds.
+        COUNTER = "USA Music Track 9 Start"
+        REAL = 2e+02
+      End
+    End
+    Script "USA Post Track 8 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_USA_08> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_USA_08"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "USA Play Music Track 9"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <USA Music Track 9 Start> has expired.
+          COUNTER = "USA Music Track 9 Start"
+        End
+        Condition COUNTER                        ; Counter <USA Music Track> IS <==> <9>
+          COUNTER = "USA Music Track"
+          COMPARISON = EQUAL
+          INT = 9
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_USA_09> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_USA_09"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_COUNTER                         ; Set <USA Music Track> to <10>
+        COUNTER = "USA Music Track"
+        INT = 10
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <USA Music Track 10 Start> to expire in <2e+02> seconds.
+        COUNTER = "USA Music Track 10 Start"
+        REAL = 2e+02
+      End
+    End
+    Script "USA Post Track 9 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_USA_09> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_USA_09"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "USA Play Music Track 10"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <USA Music Track 10 Start> has expired.
+          COUNTER = "USA Music Track 10 Start"
+        End
+        Condition COUNTER                        ; Counter <USA Music Track> IS <==> <10>
+          COUNTER = "USA Music Track"
+          COMPARISON = EQUAL
+          INT = 10
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_USA_10> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_USA_10"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_COUNTER                         ; Set <USA Music Track> to <11>
+        COUNTER = "USA Music Track"
+        INT = 11
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <USA Music Track 11 Start> to expire in <2e+02> seconds.
+        COUNTER = "USA Music Track 11 Start"
+        REAL = 2e+02
+      End
+    End
+    Script "USA Post Track 10 Silence"
+      If                                         ; true when ALL conditions in this block are true
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_USA_10> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_USA_10"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+    End
+    Script "USA Play Music Track 11"
+      If                                         ; true when ALL conditions in this block are true
+        Condition TIMER_EXPIRED                  ; Timer <USA Music Track 11 Start> has expired.
+          COUNTER = "USA Music Track 11 Start"
+        End
+        Condition COUNTER                        ; Counter <USA Music Track> IS <==> <11>
+          COUNTER = "USA Music Track"
+          COMPARISON = EQUAL
+          INT = 11
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_USA_11> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_USA_11"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_COUNTER                         ; Set <USA Music Track> to <12>
+        COUNTER = "USA Music Track"
+        INT = 12
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <USA Music Silence> to expire in <2e+02> seconds.
+        COUNTER = "USA Music Silence"
+        REAL = 2e+02
+      End
+    End
+    Script "USA Music Silence End"
+      If                                         ; true when ALL conditions in this block are true
+        Condition COUNTER                        ; Counter <USA Music Track> IS <==> <12>
+          COUNTER = "USA Music Track"
+          COMPARISON = EQUAL
+          INT = 12
+        End
+        Condition MUSIC_TRACK_HAS_COMPLETED      ; <Game_USA_11> has completed at least <1> times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)
+          MUSIC = "Game_USA_11"
+          INT = 1
+        End
+      End
+      Action MUSIC_SET_TRACK                     ; Play <Game_Silent> using fadeout (<TRUE>) and fadein (<TRUE>).
+        MUSIC = "Game_Silent"
+        BOOLEAN = Yes
+        BOOLEAN = Yes
+      End
+      Action SET_MILLISECOND_TIMER               ; Set timer <USA Music Restart Cycle> to expire in <3e+01> seconds.
+        COUNTER = "USA Music Restart Cycle"
+        REAL = 3e+01
+      End
+    End
+  End
+  Group "Observer Music"
+    Script "Observer Set Default Music Track"
+      OneShot = Yes                              ; deactivates itself after running once
+      If                                         ; true when ALL conditions in this block are true
+        Condition SKIRMISH_PLAYER_FACTION        ; <<Local Player>> is <Observer>
+          SIDE = "<Local Player>"
+          FACTION_NAME = "Observer"
+        End
+      End
+      Action SET_COUNTER                         ; Set <USA Music Track> to <1>
+        COUNTER = "USA Music Track"
+        INT = 1
+      End
+    End
+  End
+End
+
+ScriptTeams                                      ; teams owned by PlyrCivilian
+
+  Team                                           ; teamPlyrCivilian
+    teamName = "teamPlyrCivilian"                ; name of team.
+    teamOwner = "PlyrCivilian"                   ; name of the player-or-team that owns this team.
+    teamIsSingleton = Yes                        ; if true, only one instance of this team can be made.
+    exportWithScript = Yes                       ; Flag whether the object should be exported with a script list.
+  End
+End

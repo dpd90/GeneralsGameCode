@@ -1403,6 +1403,12 @@ ParticleSystem::~ParticleSystem()
 
 		DEBUG_ASSERTCRASH( m_slaveSystem->getMaster() == this, ("~ParticleSystem: Our slave doesn't have us as a master!") );
 		m_slaveSystem->setMaster( nullptr );
+		// GeneralsMod @bugfix 14/12/2026
+		// When a master with a finite SystemLifetime ends on its own, it is deleted without destroy() being
+		// called, so an endless slave (SystemLifetime = 0) used to be orphaned: with no master it starts
+		// emitting by itself, forever, at the world origin (e.g. GenericDebreeSmolderingFire, thousands per game).
+		// Retire the slave with us; it lets its remaining particles finish and then deletes itself.
+		m_slaveSystem->destroy();
 		setSlave( nullptr );
 
 	}

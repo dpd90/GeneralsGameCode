@@ -51,6 +51,7 @@
 
 #include "GameLogic/GameLogic.h"
 #include "GameLogic/Module/AIUpdate.h"
+#include "GameLogic/Module/SpecialPowerUpdateModule.h"	// GeneralsMod: sequential scripts wait for special abilities
 #include "GameLogic/ObjectTypes.h"
 #include "GameLogic/PartitionManager.h"
 #include "GameLogic/ScriptActions.h"
@@ -7886,6 +7887,38 @@ void ScriptEngine::setSequentialTimer(Team *team, Int frameCount)
 }
 
 
+//-------------------------------------------------------------------------------------------------
+// GeneralsMod @bugfix Dimitar 09/12/2026: a unit running a special ability (SpecialAbilityUpdate: Ranger trap,
+// capture, hack...) stands idle while it unpacks / prepares / packs, so a sequential script used to go on to its
+// next action in the same frame. That action is a script command (CMD_FROM_SCRIPT), and SpecialAbilityUpdate
+// cancels itself as soon as the unit's last command isn't its own CMD_FROM_AI -- so "use ability, then do X"
+// never finished the ability. Sequential scripts now wait until no member has an active special ability.
+//-------------------------------------------------------------------------------------------------
+static Bool isRunningSpecialAbility( const Object *obj )
+{
+	if( obj == nullptr )
+		return FALSE;
+	for( BehaviorModule **m = obj->getBehaviorModules(); *m; ++m )
+	{
+		SpecialPowerUpdateInterface *spu = (*m)->getSpecialPowerUpdateInterface();
+		if( spu && spu->isSpecialAbility() && spu->isActive() )
+			return TRUE;
+	}
+	return FALSE;
+}
+
+static Bool isTeamRunningSpecialAbility( Team *team )
+{
+	if( team == nullptr )
+		return FALSE;
+	for( DLINK_ITERATOR<Object> iter = team->iterate_TeamMemberList(); !iter.done(); iter.advance() )
+	{
+		if( isRunningSpecialAbility( iter.cur() ) )
+			return TRUE;
+	}
+	return FALSE;
+}
+
 void ScriptEngine::evaluateAndProgressAllSequentialScripts()
 {
 	VecSequentialScriptPtrIt it;
@@ -7949,8 +7982,10 @@ void ScriptEngine::evaluateAndProgressAllSequentialScripts()
 		}
 
 		if (ai || aigroup) {
+			// GeneralsMod @bugfix Dimitar 09/12/2026: + not while a special ability is running (see above).
 			if (seqScript->m_framesToWait == 0 ||
-				(seqScript->m_framesToWait < 0 && ((ai && ai->isIdle()) || (aigroup && aigroup->isIdle())))) {
+				(seqScript->m_framesToWait < 0 && ((ai && ai->isIdle() && !isRunningSpecialAbility(obj)) ||
+					(aigroup && aigroup->isIdle() && !isTeamRunningSpecialAbility(team))))) {
 
 				// We want to suppress messages if we're repeatedly waiting for an event to occur, cause
 				// it KILLS our debug framerate.

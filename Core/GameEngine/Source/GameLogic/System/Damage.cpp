@@ -97,6 +97,7 @@ const char* const DamageTypeFlags::s_bitNameList[] =
 	"OVERTIME8",
 	"PURE",			///< GeneralsMod @feature Dimitar 14/11/2026
 	"LIGHTNING",	///< GeneralsMod @feature Dimitar 14/11/2026
+	"EMP",			///< GeneralsMod @feature Dimitar 12/12/2026
 
 	nullptr
 };

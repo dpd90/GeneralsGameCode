@@ -1142,6 +1142,11 @@ Bool outOfWeaponRangeObject( State *thisState, void* userData )
 			viewBlocked = TheAI->pathfinder()->isAttackViewBlockedByObstacle(obj, *obj->getPosition(), victim, *victim->getPosition());
 		}
 		// A weapon with leech range temporarily has unlimited range and is locked onto its target.
+		// GeneralsMod @debug 14/12/2026: explain this condition while a runaway transition loop builds up.
+		if (State::getTransitionDepth() >= 15)
+			DEBUG_LOG(("  outOfWeaponRangeObject: '%s' weapon '%s' -> viewBlocked %d (onGround %d, contact %d), withinRange %d, leech %d",
+				obj->getTemplate()->getName().str(), weapon->getName().str(), (Int)viewBlocked, (Int)onGround,
+				(Int)weapon->isContactWeapon(), (Int)weapon->isWithinAttackRange(obj, victim), (Int)weapon->hasLeechRange()));
 		if (!weapon->hasLeechRange() && viewBlocked)
 		{
 			//CRCDEBUG_LOG(("outOfWeaponRangeObject() - object %d (%s) view is blocked for attacking %d (%s)",
@@ -1184,6 +1189,11 @@ Bool wantToSquishTarget( State *thisState, void* userData )
 					obj->getControllingPlayer()->getPlayerType()==PLAYER_COMPUTER) {
 					if (obj->canCrushOrSquish(victim)) {
 						if (!obj->isKindOf(KINDOF_DONT_AUTO_CRUSH_INFANTRY)) {
+							// GeneralsMod @debug 14/12/2026
+							if (State::getTransitionDepth() >= 15)
+								DEBUG_LOG(("  wantToSquishTarget: '%s' (CrusherLevel %d) wants to crush/squish '%s' (CrushableLevel %d) -> TRUE",
+									obj->getTemplate()->getName().str(), (Int)obj->getCrusherLevel(),
+									victim->getTemplate()->getName().str(), (Int)victim->getCrushableLevel()));
 							return true;
 						}
 					}
@@ -2370,6 +2380,15 @@ static Bool canPursue(Object *source, Weapon *weapon, Object *victim)
 		return false;
 	}
 
+	// GeneralsMod @bugfix 14/12/2026: only offer pursuit if we can actually move. APPROACH returns SUCCESS
+	// ("go pursue") when this is true, but PURSUE's computePath() fails at once for a disabled (EMP,
+	// subdued, ...) or blocked-and-stuck unit and also returns SUCCESS ("go approach"). Together with AIM's
+	// out-of-range condition that was a 20-hop CHASE -> APPROACH -> AIM -> CHASE loop every time the
+	// unit was told to attack a target driving away. Now APPROACH handles it (and fails cleanly if immobile).
+	if (!source->isMobile() || ai->isBlockedAndStuck()) {
+		return false;
+	}
+
 	// Have to have a turret to pursue.
 	WhichTurretType tur = ai->getWhichTurretForCurWeapon();
 	if (tur == TURRET_INVALID) {
@@ -2596,17 +2615,15 @@ StateReturnType AIAttackApproachTargetState::onEnter()
 		{
 			return STATE_FAILURE;
 		}
-		if (weapon->isWithinAttackRange(source, victim))
+		// GeneralsMod @bugfix 14/12/2026: decide "close enough to shoot" with EXACTLY the test AIM/FIRE use to send us
+		// back to CHASE (outOfWeaponRangeObject). The old copy only checked line of sight when the unit was doing
+		// ground movement; outOfWeaponRangeObject also checks it for units contained on the ground (passengers
+		// firing from a Humvee, riders, garrisons), skips it for contact weapons and honours leech range. When they
+		// disagreed -- e.g. a sniper firing from inside a vehicle with a wall in the way -- APPROACH said "in range",
+		// AIM said "blocked", and the unit ran a 20-hop CHASE -> APPROACH -> AIM loop every frame.
+		if (!outOfWeaponRangeObject(this, nullptr))
 		{
-			Bool viewBlocked = false;
-			if (source && victim && ai->isDoingGroundMovement() && !victim->isSignificantlyAboveTerrain())
-			{
-				viewBlocked = TheAI->pathfinder()->isAttackViewBlockedByObstacle(source, *source->getPosition(), victim, *victim->getPosition());
-			}
-			if (!viewBlocked)
-			{
-				return STATE_SUCCESS;
-			}
+			return STATE_SUCCESS;
 		}
 
 		// Check here:  If we are a player, and we got to this state via an ai command (ie we auto-acquired),
@@ -2713,17 +2730,10 @@ StateReturnType AIAttackApproachTargetState::updateInternal()
 		{
 			return STATE_SUCCESS;
 		}
-		if (m_stopIfInRange && weapon && weapon->isWithinAttackRange(source, victim))
+		// GeneralsMod @bugfix 14/12/2026: same in-range test as AIM/FIRE (see onEnter()).
+		if (m_stopIfInRange && weapon && victim && !outOfWeaponRangeObject(this, nullptr))
 		{
-			Bool viewBlocked = false;
-			if (victim && ai->isDoingGroundMovement() && !victim->isSignificantlyAboveTerrain())
-			{
-				viewBlocked = TheAI->pathfinder()->isAttackViewBlockedByObstacle(source, *source->getPosition(), victim, *victim->getPosition());
-			}
-			if (!viewBlocked)
-			{
-				return STATE_SUCCESS;
-			}
+			return STATE_SUCCESS;
 		}
 		// find a good spot to shoot from
 		//CRCDEBUG_LOG(("AIAttackApproachTargetState::updateInternal() - calling computePath() to victim for object %d", getMachineOwner()->getID()));

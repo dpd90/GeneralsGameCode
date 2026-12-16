@@ -64,6 +64,17 @@ public:
 	// fireEffects = FALSE is used for silent initial/load-time syncs (no In/Out FX/OCL/Weapon).
 	// Returns true if the call was recognized/handled. Overridden by SwitchStateV2.
 	virtual Bool forceSwitchState( const SpecialPowerTemplate *specialPowerTemplate, Bool goToAltered, Bool fireEffects ) { return false; }
+
+	// GeneralsMod @feature Dimitar 28/11/2026: optional charges, same non-pure/default shape as the
+	// hooks above. A module that limits how many times specialPowerTemplate can be used returns the
+	// charges it has left (0 = depleted); every other module returns -1 ("not charge-limited").
+	// Read through Object::findSpecialPowerChargeUpdate() / isOutOfSpecialPowerCharges(), which
+	// SpecialPowerModule (logic) and the control bar (UI) both use. Overridden by OCLSpecialAbilityUpdateV2.
+	virtual Int getSpecialPowerChargesRemaining( const SpecialPowerTemplate *specialPowerTemplate ) const { return -1; }
+
+	// GeneralsMod @feature Dimitar 28/11/2026: mapped image name the control bar overlays on this power's
+	// command button for the current charge count (empty = no overlay). Overridden by OCLSpecialAbilityUpdateV2.
+	virtual AsciiString getSpecialPowerChargeOverlayImage( const SpecialPowerTemplate *specialPowerTemplate ) const { return AsciiString::TheEmptyString; }
 };
 
 //-------------------------------------------------------------------------------------------------

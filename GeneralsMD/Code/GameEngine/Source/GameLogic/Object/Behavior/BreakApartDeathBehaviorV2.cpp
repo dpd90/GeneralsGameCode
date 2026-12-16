@@ -82,6 +82,10 @@ BreakApartDeathBehaviorV2ModuleData::BreakApartDeathBehaviorV2ModuleData()
 	m_overkillForce = 0;
 	m_extremeOverkillForce = 0;
 	m_forceSpreadAngle = PI / 3.0f;	// 60 degrees
+	// GeneralsMod @feature Dimitar 25/11/2026: 100% = every part breaks off (pre-chance behavior)
+	m_breakApartChance = 1.0f;
+	m_overkillBreakApartChance = 1.0f;
+	m_extremeOverkillBreakApartChance = 1.0f;
 	m_breakApartPieceOCL = nullptr;
 	m_remainPieceOCL = nullptr;
 	m_breakApartPieceFX = nullptr;
@@ -156,6 +160,9 @@ static void parseWeapon( INI* ini, void *instance, void * /*store*/, const void*
 		{ "Force",														INI::parseReal,									nullptr, offsetof( BreakApartDeathBehaviorV2ModuleData, m_force ) },
 		{ "OverkillForce",										INI::parseReal,									nullptr, offsetof( BreakApartDeathBehaviorV2ModuleData, m_overkillForce ) },
 		{ "ExtremeOverkillForce",							INI::parseReal,									nullptr, offsetof( BreakApartDeathBehaviorV2ModuleData, m_extremeOverkillForce ) },
+		{ "BreakApartChance",									INI::parsePercentToReal,				nullptr, offsetof( BreakApartDeathBehaviorV2ModuleData, m_breakApartChance ) },
+		{ "OverkillBreakApartChance",					INI::parsePercentToReal,				nullptr, offsetof( BreakApartDeathBehaviorV2ModuleData, m_overkillBreakApartChance ) },
+		{ "ExtremeOverkillBreakApartChance",	INI::parsePercentToReal,				nullptr, offsetof( BreakApartDeathBehaviorV2ModuleData, m_extremeOverkillBreakApartChance ) },
 		{ "ForceSpreadAngle",									INI::parseAngleReal,						nullptr, offsetof( BreakApartDeathBehaviorV2ModuleData, m_forceSpreadAngle ) },
 		{ "BreakApartPieceOCL",								INI::parseObjectCreationList,		nullptr, offsetof( BreakApartDeathBehaviorV2ModuleData, m_breakApartPieceOCL ) },
 		{ "RemainPieceOCL",										INI::parseObjectCreationList,		nullptr, offsetof( BreakApartDeathBehaviorV2ModuleData, m_remainPieceOCL ) },
@@ -206,7 +213,7 @@ BreakApartDeathBehaviorV2::~BreakApartDeathBehaviorV2()
 	* turns entirely into one flung/tumbling debris piece instead of just vanishing, which follows
 	* naturally from "everything not broken apart" rather than needing to be special-cased. */
 //-------------------------------------------------------------------------------------------------
-void BreakApartDeathBehaviorV2::spawnBreakApartDebris( const BADB_BoneNameVec& rootBones, Real force )
+void BreakApartDeathBehaviorV2::spawnBreakApartDebris( const BADB_BoneNameVec& rootBones, Real force, Real chance )
 {
 	const BreakApartDeathBehaviorV2ModuleData* d = getBreakApartDeathBehaviorV2ModuleData();
 	Object* obj = getObject();
@@ -223,19 +230,71 @@ void BreakApartDeathBehaviorV2::spawnBreakApartDebris( const BADB_BoneNameVec& r
 	for (BADB_BoneNameVec::const_iterator protIt = d->m_remainSubObject.begin(); protIt != d->m_remainSubObject.end(); ++protIt)
 		BreakApartAppendSubtree(d->m_breakApartModel, *protIt, BreakApartBoneNameVec(), &protectedBones);
 
-	// Every bone that gets broken off (protected bones excluded, duplicates across overlapping roots
-	// removed), in root order, children before parent. Also needed with no BreakApartPieceOCL at all
-	// (a modder using ONLY RemainPieceOCL) so the remainder piece knows which bones to hide.
-	BreakApartBoneNameVec allBrokenBones;
-	for (BADB_BoneNameVec::const_iterator rootIt = rootBones.begin(); rootIt != rootBones.end(); ++rootIt)
-		BreakApartAppendSubtree(d->m_breakApartModel, *rootIt, protectedBones, &allBrokenBones);
+	// GeneralsMod @feature Dimitar 25/11/2026: per-part break chance (same scheme as
+	// BreakApartJetSlowDeathBehaviorV2). Every mesh bone in each root's subtree rolls on its own,
+	// deepest first (GetBreakApartSubtreeBones() order: children before parent); protected bones
+	// never roll; overlapping roots roll each bone only once. Synced RNG -- the result decides which
+	// Objects get spawned. At chance >= 1 nothing is rolled and every bone breaks, which reproduces
+	// the pre-chance behavior exactly (each bone its own piece, nothing carried).
+	BreakApartBoneNameVec rolledBones;		// every bone that has had its roll (or was skipped as protected)
+	BreakApartBoneNameVec brokenBones;		// bones whose own roll passed, deepest first
+	if (chance > 0.0f)
+	{
+		for (BADB_BoneNameVec::const_iterator rootIt = rootBones.begin(); rootIt != rootBones.end(); ++rootIt)
+		{
+			BreakApartBoneNameVec subtree;
+			if (!GetBreakApartSubtreeBones(d->m_breakApartModel, *rootIt, &subtree))
+				continue;
+
+			for (BreakApartBoneNameVec::const_iterator boneIt = subtree.begin(); boneIt != subtree.end(); ++boneIt)
+			{
+				if (BreakApartBoneNameListContains(rolledBones, *boneIt))
+					continue;
+				rolledBones.push_back(*boneIt);
+
+				if (BreakApartBoneNameListContains(protectedBones, *boneIt))
+					continue;
+
+				const Bool breaks = (chance >= 1.0f) || (GameLogicRandomValueReal(0.0f, 1.0f) < chance);
+				if (breaks)
+					brokenBones.push_back(*boneIt);
+			}
+		}
+	}
+
+	// For each broken part (deepest first), collect the parts still attached under it: every mesh
+	// bone in its subtree that neither broke off on its own, nor was already carried by a deeper
+	// broken part, nor is protected by RemainSubObject (protected parts always stay on the remainder).
+	std::vector<BreakApartBoneNameVec> attachedPerPiece(brokenBones.size());
+	BreakApartBoneNameVec claimedBones;
+	for (size_t i = 0; i < brokenBones.size(); ++i)
+	{
+		BreakApartBoneNameVec subtree;
+		GetBreakApartSubtreeBones(d->m_breakApartModel, brokenBones[i], &subtree);
+		for (BreakApartBoneNameVec::const_iterator it = subtree.begin(); it != subtree.end(); ++it)
+		{
+			if (it->compareNoCase(brokenBones[i]) == 0)
+				continue;
+			if (BreakApartBoneNameListContains(brokenBones, *it) || BreakApartBoneNameListContains(claimedBones, *it)
+				|| BreakApartBoneNameListContains(protectedBones, *it))
+				continue;
+			attachedPerPiece[i].push_back(*it);
+			claimedBones.push_back(*it);
+		}
+	}
+
+	// Every bone that leaves the remainder: broken parts plus the parts they carry. Also needed with
+	// no BreakApartPieceOCL at all (a modder using ONLY RemainPieceOCL) so the remainder piece knows
+	// which bones to hide.
+	BreakApartBoneNameVec allBrokenBones = brokenBones;
+	allBrokenBones.insert(allBrokenBones.end(), claimedBones.begin(), claimedBones.end());
 
 	if (d->m_breakApartPieceOCL != nullptr)
 	{
-		for (BreakApartBoneNameVec::const_iterator boneIt = allBrokenBones.begin(); boneIt != allBrokenBones.end(); ++boneIt)
+		for (size_t i = 0; i < brokenBones.size(); ++i)
 		{
-			BreakApartSpawnPiece(obj, d->m_breakApartModel, *boneIt, d->m_breakApartPieceOCL, d->m_breakApartPieceFX,
-				force, d->m_forceSpreadAngle, nullptr);
+			BreakApartSpawnPiece(obj, d->m_breakApartModel, brokenBones[i], d->m_breakApartPieceOCL, d->m_breakApartPieceFX,
+				force, d->m_forceSpreadAngle, nullptr, &attachedPerPiece[i]);
 		}
 	}
 
@@ -433,7 +492,11 @@ UpdateSleepTime BreakApartDeathBehaviorV2::update()
 				(m_dieTier == 2) ? &dd->m_extremeOverkillBreakApartSubObject :
 				(m_dieTier == 1) ? &dd->m_overkillBreakApartSubObject :
 				&dd->m_breakApartSubObject;
-			spawnBreakApartDebris(*rootBones, m_dieForce);
+			const Real chance =
+				(m_dieTier == 2) ? dd->m_extremeOverkillBreakApartChance :
+				(m_dieTier == 1) ? dd->m_overkillBreakApartChance :
+				dd->m_breakApartChance;
+			spawnBreakApartDebris(*rootBones, m_dieForce, chance);
 		}
 
 		doPhaseStuff(BAPHASE_FINAL);

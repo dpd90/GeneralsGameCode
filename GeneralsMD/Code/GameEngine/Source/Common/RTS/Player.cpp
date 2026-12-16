@@ -1176,6 +1176,24 @@ Bool Player::computeSuperweaponTarget(const SpecialPowerTemplate *power, Coord3D
 }
 
 //-------------------------------------------------------------------------------------------------
+Bool Player::computeDefensivePathPosition(Coord3D *retPos)
+{
+	if (m_ai) {
+		return m_ai->computeDefensivePathPosition(retPos);
+	}
+	return FALSE;
+}
+
+//-------------------------------------------------------------------------------------------------
+Int Player::computeVantagePositions(Coord3D *positions, Int maxPositions)
+{
+	if (m_ai) {
+		return m_ai->computeVantagePositions(positions, maxPositions);
+	}
+	return 0;
+}
+
+//-------------------------------------------------------------------------------------------------
 /** Get this player's current enemy. NOTE - Can be nullptr. */
 //-------------------------------------------------------------------------------------------------
 Player  *Player::getCurrentEnemy()

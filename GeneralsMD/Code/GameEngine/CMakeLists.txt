@@ -43,6 +43,7 @@ set(GAMEENGINE_SRC
 #    Include/Common/GameCommon.h
 #    Include/Common/GameDefines.h
     Include/Common/GameEngine.h
+    Include/Common/PerfStatsLog.h
     Include/Common/GameLOD.h
 #    Include/Common/GameMemory.h
 #    Include/Common/GameMusic.h
@@ -314,6 +315,7 @@ set(GAMEENGINE_SRC
     Include/GameLogic/Module/DynamicShroudClearingRangeUpdate.h
     Include/GameLogic/Module/EjectPilotDie.h
     Include/GameLogic/Module/EMPUpdate.h
+    Include/GameLogic/Module/EMPUpdateV2.h
     Include/GameLogic/Module/EnemyNearUpdate.h
     Include/GameLogic/Module/ExperienceScalarUpgrade.h
     Include/GameLogic/Module/FireOCLAfterWeaponCooldownUpdate.h
@@ -349,6 +351,8 @@ set(GAMEENGINE_SRC
     Include/GameLogic/Module/ImmortalBody.h
     Include/GameLogic/Module/ScaledAttachmentUpdateV2.h
     Include/GameLogic/Module/ScaledUpdateV2.h
+    Include/GameLogic/Module/BoneLightningUpdateV2.h
+    Include/GameLogic/Module/GroundLightningUpdateV2.h
     Include/GameLogic/Module/ShieldedBody.h
     Include/GameLogic/Module/InactiveBody.h
     Include/GameLogic/Module/InstantDeathBehavior.h
@@ -362,6 +366,7 @@ set(GAMEENGINE_SRC
     Include/GameLogic/Module/LocomotorSetUpgrade.h
     Include/GameLogic/Module/MaxHealthUpgrade.h
     Include/GameLogic/Module/MinefieldBehavior.h
+    Include/GameLogic/Module/MinefieldBehaviorV2.h
     Include/GameLogic/Module/MissileAIUpdate.h
     Include/GameLogic/Module/MissileAIUpdateV2.h
     Include/GameLogic/Module/MissileLauncherBuildingUpdate.h
@@ -378,6 +383,7 @@ set(GAMEENGINE_SRC
     Include/GameLogic/Module/ObjectRepulsorHelper.h
     Include/GameLogic/Module/ObjectSMCHelper.h
     Include/GameLogic/Module/ObjectWeaponStatusHelper.h
+    Include/GameLogic/Module/OCLSpecialAbilityUpdateV2.h
     Include/GameLogic/Module/OCLSpecialPower.h
     Include/GameLogic/Module/OCLUpdate.h
     Include/GameLogic/Module/OpenContain.h
@@ -440,6 +446,8 @@ set(GAMEENGINE_SRC
     Include/GameLogic/Module/SlowDeathBehavior.h
     Include/GameLogic/Module/SmartBombTargetHomingUpdate.h
     Include/GameLogic/Module/SpawnBehavior.h
+    Include/GameLogic/Module/SpawnBehaviorV2.h
+    Include/GameLogic/Module/FreeUnitProductionBehaviorV2.h
     Include/GameLogic/Module/SpawnPointProductionExitUpdate.h
     Include/GameLogic/Module/SpecialAbility.h
     Include/GameLogic/Module/SpecialAbilityUpdate.h
@@ -452,6 +460,7 @@ set(GAMEENGINE_SRC
     Include/GameLogic/Module/SpyVisionSpecialPower.h
     Include/GameLogic/Module/SpyVisionUpdate.h
     Include/GameLogic/Module/SquishCollide.h
+    Include/GameLogic/Module/InfantrySquishCollideV2.h
     Include/GameLogic/Module/StatusBitsUpgrade.h
     Include/GameLogic/Module/StatusDamageHelper.h
     Include/GameLogic/Module/StealthDetectorUpdate.h
@@ -465,8 +474,10 @@ set(GAMEENGINE_SRC
     Include/GameLogic/Module/SubObjectsUpgrade.h
     Include/GameLogic/Module/SupplyCenterCreate.h
     Include/GameLogic/Module/SupplyCenterDockUpdate.h
+    Include/GameLogic/Module/SupplyCenterDockUpdateV2.h
     Include/GameLogic/Module/SupplyCenterProductionExitUpdate.h
     Include/GameLogic/Module/SupplyTruckAIUpdate.h
+    Include/GameLogic/Module/SupplyTruckAIUpdateV2.h
     Include/GameLogic/Module/SupplyWarehouseCreate.h
     Include/GameLogic/Module/SupplyWarehouseCripplingBehavior.h
     Include/GameLogic/Module/SupplyWarehouseDockUpdate.h
@@ -594,6 +605,7 @@ set(GAMEENGINE_SRC
 #    Source/Common/Dict.cpp
 #    Source/Common/DiscreteCircle.cpp
     Source/Common/GameEngine.cpp
+    Source/Common/PerfStatsLog.cpp
     Source/Common/GameLOD.cpp
     Source/Common/GameMain.cpp
     Source/Common/GlobalData.cpp
@@ -882,6 +894,7 @@ set(GAMEENGINE_SRC
     Source/GameLogic/Object/Behavior/InstantDeathBehavior.cpp
     Source/GameLogic/Object/Behavior/JetSlowDeathBehavior.cpp
     Source/GameLogic/Object/Behavior/MinefieldBehavior.cpp
+    Source/GameLogic/Object/Behavior/MinefieldBehaviorV2.cpp
     Source/GameLogic/Object/Behavior/NeutonBlastBehavior.cpp
     Source/GameLogic/Object/Behavior/OverchargeBehavior.cpp
     Source/GameLogic/Object/Behavior/ParkingPlaceBehavior.cpp
@@ -897,6 +910,8 @@ set(GAMEENGINE_SRC
     Source/GameLogic/Object/Behavior/BreakApartDebrisHelper.cpp
     Source/GameLogic/Object/Behavior/SlowDeathBehavior.cpp
     Source/GameLogic/Object/Behavior/SpawnBehavior.cpp
+    Source/GameLogic/Object/Behavior/SpawnBehaviorV2.cpp
+    Source/GameLogic/Object/Behavior/FreeUnitProductionBehaviorV2.cpp
     Source/GameLogic/Object/Behavior/SupplyWarehouseCripplingBehavior.cpp
     Source/GameLogic/Object/Behavior/SwitchStateWhenDamagedBehaviorV2.cpp
     Source/GameLogic/Object/Behavior/TechBuildingBehavior.cpp
@@ -929,6 +944,7 @@ set(GAMEENGINE_SRC
     Source/GameLogic/Object/Collide/CrateCollide/VeterancyCrateCollide.cpp
     Source/GameLogic/Object/Collide/FireWeaponCollide.cpp
     Source/GameLogic/Object/Collide/SquishCollide.cpp
+    Source/GameLogic/Object/Collide/InfantrySquishCollideV2.cpp
     Source/GameLogic/Object/Contain/CaveContain.cpp
     Source/GameLogic/Object/Contain/GarrisonContain.cpp
     Source/GameLogic/Object/Contain/HealContain.cpp
@@ -1015,6 +1031,7 @@ set(GAMEENGINE_SRC
     Source/GameLogic/Object/Update/AIUpdate/RailedTransportAIUpdate.cpp
     Source/GameLogic/Object/Update/AIUpdate/RailroadGuideAIUpdate.cpp
     Source/GameLogic/Object/Update/AIUpdate/SupplyTruckAIUpdate.cpp
+    Source/GameLogic/Object/Update/AIUpdate/SupplyTruckAIUpdateV2.cpp
     Source/GameLogic/Object/Update/AIUpdate/TransportAIUpdate.cpp
     Source/GameLogic/Object/Update/AIUpdate/WanderAIUpdate.cpp
     Source/GameLogic/Object/Update/AIUpdate/WorkerAIUpdate.cpp
@@ -1037,10 +1054,12 @@ set(GAMEENGINE_SRC
     Source/GameLogic/Object/Update/DockUpdate/RailedTransportDockUpdate.cpp
     Source/GameLogic/Object/Update/DockUpdate/RepairDockUpdate.cpp
     Source/GameLogic/Object/Update/DockUpdate/SupplyCenterDockUpdate.cpp
+    Source/GameLogic/Object/Update/DockUpdate/SupplyCenterDockUpdateV2.cpp
     Source/GameLogic/Object/Update/DockUpdate/SupplyWarehouseDockUpdate.cpp
     Source/GameLogic/Object/Update/DynamicGeometryInfoUpdate.cpp
     Source/GameLogic/Object/Update/DynamicShroudClearingRangeUpdate.cpp
     Source/GameLogic/Object/Update/EMPUpdate.cpp
+    Source/GameLogic/Object/Update/EMPUpdateV2.cpp
     Source/GameLogic/Object/Update/EnemyNearUpdate.cpp
     Source/GameLogic/Object/Update/FireOCLAfterWeaponCooldownUpdate.cpp
     Source/GameLogic/Object/Update/FireSpreadUpdate.cpp
@@ -1059,6 +1078,7 @@ set(GAMEENGINE_SRC
     Source/GameLogic/Object/Update/MobMemberSlavedUpdate.cpp
     Source/GameLogic/Object/Update/NeutronMissileSlowDeathUpdate.cpp
     Source/GameLogic/Object/Update/NeutronMissileUpdate.cpp
+    Source/GameLogic/Object/Update/OCLSpecialAbilityUpdateV2.cpp
     Source/GameLogic/Object/Update/OCLUpdate.cpp
     Source/GameLogic/Object/Update/ParticleUplinkCannonUpdate.cpp
     Source/GameLogic/Object/Update/PhysicsUpdate.cpp
@@ -1079,6 +1099,8 @@ set(GAMEENGINE_SRC
     Source/GameLogic/Object/Update/RadiusDecalUpdate.cpp
     Source/GameLogic/Object/Update/ScaledAttachmentUpdateV2.cpp
     Source/GameLogic/Object/Update/ScaledUpdateV2.cpp
+    Source/GameLogic/Object/Update/BoneLightningUpdateV2.cpp
+    Source/GameLogic/Object/Update/GroundLightningUpdateV2.cpp
     Source/GameLogic/Object/Update/SlavedFollowUpdateV2.cpp
     Source/GameLogic/Object/Update/SlavedUpdate.cpp
     Source/GameLogic/Object/Update/SmartBombTargetHomingUpdate.cpp

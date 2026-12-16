@@ -51,6 +51,38 @@
 
 
 //-------------------------------------------------------------------------------------------------
+// GeneralsMod @feature Dimitar 09/12/2026: a plain list of disable types, e.g. "EMP SUBDUED HACKED".
+// Each name may be given with or without the DISABLED_ prefix (DisabledMaskType's own names have it);
+// NONE clears the list. Same parser as in SwitchStateV2.cpp.
+//-------------------------------------------------------------------------------------------------
+static void parseDisabledTypeNames( INI* ini, void* /*instance*/, void* store, const void* /*userData*/ )
+{
+	DisabledMaskType *mask = (DisabledMaskType*)store;
+	mask->clear();
+	for( const char* token = ini->getNextTokenOrNull(); token; token = ini->getNextTokenOrNull() )
+	{
+		if( stricmp( token, "NONE" ) == 0 )
+		{
+			mask->clear();
+			continue;
+		}
+		Int bit = DisabledMaskType::getSingleBitFromName( token );
+		if( bit < 0 )
+		{
+			AsciiString prefixed;
+			prefixed.format( "DISABLED_%s", token );
+			bit = DisabledMaskType::getSingleBitFromName( prefixed.str() );
+		}
+		if( bit < 0 )
+		{
+			DEBUG_CRASH( ("Unknown disable type '%s' (use e.g. EMP SUBDUED HACKED PARALYZED UNDERPOWERED)", token) );
+			throw INI_INVALID_DATA;
+		}
+		mask->set( bit, 1 );
+	}
+}
+
+//-------------------------------------------------------------------------------------------------
 //-------------------------------------------------------------------------------------------------
 PointDefenseUpdateV2ModuleData::PointDefenseUpdateV2ModuleData()
 {
@@ -60,6 +92,7 @@ PointDefenseUpdateV2ModuleData::PointDefenseUpdateV2ModuleData()
 	m_scanRange						= 0.0f;
 	m_velocityFactor			= 0.0f;
 	m_maxTrackedTargets		= 1;			// same single-target behavior as PointDefenseLaserUpdate unless raised
+	m_forbiddenTargetKindOf.clear();	// nothing forbidden by default
 	m_minimumInterceptRange	= 0.0f;		// disabled -- intercept everything in range, same as before this field existed
 
 	// GeneralsMod @feature Dimitar 02/10/2026: block limit / cooldown -- all off by default
@@ -105,6 +138,7 @@ PointDefenseUpdateV2ModuleData::PointDefenseUpdateV2ModuleData()
 		{ "WeaponTemplate",				INI::parseWeaponTemplate,				nullptr, offsetof( PointDefenseUpdateV2ModuleData, m_weaponTemplate ) },
 		{ "PrimaryTargetTypes",		KindOfMaskType::parseFromINI,								nullptr, offsetof( PointDefenseUpdateV2ModuleData, m_primaryTargetKindOf ) },
 		{ "SecondaryTargetTypes",	KindOfMaskType::parseFromINI,								nullptr, offsetof( PointDefenseUpdateV2ModuleData, m_secondaryTargetKindOf ) },
+		{ "ForbiddenTargetTypes",	KindOfMaskType::parseFromINI,								nullptr, offsetof( PointDefenseUpdateV2ModuleData, m_forbiddenTargetKindOf ) },	// GeneralsMod 14/12/2026
 		{ "ScanRate",							INI::parseDurationUnsignedInt,	nullptr, offsetof( PointDefenseUpdateV2ModuleData, m_scanFrames ) },
 		{ "IdleScanRate",					INI::parseDurationUnsignedInt,	nullptr, offsetof( PointDefenseUpdateV2ModuleData, m_idleScanFrames ) },
 		{ "ScanRange",						INI::parseReal,									nullptr, offsetof( PointDefenseUpdateV2ModuleData, m_scanRange ) },
@@ -131,6 +165,7 @@ PointDefenseUpdateV2ModuleData::PointDefenseUpdateV2ModuleData()
 		{ "InterferenceFX",				INI::parseFXList,								nullptr, offsetof( PointDefenseUpdateV2ModuleData, m_interferenceFX ) },
 		{ "InterferenceOCL",			INI::parseObjectCreationList,		nullptr, offsetof( PointDefenseUpdateV2ModuleData, m_interferenceOCL ) },
 		{ "SwitchStateEffectsOnInterference", INI::parseBool,			nullptr, offsetof( PointDefenseUpdateV2ModuleData, m_switchStateEffectsOnInterference ) },
+		{ "DisabledTypes",				parseDisabledTypeNames,					nullptr, offsetof( PointDefenseUpdateV2ModuleData, m_disabledTypes ) },	// GeneralsMod 09/12/2026
 		{ nullptr, nullptr, nullptr, 0 }
 	};
 	p.add(dataFieldParse);
@@ -217,6 +252,8 @@ PointDefenseUpdateV2::PointDefenseUpdateV2( Thing *thing, const ModuleData* modu
 	m_blocksThisCycle			= 0;
 	m_lastBlockFrame			= 0;
 	m_cooldownEndFrame		= 0;		// start active (fully charged)
+	m_cooldownTotalFrames	= 0;
+	m_disabledDown				= FALSE;
 	m_phaseVisualsApplied	= FALSE;
 	m_currentShieldHealth	= getPointDefenseUpdateV2ModuleData()->m_shieldHealth;	// start full
 	m_lastDrainFrame			= 0;
@@ -335,6 +372,31 @@ UpdateSleepTime PointDefenseUpdateV2::update()
 	{
 		applyPhaseVisuals( m_cooldownEndFrame != 0, FALSE );
 		m_phaseVisualsApplied = TRUE;
+	}
+
+	// GeneralsMod @feature Dimitar 09/12/2026: DisabledTypes. We only get here while disabled if every
+	// active disable type is listed (getDisabledTypesToProcess). Show the shield as down and pause it.
+	if( me->isDisabled() )
+	{
+		if( !m_disabledDown )
+		{
+			m_disabledDown = TRUE;
+			for( Int i = 0; i < PDU2_MAX_TRACKED_TARGETS; ++i )
+				m_trackedTargets[i] = INVALID_ID;
+			m_numTracked = 0;
+			m_inRange = false;
+			if( m_cooldownEndFrame == 0 )
+				applyPhaseVisuals( TRUE, TRUE );	// a running cooldown already shows "down"
+		}
+		m_lastRegenFrame = TheGameLogic->getFrame();	// no regen accrues while disabled
+		return UPDATE_SLEEP( 3 );	// cheap poll for the end of the disable
+	}
+	if( m_disabledDown )
+	{
+		m_disabledDown = FALSE;
+		m_nextScanFrames = 0;	// we were blind -- scan right away
+		if( m_cooldownEndFrame == 0 )
+			applyPhaseVisuals( FALSE, TRUE );	// back up with the health it had; a cooldown ends normally below
 	}
 
 	// GeneralsMod @feature Dimitar 02/10/2026: cooldown. Normally we're asleep for the whole thing and
@@ -606,6 +668,12 @@ Real PointDefenseUpdateV2::getProjectileDrain( Object *projectile ) const
 }
 
 //-------------------------------------------------------------------------------------------------
+DisabledMaskType PointDefenseUpdateV2::getDisabledTypesToProcess() const
+{
+	return getPointDefenseUpdateV2ModuleData()->m_disabledTypes;
+}
+
+//-------------------------------------------------------------------------------------------------
 void PointDefenseUpdateV2::regenShield()
 {
 	const PointDefenseUpdateV2ModuleData *data = getPointDefenseUpdateV2ModuleData();
@@ -646,6 +714,7 @@ UpdateSleepTime PointDefenseUpdateV2::enterCooldown( UnsignedInt cooldownFrames,
 		cooldownFrames = 1;	// callers guard against this; just never produce m_cooldownEndFrame == now with a 0 sleep
 
 	m_cooldownEndFrame = TheGameLogic->getFrame() + cooldownFrames;
+	m_cooldownTotalFrames = cooldownFrames;
 
 	// SwitchStateEffectsOnInterference = No: on a clash, switch the linked SwitchStateV2 silently (no
 	// In/Out effects) -- InterferenceFX/OCL are the clash's effects. Running out of blocks always fires them.
@@ -660,6 +729,7 @@ UpdateSleepTime PointDefenseUpdateV2::enterCooldown( UnsignedInt cooldownFrames,
 void PointDefenseUpdateV2::exitCooldown()
 {
 	m_cooldownEndFrame = 0;
+	m_cooldownTotalFrames = 0;
 	m_blocksThisCycle = 0;
 	m_currentShieldHealth = getPointDefenseUpdateV2ModuleData()->m_shieldHealth;	// back at full health
 	m_lastRegenFrame = TheGameLogic->getFrame();	// no regen accrued during the cooldown
@@ -884,6 +954,11 @@ Bool PointDefenseUpdateV2::scanForTargets()
 		//kind-of/airborne/stealth checks.
 		sawAnything = true;
 
+		// GeneralsMod @feature 14/12/2026: ForbiddenTargetTypes -- e.g. UNATTACKABLE projectiles that this
+		// point defense must never block, even though they match Primary/SecondaryTargetTypes.
+		if( other->isAnyKindOf( data->m_forbiddenTargetKindOf ) )
+			continue;
+
 		Int index;
 		if( other->isAnyKindOf( data->m_primaryTargetKindOf ) )
 			index = 0;
@@ -963,19 +1038,83 @@ void PointDefenseUpdateV2::crc( Xfer *xfer )
 
 }
 
+//-------------------------------------------------------------------------------------------------
+/** GeneralsMod @feature Dimitar 15/12/2026: shield bar. Read-only (client side), never changes state.
+	*   - ShieldHealth mode:         health left / ShieldHealth (incl. regen accrued since the last update)
+	*   - BlocksBeforeCooldown mode: blocks left / BlocksBeforeCooldown
+	*   - on cooldown:               cooldown progress, so the bar refills as it runs out
+	* No bar for an unlimited shield (no ShieldHealth, and no BlocksBeforeCooldown + CooldownDuration). */
+//-------------------------------------------------------------------------------------------------
+Bool PointDefenseUpdateV2::getShieldDisplayInfo( ShieldDisplayInfo& info ) const
+{
+	const PointDefenseUpdateV2ModuleData *data = getPointDefenseUpdateV2ModuleData();
+	const Bool healthMode = usesShieldHealth();
+
+	if( !healthMode && ( data->m_blocksBeforeCooldown == 0 || data->m_cooldownFrames == 0 ) )
+		return FALSE;	// unlimited blocks -- nothing to show
+
+	UnsignedInt now = TheGameLogic->getFrame();
+
+	if( m_cooldownEndFrame != 0 )
+	{
+		UnsignedInt total = m_cooldownTotalFrames != 0 ? m_cooldownTotalFrames : data->m_cooldownFrames;
+		Real progress = 1.0f;
+		if( total > 0 && m_cooldownEndFrame > now )
+			progress = 1.0f - (Real)( m_cooldownEndFrame - now ) / (Real)total;
+
+		info.ratio = progress;
+		info.state = ShieldDisplayInfo::SHIELD_COOLDOWN;
+		return TRUE;
+	}
+
+	if( healthMode )
+	{
+		Real current = m_currentShieldHealth;
+
+		// regenShield() is only applied when update() runs (we may be idle-sleeping), so add what has
+		// accrued since -- same math as regenShield(), without changing anything.
+		if( !m_disabledDown && data->m_shieldRegenRate > 0.0f && current < data->m_shieldHealth )
+		{
+			UnsignedInt from = m_lastRegenFrame;
+			UnsignedInt delayEnd = m_lastDrainFrame + data->m_shieldRegenDelayFrames;
+			if( delayEnd > from )
+				from = delayEnd;
+			if( now > from )
+				current += data->m_shieldRegenRate * (Real)( now - from ) / (Real)LOGICFRAMES_PER_SECOND;
+		}
+
+		info.ratio = current / data->m_shieldHealth;
+	}
+	else
+	{
+		Int used = m_blocksThisCycle;
+
+		// BlockCounterResetTime is applied lazily on the next block -- show the reset as soon as it's due
+		if( data->m_blockCounterResetFrames > 0 && used > 0 && now - m_lastBlockFrame >= data->m_blockCounterResetFrames )
+			used = 0;
+
+		info.ratio = 1.0f - (Real)used / (Real)data->m_blocksBeforeCooldown;
+	}
+
+	info.state = m_disabledDown ? ShieldDisplayInfo::SHIELD_DISABLED : ShieldDisplayInfo::SHIELD_ACTIVE;
+	return TRUE;
+}
+
 // ------------------------------------------------------------------------------------------------
 /** Xfer method
 	* Version Info:
 	* 1: Initial version
 	* 2: GeneralsMod -- block limit / cooldown state (m_blocksThisCycle, m_lastBlockFrame, m_cooldownEndFrame)
 	* 3: GeneralsMod -- shield interference (m_nextInterferenceCheckFrame)
-	* 4: GeneralsMod -- ShieldHealth (m_currentShieldHealth, m_lastDrainFrame, m_lastRegenFrame) */
+	* 4: GeneralsMod -- ShieldHealth (m_currentShieldHealth, m_lastDrainFrame, m_lastRegenFrame)
+	* 5: GeneralsMod 09/12/2026 -- DisabledTypes (m_disabledDown)
+	* 6: GeneralsMod 15/12/2026 -- shield bar (m_cooldownTotalFrames) */
 // ------------------------------------------------------------------------------------------------
 void PointDefenseUpdateV2::xfer( Xfer *xfer )
 {
 
 	// version
-	XferVersion currentVersion = 4;
+	XferVersion currentVersion = 6;
 	XferVersion version = currentVersion;
 	xfer->xferVersion( &version, currentVersion );
 
@@ -1016,6 +1155,14 @@ void PointDefenseUpdateV2::xfer( Xfer *xfer )
 		xfer->xferUnsignedInt( &m_lastRegenFrame );
 	}
 
+	// DisabledTypes (older saves: not down because of a disable)
+	if( version >= 5 )
+		xfer->xferBool( &m_disabledDown );
+
+	// shield bar (older saves: 0 = fall back to CooldownDuration for the refill)
+	if( version >= 6 )
+		xfer->xferUnsignedInt( &m_cooldownTotalFrames );
+
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -1029,7 +1176,7 @@ void PointDefenseUpdateV2::loadPostProcess()
 
 	// Re-assert the restored phase on the visuals / linked SwitchStateV2, silently. Every other
 	// module's xfer() has already run by now, so this is idempotent if they restored correctly.
-	applyPhaseVisuals( m_cooldownEndFrame != 0, FALSE );
+	applyPhaseVisuals( m_cooldownEndFrame != 0 || m_disabledDown, FALSE );
 	m_phaseVisualsApplied = TRUE;
 
 }

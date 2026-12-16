@@ -149,6 +149,7 @@ public:
 
 	Bool queueForPath(ObjectID id);	 ///< The object wants to request a pathfind, so put it on the list to process.
 	void processPathfindQueue(); ///< Process some or all of the queued pathfinds.
+	Int getCumulativeCellsAllocated() const { return m_cumulativeCellsAllocated; }	///< GeneralsMod: cells examined so far this frame (PerfStats)
 	void forceMapRecalculation();	///< Force pathfind map recomputation. If region is given, only that area is recomputed
 
 	/** Returns an aircraft path to the goal.  */

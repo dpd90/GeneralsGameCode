@@ -169,6 +169,10 @@ public:
 	virtual const ProductionEntry *nextProduction( const ProductionEntry *p ) const = 0;
 
 	virtual void setHoldDoorOpen(ExitDoorType exitDoor, Bool holdIt) = 0;
+	/// GeneralsMod @feature Dimitar 06/12/2026: TRUE once exitDoor has finished opening (DOOR_n_WAITING_OPEN), i.e. the moment
+	/// ProductionUpdate itself lets a finished unit out. Also TRUE if there are no door animations.
+	/// Non-pure with a safe default so other implementers need no change.
+	virtual Bool isDoorFullyOpen(ExitDoorType exitDoor) const { return TRUE; }
 
 	//These functions keep track of the special power construction of a new building via a special power instead of standard production interface.
 	//This was added for the sneak attack building functionality.
@@ -226,6 +230,7 @@ public:
 	virtual const ProductionEntry *nextProduction( const ProductionEntry *p ) const override { return p ? p->m_next : nullptr; }
 
 	virtual void setHoldDoorOpen(ExitDoorType exitDoor, Bool holdIt) override;
+	virtual Bool isDoorFullyOpen(ExitDoorType exitDoor) const override;	///< GeneralsMod @feature Dimitar 06/12/2026
 
 	virtual UpdateSleepTime update() override;					///< the update
 

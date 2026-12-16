@@ -28,6 +28,10 @@
 //	  - Rate > 0: fire every Rate, starting at InitialDelay, independent of the Weapon.
 //	  - Rate = 0 (default): fire together with every Weapon shot; with no Weapon set, fire exactly
 //	    once, at InitialDelay.
+//	  - Rate also accepts a random range, same syntax as Weapon's DelayBetweenShots:
+//	    Rate = Min:500 Max:1400 -- each interval is picked at random in [Min, Max] (GeneralsMod
+//	    @feature Dimitar 09/12/2026). Uses the synced logic random stream, since the OCL creates
+//	    real objects.
 //
 //	Behavior = FireUpdateV2 ModuleTag_Pulse
 //	  Weapon       = ToxinPoolDamageWeapon
@@ -54,12 +58,17 @@ public:
 	const FXList*					m_fxList;
 	const ObjectCreationList*		m_ocl;
 	UnsignedInt						m_initialDelayFrames;
-	UnsignedInt						m_rateFrames;			///< FX/OCL interval; 0 = fire with each weapon shot
+	UnsignedInt						m_rateMinFrames;		///< FX/OCL interval (min); 0 = fire with each weapon shot
+	UnsignedInt						m_rateMaxFrames;		///< FX/OCL interval (max); == min for a fixed Rate. GeneralsMod @feature Dimitar 09/12/2026
 	UnsignedInt						m_exclusiveWeaponDelay;	///< If non-zero, any other weapon having fired this recently will keep us from doing anything
 
 	FireUpdateV2ModuleData();
 
 	static void buildFieldParse(MultiIniFieldParse& p);
+
+	// GeneralsMod @feature Dimitar 09/12/2026: "Rate = 1000" or "Rate = Min:500 Max:1400" (ms), exactly
+	// like WeaponTemplate::parseShotDelay.
+	static void parseRate( INI* ini, void *instance, void *store, const void* userData );
 };
 
 //-------------------------------------------------------------------------------------------------
@@ -81,6 +90,7 @@ protected:
 	Bool isOkayToFire();
 	void getCenter( Coord3D& center );
 	void doEffects( const Coord3D& center );
+	UnsignedInt pickRateFrames() const;	///< GeneralsMod @feature Dimitar 09/12/2026: random in [RateMin, RateMax]
 
 	Weapon*			m_weapon;
 	UnsignedInt		m_initialDelayFrame;

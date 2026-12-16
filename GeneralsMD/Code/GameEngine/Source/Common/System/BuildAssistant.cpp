@@ -693,6 +693,12 @@ LegalBuildCode BuildAssistant::isLocationClearOfObjects( const Coord3D *worldPos
 			}
 		}
 
+		// GeneralsMod @bugfix 14/12/2026: skip inert things (pings, decal carriers such as SupW_DefenderBubble, ...)
+		// BEFORE isRemovableForConstruction(), which DEBUG_CRASHes "should not have gotten here" on them.
+		// They were already skipped a few lines below, so placement results don't change.
+		if (them->isKindOf(KINDOF_INERT))
+			continue;
+
 		// ignore any kind of class of objects that we will "remove" for building
 		if( isRemovableForConstruction( them ) == TRUE )
 			continue;
@@ -1481,6 +1487,11 @@ void BuildAssistant::clearRemovableForConstruction( const ThingTemplate *whatToB
 	MemoryPoolObjectHolder hold( iter );
 	for( Object *them = iter->first(); them; them = iter->next() )
 	{
+
+		// GeneralsMod @bugfix 14/12/2026: inert things are never removed by construction (same result as before,
+		// just without isRemovableForConstruction()'s "should not have gotten here" assert).
+		if( them->isKindOf( KINDOF_INERT ) )
+			continue;
 
 		// UI feedback objects (always selectable) never get destroyed by construction, but also should never
 		// trip any of the other side effects of placing them in isRemovableForConstruction()

@@ -58,6 +58,7 @@
 #include "GameClient/GameWindow.h"
 #include "GameClient/GameWindowManager.h"
 #include "GameClient/GadgetPushButton.h"
+#include "GameClient/Image.h"
 
 
 // PRIVATE DATA ///////////////////////////////////////////////////////////////////////////////////
@@ -871,6 +872,23 @@ void ControlBar::updateContextCommand()
 		{
 			//Already handled for contained members -- see ControlBar::populateButtonProc()
 			const Image *image = calculateVeterancyOverlayForThing( command->getThingTemplate() );
+
+#if RTS_ZEROHOUR
+			// GeneralsMod @feature Dimitar 28/11/2026: charge pips for a charge-limited special power
+			// (OCLSpecialAbilityUpdateV2 ChargeOverlayImages). Special power buttons never get a veterancy
+			// overlay, so the overlay slot is free for them.
+			if( image == nullptr && obj != nullptr && command->getSpecialPowerTemplate() != nullptr && TheMappedImageCollection )
+			{
+				const SpecialPowerUpdateInterface *chargeUpdate = obj->findSpecialPowerChargeUpdate( command->getSpecialPowerTemplate() );
+				if( chargeUpdate )
+				{
+					AsciiString imageName = chargeUpdate->getSpecialPowerChargeOverlayImage( command->getSpecialPowerTemplate() );
+					if( imageName.isNotEmpty() )
+						image = TheMappedImageCollection->findImageByName( imageName );
+				}
+			}
+#endif
+
 			GadgetButtonDrawOverlayImage( win, image );
 		}
 
@@ -1403,6 +1421,14 @@ CommandAvailability ControlBar::getCommandAvailability( const CommandButton *com
 			// sanity
 			DEBUG_ASSERTCRASH( command->getSpecialPowerTemplate() != nullptr,
 												 ("The special power in the command '%s' is null", command->getName().str()) );
+#if RTS_ZEROHOUR
+			// GeneralsMod @feature Dimitar 28/11/2026: a charge-limited special power (OCLSpecialAbilityUpdateV2)
+			// with no charges left is gone for good -- hide the button. Must come before the isReady()
+			// check below, which is also FALSE when out of charges and would show a reload clock instead.
+			if( obj->isOutOfSpecialPowerCharges( command->getSpecialPowerTemplate() ) )
+				return COMMAND_HIDDEN;
+#endif
+
 			// get special power module from the object to execute it
 			SpecialPowerModuleInterface *mod = obj->getSpecialPowerModule( command->getSpecialPowerTemplate() );
 

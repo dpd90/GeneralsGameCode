@@ -136,6 +136,19 @@ public:
 
 
 
+// GeneralsMod @feature Dimitar 06/12/2026: per-building skirmish AI placement rules, read from
+// "StructurePlacement <ThingName> ... End" blocks inside the AIData block of AIData.ini.
+struct AIStructurePlacement
+{
+	AIStructurePlacement() : m_hasDockLane(FALSE), m_dockLaneOffset(0.0f), m_placeBehindBase(FALSE), m_clearance(0.0f) {}
+
+	AsciiString m_thingName;			///< Building the rule applies to.
+	Bool				m_hasDockLane;			///< Set by DockLaneOffset: AI_PLAYER_BUILD_SUPPLY_CENTER faces the docks at the supplies.
+	Real				m_dockLaneOffset;		///< Sideways (model Y) offset of the dock lane, e.g. the DockAction bone's Y.
+	Bool				m_placeBehindBase;	///< SKIRMISH_BUILD_BUILDING puts it behind the base, away from the enemy.
+	Real				m_clearance;				///< Free space to keep around the footprint when placing behind the base.
+};
+
 class TAiData : public Snapshot
 {
 public:
@@ -144,6 +157,8 @@ public:
 
 	void addSideInfo(AISideInfo *info);
 	void addFactionBuildList(AISideBuildList *buildList);
+	void addStructurePlacement(const AIStructurePlacement &placement);	// GeneralsMod @feature Dimitar 06/12/2026
+	const AIStructurePlacement *findStructurePlacement(const AsciiString &thingName) const;	// GeneralsMod @feature Dimitar 06/12/2026
 
 	// --------------- inherited from Snapshot interface --------------
 	virtual void crc( Xfer *xfer ) override;
@@ -233,6 +248,8 @@ public:
 
 	AISideBuildList *m_sideBuildLists;
 
+	std::vector<AIStructurePlacement> m_structurePlacements;	// GeneralsMod @feature Dimitar 06/12/2026
+
 	TAiData *m_next;
 } ;
 
@@ -291,6 +308,7 @@ public:
 
 	static void parseSideInfo( INI* ini, void *instance, void *store, const void *userData );					///< Parse the image part of the INI file
 	static void parseSkirmishBuildList( INI* ini, void *instance, void *store, const void *userData );					///< Parse the image part of the INI file
+	static void parseStructurePlacement( INI* ini, void *instance, void *store, const void *userData );	///< GeneralsMod @feature Dimitar 06/12/2026
 	static void parseStructure( INI* ini, void *instance, void *store, const void *userData );					///< Parse the image part of the INI file
 	static void parseSkillSet( INI* ini, void *instance, void *store, const void *userData );					///< Parse the image part of the INI file
 	static void parseScience( INI* ini, void *instance, void *store, const void *userData );					///< Parse the image part of the INI file

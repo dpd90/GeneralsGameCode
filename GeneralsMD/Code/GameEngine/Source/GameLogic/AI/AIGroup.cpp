@@ -3243,13 +3243,29 @@ Object *AIGroup::getSpecialPowerSourceObject( UnsignedInt specialPowerID )
 	const SpecialPowerTemplate *spTemplate = TheSpecialPowerStore->findSpecialPowerTemplateByID( specialPowerID );
 	if( spTemplate )
 	{
+		// GeneralsMod @bugfix Dimitar 08/12/2026: prefer a member that shows a button for this power. Script button
+		// commands only reach units that show the button (Object::doCommandButton*), so a member that only has the
+		// module (Assault Drone without Burton, script-only plane copies) would make the action do nothing.
+		Object *firstWithModule = nullptr;
 		for( i = m_memberList.begin(); i != m_memberList.end(); ++i )
 		{
 			Object *object = (*i);
 			SpecialPowerModuleInterface *mod = object->getSpecialPowerModule( spTemplate );
-			if( mod )
-				return object;
+			if( !mod )
+				continue;
+			if( !firstWithModule )
+				firstWithModule = object;
+			const CommandSet *commandSet = TheControlBar->findCommandSet( object->getCommandSetString() );
+			if( !commandSet )
+				continue;
+			for( Int b = 0; b < MAX_COMMANDS_PER_SET; ++b )
+			{
+				const CommandButton *button = commandSet->getCommandButton( b );
+				if( button && button->getSpecialPowerTemplate() == spTemplate )
+					return object;
+			}
 		}
+		return firstWithModule;
 	}
 	return nullptr;
 }

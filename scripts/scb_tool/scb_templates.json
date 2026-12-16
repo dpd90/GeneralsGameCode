@@ -1,0 +1,6530 @@
+{
+ "actions": {
+  "ADD_TO_MSEC_TIMER": {
+   "enum": "ADD_TO_MSEC_TIMER",
+   "id": 151,
+   "params": [
+    "REAL",
+    "COUNTER"
+   ],
+   "strings": [
+    "Add ",
+    " seconds to timer ",
+    " ."
+   ],
+   "ui": "Scripting_/Timer/Seconds countdown timer -- add seconds."
+  },
+  "AI_PLAYER_BUILD_SUPPLY_CENTER": {
+   "enum": "AI_PLAYER_BUILD_SUPPLY_CENTER",
+   "id": 285,
+   "params": [
+    "SIDE",
+    "OBJECT_TYPE",
+    "INT"
+   ],
+   "strings": [
+    "Have AI ",
+    " build a ",
+    " near a supply source with at least ",
+    " available resources."
+   ],
+   "ui": "Player_/AI/AI player build near a supply source."
+  },
+  "AI_PLAYER_BUILD_TYPE_NEAREST_TEAM": {
+   "enum": "AI_PLAYER_BUILD_TYPE_NEAREST_TEAM",
+   "id": 343,
+   "params": [
+    "SIDE",
+    "OBJECT_TYPE",
+    "TEAM"
+   ],
+   "strings": [
+    "Have AI ",
+    " build a ",
+    " nearest team ",
+    "."
+   ],
+   "ui": "Player_/AI/AI player build nearest specified team."
+  },
+  "AI_PLAYER_BUILD_UPGRADE": {
+   "enum": "AI_PLAYER_BUILD_UPGRADE",
+   "id": 286,
+   "params": [
+    "SIDE",
+    "UPGRADE"
+   ],
+   "strings": [
+    "Have AI ",
+    " build this upgrade: "
+   ],
+   "ui": "Player_/AI/AI player build an upgrade."
+  },
+  "AUDIO_OVERRIDE_VOLUME_TYPE": {
+   "enum": "AUDIO_OVERRIDE_VOLUME_TYPE",
+   "id": 220,
+   "params": [
+    "SOUND",
+    "REAL"
+   ],
+   "strings": [
+    " ",
+    " play at ",
+    "% of full volume."
+   ],
+   "ui": "Multimedia_/ Sound Events -- override volume -- type."
+  },
+  "AUDIO_RESTORE_VOLUME_ALL_TYPE": {
+   "enum": "AUDIO_RESTORE_VOLUME_ALL_TYPE",
+   "id": 222,
+   "params": [],
+   "strings": [
+    "All sound events play at normal volume."
+   ],
+   "ui": "Multimedia_/ Sound Events -- restore volume -- all."
+  },
+  "AUDIO_RESTORE_VOLUME_TYPE": {
+   "enum": "AUDIO_RESTORE_VOLUME_TYPE",
+   "id": 221,
+   "params": [
+    "SOUND"
+   ],
+   "strings": [
+    " ",
+    " play at normal volume."
+   ],
+   "ui": "Multimedia_/ Sound Events -- restore volume -- type."
+  },
+  "BUILD_TEAM": {
+   "enum": "BUILD_TEAM",
+   "id": 69,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    "Start building team "
+   ],
+   "ui": "Team_/AI/Start building a team."
+  },
+  "CALL_SUBROUTINE": {
+   "enum": "CALL_SUBROUTINE",
+   "id": 10,
+   "params": [
+    "SCRIPT_SUBROUTINE"
+   ],
+   "strings": [
+    "Run ",
+    "."
+   ],
+   "ui": "Scripting_/Script/Run subroutine script."
+  },
+  "CAMEO_FLASH": {
+   "enum": "CAMEO_FLASH",
+   "id": 77,
+   "params": [
+    "COMMAND_BUTTON",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " flashes for ",
+    " seconds."
+   ],
+   "ui": "User_/Flash/Flash a cameo for a specified amount of time."
+  },
+  "CAMERA_ADD_SHAKER_AT": {
+   "enum": "CAMERA_ADD_SHAKER_AT",
+   "id": 332,
+   "params": [
+    "WAYPOINT",
+    "REAL",
+    "REAL",
+    "REAL"
+   ],
+   "strings": [
+    "Add Camera Shaker Effect at waypoint ",
+    " with Amplitude ",
+    " Duration (seconds) ",
+    " Radius."
+   ],
+   "ui": "Camera_/Add Camera Shaker Effect at."
+  },
+  "CAMERA_BW_MODE_BEGIN": {
+   "enum": "CAMERA_BW_MODE_BEGIN",
+   "id": 125,
+   "params": [
+    "INT"
+   ],
+   "strings": [
+    "Frames to fade into black & white mode = "
+   ],
+   "ui": "Camera_/Fade Effects/Start black & white mode."
+  },
+  "CAMERA_BW_MODE_END": {
+   "enum": "CAMERA_BW_MODE_END",
+   "id": 126,
+   "params": [
+    "INT"
+   ],
+   "strings": [
+    "Frames to fade into color mode = "
+   ],
+   "ui": "Camera_/Fade Effects/End black & white mode."
+  },
+  "CAMERA_DISABLE_SLAVE_MODE": {
+   "enum": "CAMERA_DISABLE_SLAVE_MODE",
+   "id": 331,
+   "params": [],
+   "strings": [
+    "Disable camera playback mode."
+   ],
+   "ui": "Camera_/Disable 3DSMax Camera Animation Playback mode."
+  },
+  "CAMERA_ENABLE_SLAVE_MODE": {
+   "enum": "CAMERA_ENABLE_SLAVE_MODE",
+   "id": 330,
+   "params": [
+    "TEXT_STRING",
+    "TEXT_STRING"
+   ],
+   "strings": [
+    "Enable 3DSMax Camera playback of animation with thing name ",
+    " containing bone name "
+   ],
+   "ui": "Camera_/Enable 3DSMax Camera Animation Playback mode."
+  },
+  "CAMERA_FADE_ADD": {
+   "enum": "CAMERA_FADE_ADD",
+   "id": 121,
+   "params": [
+    "REAL",
+    "REAL",
+    "INT",
+    "INT",
+    "INT"
+   ],
+   "strings": [
+    "Fade (0-1) from ",
+    " to ",
+    " adding toward white. Take ",
+    " frames to increase, hold for ",
+    " frames, and decrease ",
+    " frames."
+   ],
+   "ui": "Camera_/Fade Effects/Fade using an add blend to white."
+  },
+  "CAMERA_FADE_MULTIPLY": {
+   "enum": "CAMERA_FADE_MULTIPLY",
+   "id": 124,
+   "params": [],
+   "strings": [],
+   "ui": "Camera_/Fade Effects/Fade using a multiply blend to black."
+  },
+  "CAMERA_FADE_SATURATE": {
+   "enum": "CAMERA_FADE_SATURATE",
+   "id": 123,
+   "params": [
+    "REAL",
+    "REAL",
+    "INT",
+    "INT",
+    "INT"
+   ],
+   "strings": [
+    "Fade (0.5-1) from ",
+    " to ",
+    " increasing saturation. Take ",
+    " frames to increase, hold for ",
+    " frames, and decrease ",
+    " frames."
+   ],
+   "ui": "Camera_/Fade Effects/Fade using a saturate blend."
+  },
+  "CAMERA_FADE_SUBTRACT": {
+   "enum": "CAMERA_FADE_SUBTRACT",
+   "id": 122,
+   "params": [
+    "REAL",
+    "REAL",
+    "INT",
+    "INT",
+    "INT"
+   ],
+   "strings": [
+    "Fade (0-1) from ",
+    " to ",
+    " subtracting toward black. Take ",
+    " frames to increase, hold for ",
+    " frames, and decrease ",
+    " frames."
+   ],
+   "ui": "Camera_/Fade Effects/Fade using a subtractive blend to black."
+  },
+  "CAMERA_FOLLOW_NAMED": {
+   "enum": "CAMERA_FOLLOW_NAMED",
+   "id": 119,
+   "params": [
+    "UNIT",
+    "BOOLEAN"
+   ],
+   "strings": [
+    "Have the camera follow ",
+    ".  Snap camera to object is ",
+    "."
+   ],
+   "ui": "Camera_/Move/Follow a specific unit."
+  },
+  "CAMERA_LETTERBOX_BEGIN": {
+   "enum": "CAMERA_LETTERBOX_BEGIN",
+   "id": 115,
+   "params": [],
+   "strings": [
+    "Start letterbox mode (hide UI, add border)."
+   ],
+   "ui": "Camera_/Letterbox/Start letterbox mode."
+  },
+  "CAMERA_LETTERBOX_END": {
+   "enum": "CAMERA_LETTERBOX_END",
+   "id": 116,
+   "params": [],
+   "strings": [
+    "End letterbox mode (show UI, remove border)."
+   ],
+   "ui": "Camera_/ End letterbox mode."
+  },
+  "CAMERA_LOOK_TOWARD_OBJECT": {
+   "enum": "CAMERA_LOOK_TOWARD_OBJECT",
+   "id": 181,
+   "params": [
+    "UNIT",
+    "REAL",
+    "REAL",
+    "REAL",
+    "REAL"
+   ],
+   "strings": [
+    "Rotate toward ",
+    ", taking ",
+    " seconds and holding ",
+    " seconds, ease-in ",
+    " seconds, ease-out ",
+    " seconds."
+   ],
+   "ui": "Camera (R)_/ Rotate toward unit."
+  },
+  "CAMERA_LOOK_TOWARD_WAYPOINT": {
+   "enum": "CAMERA_LOOK_TOWARD_WAYPOINT",
+   "id": 206,
+   "params": [
+    "WAYPOINT",
+    "REAL",
+    "REAL",
+    "REAL",
+    "BOOLEAN"
+   ],
+   "strings": [
+    "Rotate to look at ",
+    ", taking ",
+    " seconds, ease-in ",
+    " seconds, ease-out ",
+    " seconds, reverse rotation ",
+    "."
+   ],
+   "ui": "Camera (R)_/ Rotate to look at a waypoint."
+  },
+  "CAMERA_MOD_FINAL_LOOK_TOWARD": {
+   "enum": "CAMERA_MOD_FINAL_LOOK_TOWARD",
+   "id": 31,
+   "params": [
+    "WAYPOINT"
+   ],
+   "strings": [
+    "Look toward",
+    " at the end of the camera movement."
+   ],
+   "ui": "{Compatibility}_/Camera/Modify/Move/ Final camera look toward point."
+  },
+  "CAMERA_MOD_FREEZE_ANGLE": {
+   "enum": "CAMERA_MOD_FREEZE_ANGLE",
+   "id": 28,
+   "params": [],
+   "strings": [
+    "Freeze camera angle during the camera movement."
+   ],
+   "ui": "Camera_/Move/Modify/ Freeze camera angle during the camera movement."
+  },
+  "CAMERA_MOD_FREEZE_TIME": {
+   "enum": "CAMERA_MOD_FREEZE_TIME",
+   "id": 21,
+   "params": [],
+   "strings": [
+    "Freeze time during the camera movement."
+   ],
+   "ui": "Camera_/Move/Modify/ Freeze time during the camera movement."
+  },
+  "CAMERA_MOD_LOOK_TOWARD": {
+   "enum": "CAMERA_MOD_LOOK_TOWARD",
+   "id": 32,
+   "params": [
+    "WAYPOINT"
+   ],
+   "strings": [
+    "Look toward",
+    " during the camera movement."
+   ],
+   "ui": "Camera_/Modify/Move/Camera look toward point while moving."
+  },
+  "CAMERA_MOD_SET_FINAL_PITCH": {
+   "enum": "CAMERA_MOD_SET_FINAL_PITCH",
+   "id": 27,
+   "params": [
+    "REAL",
+    "PERCENT",
+    "PERCENT"
+   ],
+   "strings": [
+    "Adjust pitch to ",
+    " (1.0==default, 0.0==toward horizon, >1 = toward ground) ",
+    " ease-in ",
+    " ease-out."
+   ],
+   "ui": "Camera_/Move/Modify/Set Final pitch for camera movement."
+  },
+  "CAMERA_MOD_SET_FINAL_SPEED_MULTIPLIER": {
+   "enum": "CAMERA_MOD_SET_FINAL_SPEED_MULTIPLIER",
+   "id": 29,
+   "params": [
+    "INT"
+   ],
+   "strings": [
+    "Adjust game time to",
+    " times normal (1=normal, 2 = twice as fast, ...)."
+   ],
+   "ui": "{Compatibility}_/Camera/Modify/Final visual game time for camera movement."
+  },
+  "CAMERA_MOD_SET_FINAL_ZOOM": {
+   "enum": "CAMERA_MOD_SET_FINAL_ZOOM",
+   "id": 26,
+   "params": [
+    "REAL",
+    "PERCENT",
+    "PERCENT"
+   ],
+   "strings": [
+    "Adjust zoom to ",
+    " (1.0==max height, 0.0==in the ground) ",
+    " ease-in ",
+    " ease-out."
+   ],
+   "ui": "Camera_/Move/Modify/Set Final zoom for camera movement."
+  },
+  "CAMERA_MOD_SET_ROLLING_AVERAGE": {
+   "enum": "CAMERA_MOD_SET_ROLLING_AVERAGE",
+   "id": 30,
+   "params": [
+    "INT"
+   ],
+   "strings": [
+    "Average position and angle changes over",
+    " frames. (1=no smoothing, 5 = very smooth)"
+   ],
+   "ui": "Camera_/Move/Modify/ Number of frames to average movements."
+  },
+  "CAMERA_MOTION_BLUR": {
+   "enum": "CAMERA_MOTION_BLUR",
+   "id": 133,
+   "params": [
+    "BOOLEAN",
+    "BOOLEAN"
+   ],
+   "strings": [
+    "Blur zoom, zoom in = ",
+    " (true=zoom in, false = zoom out), saturate colors = "
+   ],
+   "ui": "Camera_/Fade Effects/Motion blur zoom."
+  },
+  "CAMERA_MOTION_BLUR_END_FOLLOW": {
+   "enum": "CAMERA_MOTION_BLUR_END_FOLLOW",
+   "id": 136,
+   "params": [],
+   "strings": [
+    "End motion blur as the camera moves."
+   ],
+   "ui": "Camera_/Fade Effects/End motion blur as the camera moves."
+  },
+  "CAMERA_MOTION_BLUR_FOLLOW": {
+   "enum": "CAMERA_MOTION_BLUR_FOLLOW",
+   "id": 135,
+   "params": [
+    "INT"
+   ],
+   "strings": [
+    "Start motion blur as the camera moves, amount= ",
+    " (start with 30 and adjust up or down). "
+   ],
+   "ui": "Camera_/Fade Effects/Start motion blur as the camera moves."
+  },
+  "CAMERA_MOTION_BLUR_JUMP": {
+   "enum": "CAMERA_MOTION_BLUR_JUMP",
+   "id": 134,
+   "params": [
+    "WAYPOINT",
+    "BOOLEAN"
+   ],
+   "strings": [
+    "Blur zoom, zoom in at current location, zoom out at ",
+    ", saturate colors = "
+   ],
+   "ui": "Camera_/Fade Effects/Motion blur zoom with jump cut."
+  },
+  "CAMERA_MOVE_HOME": {
+   "enum": "CAMERA_MOVE_HOME",
+   "id": 68,
+   "params": [],
+   "strings": [
+    "The camera moves to the home base."
+   ],
+   "ui": "Camera_/Move/Move the camera to the home position."
+  },
+  "CAMERA_SET_AUDIBLE_DISTANCE": {
+   "enum": "CAMERA_SET_AUDIBLE_DISTANCE",
+   "id": 140,
+   "params": [
+    "REAL"
+   ],
+   "strings": [
+    "Set the audible range during camera-up shots to "
+   ],
+   "ui": "Camera_/Sounds/Set the audible distance for camera-up shots."
+  },
+  "CAMERA_SET_DEFAULT": {
+   "enum": "CAMERA_SET_DEFAULT",
+   "id": 173,
+   "params": [
+    "REAL",
+    "REAL",
+    "REAL"
+   ],
+   "strings": [
+    "Camera Pitch = ",
+    "(0.0==default), angle = ",
+    "(0.0 is N, 90.0 is W, etc), height = ",
+    "(1.0==default)."
+   ],
+   "ui": "Camera_/ Set default camera."
+  },
+  "CAMERA_STOP_FOLLOW": {
+   "enum": "CAMERA_STOP_FOLLOW",
+   "id": 132,
+   "params": [],
+   "strings": [
+    "Stop following any units."
+   ],
+   "ui": "Camera_/Move/Stop following any units."
+  },
+  "CAMERA_STOP_TETHER_NAMED": {
+   "enum": "CAMERA_STOP_TETHER_NAMED",
+   "id": 172,
+   "params": [],
+   "strings": [
+    "Stop tether to any units."
+   ],
+   "ui": "Camera_/ Stop tether to any units."
+  },
+  "CAMERA_TETHER_NAMED": {
+   "enum": "CAMERA_TETHER_NAMED",
+   "id": 171,
+   "params": [
+    "UNIT",
+    "BOOLEAN",
+    "REAL"
+   ],
+   "strings": [
+    "Have the camera tethered to ",
+    ".  Snap camera to object is ",
+    ".  Amount of play is ",
+    "."
+   ],
+   "ui": "Camera_/ Tether camera to a specific unit."
+  },
+  "CHOOSE_VICTIM_ALWAYS_USES_NORMAL": {
+   "enum": "CHOOSE_VICTIM_ALWAYS_USES_NORMAL",
+   "id": 329,
+   "params": [
+    "BOOLEAN"
+   ],
+   "strings": [
+    "Force ChooseVictim to ignore game difficulty and always use Normal setting ",
+    " (true to enable, false to disable)."
+   ],
+   "ui": "Map_/ Force ChooseVictim to ignore game difficulty and always use Normal setting."
+  },
+  "COMMANDBAR_ADD_BUTTON_OBJECTTYPE_SLOT": {
+   "enum": "COMMANDBAR_ADD_BUTTON_OBJECTTYPE_SLOT",
+   "id": 308,
+   "params": [
+    "COMMAND_BUTTON",
+    "OBJECT_TYPE",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " is added to all objects of type ",
+    " in slot number ",
+    " (1-12)."
+   ],
+   "ui": "Scripting_/ Add a command button to an object type."
+  },
+  "COMMANDBAR_REMOVE_BUTTON_OBJECTTYPE": {
+   "enum": "COMMANDBAR_REMOVE_BUTTON_OBJECTTYPE",
+   "id": 307,
+   "params": [
+    "COMMAND_BUTTON",
+    "OBJECT_TYPE"
+   ],
+   "strings": [
+    " ",
+    " is removed from all objects of type ",
+    "."
+   ],
+   "ui": "Scripting_/ Remove a command button from an object type."
+  },
+  "CREATE_NAMED_ON_TEAM_AT_WAYPOINT": {
+   "enum": "CREATE_NAMED_ON_TEAM_AT_WAYPOINT",
+   "id": 40,
+   "params": [
+    "UNIT",
+    "OBJECT_TYPE",
+    "TEAM",
+    "WAYPOINT"
+   ],
+   "strings": [
+    "Spawn ",
+    " of type ",
+    " on ",
+    " at waypoint "
+   ],
+   "ui": "Unit_/Spawn/Spawn -- named unit on a team at a waypoint."
+  },
+  "CREATE_OBJECT": {
+   "enum": "CREATE_OBJECT",
+   "id": 23,
+   "params": [
+    "OBJECT_TYPE",
+    "TEAM",
+    "COORD3D",
+    "ANGLE"
+   ],
+   "strings": [
+    "Spawn object ",
+    " in ",
+    " at position (",
+    "), rotated ",
+    " ."
+   ],
+   "ui": "Unit_/Spawn/Spawn object."
+  },
+  "CREATE_REINFORCEMENT_TEAM": {
+   "enum": "CREATE_REINFORCEMENT_TEAM",
+   "id": 34,
+   "params": [
+    "TEAM",
+    "WAYPOINT"
+   ],
+   "strings": [
+    "Spawn an instance of ",
+    " at ",
+    "."
+   ],
+   "ui": "Team_/ Spawn a reinforcement team."
+  },
+  "CREATE_UNNAMED_ON_TEAM_AT_WAYPOINT": {
+   "enum": "CREATE_UNNAMED_ON_TEAM_AT_WAYPOINT",
+   "id": 41,
+   "params": [
+    "OBJECT_TYPE",
+    "TEAM",
+    "WAYPOINT"
+   ],
+   "strings": [
+    "Spawn unit of type ",
+    " on ",
+    " at waypoint "
+   ],
+   "ui": "Unit_/Spawn/Spawn -- unnamed unit on a team at a waypoint."
+  },
+  "DAMAGE_MEMBERS_OF_TEAM": {
+   "enum": "DAMAGE_MEMBERS_OF_TEAM",
+   "id": 12,
+   "params": [
+    "TEAM",
+    "REAL"
+   ],
+   "strings": [
+    "Damage ",
+    ", amount=",
+    " (-1==kill)."
+   ],
+   "ui": "Team_/Damage/Damage the members of a team."
+  },
+  "DEBUG_CRASH_BOX": {
+   "enum": "DEBUG_CRASH_BOX",
+   "id": 216,
+   "params": [
+    "TEXT_STRING"
+   ],
+   "strings": [
+    "Display a crash box with the text: "
+   ],
+   "ui": "{INTERNAL}_/Debug/Display a crash box (debug builds only)."
+  },
+  "DEBUG_MESSAGE_BOX": {
+   "enum": "DEBUG_MESSAGE_BOX",
+   "id": 0,
+   "params": [
+    "TEXT_STRING"
+   ],
+   "strings": [
+    "Show debug string and pause: "
+   ],
+   "ui": "Scripting_/Debug/Display message and pause"
+  },
+  "DEBUG_STRING": {
+   "enum": "DEBUG_STRING",
+   "id": 101,
+   "params": [
+    "TEXT_STRING"
+   ],
+   "strings": [
+    "Show debug string without pausing: "
+   ],
+   "ui": "Scripting_/Debug/Display string"
+  },
+  "DECREMENT_COUNTER": {
+   "enum": "DECREMENT_COUNTER",
+   "id": 16,
+   "params": [
+    "INT",
+    "COUNTER"
+   ],
+   "strings": [
+    "Subtract ",
+    " from counter "
+   ],
+   "ui": "Scripting_/Counters/Decrement counter."
+  },
+  "DEFEAT": {
+   "enum": "DEFEAT",
+   "id": 4,
+   "params": [],
+   "strings": [
+    "Show 'Defeated' window and end game"
+   ],
+   "ui": "Multiplayer_/ Announce defeat."
+  },
+  "DELETE_ALL_UNMANNED": {
+   "enum": "DELETE_ALL_UNMANNED",
+   "id": 328,
+   "params": [],
+   "strings": [
+    "Delete all unmanned (sniped) vehicles."
+   ],
+   "ui": "Scripting_/ Delete all unmanned (sniped) vehicles."
+  },
+  "DISABLE_BORDER_SHROUD": {
+   "enum": "DISABLE_BORDER_SHROUD",
+   "id": 317,
+   "params": [],
+   "strings": [
+    "Shroud off the map edges is turned off."
+   ],
+   "ui": "Map_/Shroud or Reveal/Border Shroud is turned off."
+  },
+  "DISABLE_COUNTDOWN_TIMER_DISPLAY": {
+   "enum": "DISABLE_COUNTDOWN_TIMER_DISPLAY",
+   "id": 163,
+   "params": [],
+   "strings": [
+    "Disables timer display."
+   ],
+   "ui": "Scripting_/ Timer -- hide all timers from the user."
+  },
+  "DISABLE_INPUT": {
+   "enum": "DISABLE_INPUT",
+   "id": 94,
+   "params": [],
+   "strings": [
+    "Disable mouse and keyboard input."
+   ],
+   "ui": "User_/Input/User input -- disable."
+  },
+  "DISABLE_OBJECT_SOUND": {
+   "enum": "DISABLE_OBJECT_SOUND",
+   "id": 336,
+   "params": [
+    "UNIT"
+   ],
+   "strings": [
+    "Disable ",
+    "'s ambient sound."
+   ],
+   "ui": "Multimedia_/Sound Effect/Disable object's ambient sound"
+  },
+  "DISABLE_SCORING": {
+   "enum": "DISABLE_SCORING",
+   "id": 314,
+   "params": [],
+   "strings": [
+    "Turn off scoring."
+   ],
+   "ui": "Player_/Score/Turn off scoring."
+  },
+  "DISABLE_SCRIPT": {
+   "enum": "DISABLE_SCRIPT",
+   "id": 9,
+   "params": [
+    "SCRIPT"
+   ],
+   "strings": [
+    "Disable ",
+    "."
+   ],
+   "ui": "Scripting_/Script/Disable script."
+  },
+  "DISABLE_SPECIAL_POWER_DISPLAY": {
+   "enum": "DISABLE_SPECIAL_POWER_DISPLAY",
+   "id": 156,
+   "params": [],
+   "strings": [
+    "Disables special power countdown display."
+   ],
+   "ui": "Scripting_/ Special power countdown display -- disable."
+  },
+  "DISPLAY_CINEMATIC_TEXT": {
+   "enum": "DISPLAY_CINEMATIC_TEXT",
+   "id": 215,
+   "params": [
+    "LOCALIZED_TEXT",
+    "FONT_NAME",
+    "INT"
+   ],
+   "strings": [
+    "Displays ",
+    " with font type ",
+    " in the bottom letterbox for ",
+    " seconds."
+   ],
+   "ui": "User_/String/Display a cinematic string."
+  },
+  "DISPLAY_COUNTDOWN_TIMER": {
+   "enum": "DISPLAY_COUNTDOWN_TIMER",
+   "id": 160,
+   "params": [
+    "COUNTER",
+    "LOCALIZED_TEXT"
+   ],
+   "strings": [
+    "Show ",
+    " with text "
+   ],
+   "ui": "Scripting_/ Timer -- display an individual timer to the user."
+  },
+  "DISPLAY_COUNTER": {
+   "enum": "DISPLAY_COUNTER",
+   "id": 236,
+   "params": [
+    "COUNTER",
+    "LOCALIZED_TEXT"
+   ],
+   "strings": [
+    "Show ",
+    " with text "
+   ],
+   "ui": "Scripting_/ Counter -- display an individual counter to the user."
+  },
+  "DISPLAY_TEXT": {
+   "enum": "DISPLAY_TEXT",
+   "id": 76,
+   "params": [
+    "LOCALIZED_TEXT"
+   ],
+   "strings": [
+    "Displays ",
+    " in the text log and message area."
+   ],
+   "ui": "User_/String/Display a string."
+  },
+  "DRAW_SKYBOX_BEGIN": {
+   "enum": "DRAW_SKYBOX_BEGIN",
+   "id": 127,
+   "params": [],
+   "strings": [
+    "Start skybox mode (draw sky background)."
+   ],
+   "ui": "Camera_/Skybox/Start skybox mode."
+  },
+  "DRAW_SKYBOX_END": {
+   "enum": "DRAW_SKYBOX_END",
+   "id": 128,
+   "params": [],
+   "strings": [
+    "End skybox mode (draw black background)."
+   ],
+   "ui": "Camera_/Skybox/End skybox mode."
+  },
+  "ENABLE_BORDER_SHROUD": {
+   "enum": "ENABLE_BORDER_SHROUD",
+   "id": 318,
+   "params": [],
+   "strings": [
+    "Shroud off the map edges is turned on."
+   ],
+   "ui": "Map_/Shroud or Reveal/Border Shroud is turned on."
+  },
+  "ENABLE_COUNTDOWN_TIMER_DISPLAY": {
+   "enum": "ENABLE_COUNTDOWN_TIMER_DISPLAY",
+   "id": 162,
+   "params": [],
+   "strings": [
+    "Enables timer display."
+   ],
+   "ui": "Scripting_/ Timer -- display all timers to the user."
+  },
+  "ENABLE_INPUT": {
+   "enum": "ENABLE_INPUT",
+   "id": 95,
+   "params": [],
+   "strings": [
+    "Enable mouse and keyboard input."
+   ],
+   "ui": "User_/Input/User input -- enable."
+  },
+  "ENABLE_OBJECT_SOUND": {
+   "enum": "ENABLE_OBJECT_SOUND",
+   "id": 335,
+   "params": [
+    "UNIT"
+   ],
+   "strings": [
+    "Enable (or trigger) ",
+    "'s ambient sound."
+   ],
+   "ui": "Multimedia_/Sound Effect/Enable object's ambient sound"
+  },
+  "ENABLE_SCORING": {
+   "enum": "ENABLE_SCORING",
+   "id": 313,
+   "params": [],
+   "strings": [
+    "Turn on scoring."
+   ],
+   "ui": "Player_/Score/Turn on scoring."
+  },
+  "ENABLE_SCRIPT": {
+   "enum": "ENABLE_SCRIPT",
+   "id": 8,
+   "params": [
+    "SCRIPT"
+   ],
+   "strings": [
+    "Enable ",
+    "."
+   ],
+   "ui": "Scripting_/Script/Enable Script."
+  },
+  "ENABLE_SPECIAL_POWER_DISPLAY": {
+   "enum": "ENABLE_SPECIAL_POWER_DISPLAY",
+   "id": 157,
+   "params": [],
+   "strings": [
+    "Enables special power countdown display."
+   ],
+   "ui": "Scripting_/ Special power countdown display -- enable."
+  },
+  "EVA_SET_ENABLED_DISABLED": {
+   "enum": "EVA_SET_ENABLED_DISABLED",
+   "id": 293,
+   "params": [
+    "BOOLEAN"
+   ],
+   "strings": [
+    "Set EVA to be enabled ",
+    " (False to disable.)"
+   ],
+   "ui": "Scripting_/ Enable or Disable EVA."
+  },
+  "EXIT_SPECIFIC_BUILDING": {
+   "enum": "EXIT_SPECIFIC_BUILDING",
+   "id": 104,
+   "params": [
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " empties."
+   ],
+   "ui": "Unit_/Garrison/Empty a specific building."
+  },
+  "FREEZE_TIME": {
+   "enum": "FREEZE_TIME",
+   "id": 137,
+   "params": [],
+   "strings": [
+    "Freeze time."
+   ],
+   "ui": "Scripting_/Time/Freeze time."
+  },
+  "HIDE_COUNTDOWN_TIMER": {
+   "enum": "HIDE_COUNTDOWN_TIMER",
+   "id": 161,
+   "params": [
+    "COUNTER"
+   ],
+   "strings": [
+    "Hide "
+   ],
+   "ui": "Scripting_/ Timer -- hides an individual timer from the user."
+  },
+  "HIDE_COUNTER": {
+   "enum": "HIDE_COUNTER",
+   "id": 237,
+   "params": [
+    "COUNTER"
+   ],
+   "strings": [
+    "Hide "
+   ],
+   "ui": "Scripting_/ Counter -- hides an individual counter from the user."
+  },
+  "IDLE_ALL_UNITS": {
+   "enum": "IDLE_ALL_UNITS",
+   "id": 246,
+   "params": [],
+   "strings": [
+    "Idle all units for all players."
+   ],
+   "ui": "Scripting_/Idle or Restart/Idle all units for all players."
+  },
+  "INCREMENT_COUNTER": {
+   "enum": "INCREMENT_COUNTER",
+   "id": 15,
+   "params": [
+    "INT",
+    "COUNTER"
+   ],
+   "strings": [
+    "Add ",
+    " to counter "
+   ],
+   "ui": "Scripting_/Counters/Increment counter."
+  },
+  "INGAME_POPUP_MESSAGE": {
+   "enum": "INGAME_POPUP_MESSAGE",
+   "id": 223,
+   "params": [
+    "LOCALIZED_TEXT",
+    "INT",
+    "INT",
+    "INT",
+    "BOOLEAN"
+   ],
+   "strings": [
+    "Displays ",
+    " at ",
+    " percent of the screen Width ",
+    " percent of the screen Height and a width of ",
+    " pixels and pauses the game (",
+    " )"
+   ],
+   "ui": "User_/String/Display Popup Message Box."
+  },
+  "LOCALDEFEAT": {
+   "enum": "LOCALDEFEAT",
+   "id": 295,
+   "params": [],
+   "strings": [
+    "Show 'Game Over' window"
+   ],
+   "ui": "Multiplayer_/ Announce local defeat."
+  },
+  "MAP_REVEAL_ALL": {
+   "enum": "MAP_REVEAL_ALL",
+   "id": 102,
+   "params": [
+    "SIDE"
+   ],
+   "strings": [
+    "The world is revealed for ",
+    "."
+   ],
+   "ui": "Map_/Shroud or Reveal/Reveal the entire map for a player."
+  },
+  "MAP_REVEAL_ALL_PERM": {
+   "enum": "MAP_REVEAL_ALL_PERM",
+   "id": 229,
+   "params": [
+    "SIDE"
+   ],
+   "strings": [
+    "The world is revealed permanently for ",
+    "."
+   ],
+   "ui": "Map_/Shroud or Reveal/Reveal the entire map permanently for a player."
+  },
+  "MAP_REVEAL_ALL_UNDO_PERM": {
+   "enum": "MAP_REVEAL_ALL_UNDO_PERM",
+   "id": 230,
+   "params": [
+    "SIDE"
+   ],
+   "strings": [
+    "Undo the permanent reveal for ",
+    ".  This will mess things up badly if called when there has been no permanent reveal."
+   ],
+   "ui": "Map_/Shroud or Reveal/Un-Reveal the entire map permanently for a player."
+  },
+  "MAP_REVEAL_AT_WAYPOINT": {
+   "enum": "MAP_REVEAL_AT_WAYPOINT",
+   "id": 90,
+   "params": [
+    "WAYPOINT",
+    "REAL",
+    "SIDE"
+   ],
+   "strings": [
+    "The map is revealed at ",
+    " with a radius of ",
+    " feet for ",
+    "."
+   ],
+   "ui": "Map_/Shroud or Reveal/Reveal map at waypoint -- fog."
+  },
+  "MAP_REVEAL_PERMANENTLY_AT_WAYPOINT": {
+   "enum": "MAP_REVEAL_PERMANENTLY_AT_WAYPOINT",
+   "id": 289,
+   "params": [
+    "WAYPOINT",
+    "REAL",
+    "SIDE",
+    "REVEALNAME"
+   ],
+   "strings": [
+    "The map is permanently revealed at ",
+    " with a radius of ",
+    " for ",
+    ". (Afterwards referred to as ",
+    ")."
+   ],
+   "ui": "Map_/ Reveal map at waypoint -- permanently."
+  },
+  "MAP_SHROUD_ALL": {
+   "enum": "MAP_SHROUD_ALL",
+   "id": 146,
+   "params": [
+    "SIDE"
+   ],
+   "strings": [
+    "The world is shrouded for ",
+    "."
+   ],
+   "ui": "Map_/Shroud or Reveal/Shroud the entire map for a player."
+  },
+  "MAP_SHROUD_AT_WAYPOINT": {
+   "enum": "MAP_SHROUD_AT_WAYPOINT",
+   "id": 145,
+   "params": [
+    "WAYPOINT",
+    "REAL",
+    "SIDE"
+   ],
+   "strings": [
+    "The map is shrouded at ",
+    " with a radius of ",
+    " feet for ",
+    "."
+   ],
+   "ui": "Map_/Shroud or Reveal/Shroud map at waypoint -- add fog."
+  },
+  "MAP_SWITCH_BORDER": {
+   "enum": "MAP_SWITCH_BORDER",
+   "id": 201,
+   "params": [
+    "BOUNDARY"
+   ],
+   "strings": [
+    " ",
+    " becomes the active border."
+   ],
+   "ui": "Map_/ Change the active boundary."
+  },
+  "MAP_UNDO_REVEAL_PERMANENTLY_AT_WAYPOINT": {
+   "enum": "MAP_UNDO_REVEAL_PERMANENTLY_AT_WAYPOINT",
+   "id": 290,
+   "params": [
+    "REVEALNAME"
+   ],
+   "strings": [
+    " ",
+    " is undone."
+   ],
+   "ui": "Map_/ Reveal map at waypoint -- undo permanently."
+  },
+  "MOVE_CAMERA_ALONG_WAYPOINT_PATH": {
+   "enum": "MOVE_CAMERA_ALONG_WAYPOINT_PATH",
+   "id": 17,
+   "params": [
+    "WAYPOINT",
+    "REAL",
+    "REAL",
+    "REAL",
+    "REAL"
+   ],
+   "strings": [
+    "Move along path starting with ",
+    " in ",
+    " seconds, camera shutter ",
+    " seconds, ease-in ",
+    " seconds, ease-out ",
+    " seconds."
+   ],
+   "ui": "Camera_/Move/Move along a waypoint path."
+  },
+  "MOVE_CAMERA_TO": {
+   "enum": "MOVE_CAMERA_TO",
+   "id": 14,
+   "params": [
+    "WAYPOINT",
+    "REAL",
+    "REAL",
+    "REAL",
+    "REAL"
+   ],
+   "strings": [
+    "Move camera to ",
+    " in ",
+    " seconds, camera shutter ",
+    " seconds, ease-in ",
+    " seconds, ease-out ",
+    " seconds."
+   ],
+   "ui": "Camera_/Move/Move the camera to a location."
+  },
+  "MOVE_CAMERA_TO_SELECTION": {
+   "enum": "MOVE_CAMERA_TO_SELECTION",
+   "id": 35,
+   "params": [],
+   "strings": [
+    "End movement at selected unit."
+   ],
+   "ui": "Camera_/Move/Modify/ End movement at selected unit."
+  },
+  "MOVE_NAMED_UNIT_TO": {
+   "enum": "MOVE_NAMED_UNIT_TO",
+   "id": 38,
+   "params": [
+    "UNIT",
+    "WAYPOINT"
+   ],
+   "strings": [
+    "Move ",
+    " to ",
+    "."
+   ],
+   "ui": "Unit_/Move/Move a specific unit to a location."
+  },
+  "MOVE_TEAM_TO": {
+   "enum": "MOVE_TEAM_TO",
+   "id": 13,
+   "params": [
+    "TEAM",
+    "WAYPOINT"
+   ],
+   "strings": [
+    "Move ",
+    " to ",
+    "."
+   ],
+   "ui": "Team_/Move/Set to move to a location."
+  },
+  "MOVIE_PLAY_FULLSCREEN": {
+   "enum": "MOVIE_PLAY_FULLSCREEN",
+   "id": 80,
+   "params": [
+    "MOVIE"
+   ],
+   "strings": [
+    " ",
+    " plays fullscreen."
+   ],
+   "ui": "Multimedia_/Movie/Play a movie in fullscreen mode."
+  },
+  "MOVIE_PLAY_RADAR": {
+   "enum": "MOVIE_PLAY_RADAR",
+   "id": 81,
+   "params": [
+    "MOVIE"
+   ],
+   "strings": [
+    " ",
+    " plays in the radar window."
+   ],
+   "ui": "Multimedia_/Movie/Play a movie in the radar."
+  },
+  "MUSIC_SET_TRACK": {
+   "enum": "MUSIC_SET_TRACK",
+   "id": 99,
+   "params": [
+    "MUSIC",
+    "BOOLEAN",
+    "BOOLEAN"
+   ],
+   "strings": [
+    "Play ",
+    " using fadeout (",
+    ") and fadein (",
+    ")."
+   ],
+   "ui": "Multimedia_/Music/Play a music track."
+  },
+  "MUSIC_SET_VOLUME": {
+   "enum": "MUSIC_SET_VOLUME",
+   "id": 144,
+   "params": [
+    "REAL"
+   ],
+   "strings": [
+    "Set the desired music volume to ",
+    "%. (0-100)"
+   ],
+   "ui": "Multimedia_/ Set the current music volume."
+  },
+  "NAMED_ADD_SPECIAL_POWER_COUNTDOWN": {
+   "enum": "NAMED_ADD_SPECIAL_POWER_COUNTDOWN",
+   "id": 167,
+   "params": [
+    "UNIT",
+    "SPECIAL_POWER",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    "'s ",
+    " has ",
+    " seconds added to it."
+   ],
+   "ui": "Unit_/ Special power countdown timer -- add seconds."
+  },
+  "NAMED_APPLY_ATTACK_PRIORITY_SET": {
+   "enum": "NAMED_APPLY_ATTACK_PRIORITY_SET",
+   "id": 42,
+   "params": [
+    "UNIT",
+    "ATTACK_PRIORITY_SET"
+   ],
+   "strings": [
+    "Have ",
+    " use ",
+    "."
+   ],
+   "ui": "AttackPrioritySet_/Apply/Unit/Apply unit's attack priority set."
+  },
+  "NAMED_ATTACK_AREA": {
+   "enum": "NAMED_ATTACK_AREA",
+   "id": 47,
+   "params": [
+    "UNIT",
+    "TRIGGER_AREA"
+   ],
+   "strings": [
+    " ",
+    " attacks anything in "
+   ],
+   "ui": "Unit_/Attack/Set a specific unit to attack a specific trigger area."
+  },
+  "NAMED_ATTACK_NAMED": {
+   "enum": "NAMED_ATTACK_NAMED",
+   "id": 39,
+   "params": [
+    "UNIT",
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " begin attack on "
+   ],
+   "ui": "Unit_/Attack/Set unit to attack another unit."
+  },
+  "NAMED_ATTACK_TEAM": {
+   "enum": "NAMED_ATTACK_TEAM",
+   "id": 48,
+   "params": [
+    "UNIT",
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " attacks "
+   ],
+   "ui": "Unit_/Attack/Set a specific unit to attack a team."
+  },
+  "NAMED_CUSTOM_COLOR": {
+   "enum": "NAMED_CUSTOM_COLOR",
+   "id": 248,
+   "params": [
+    "UNIT",
+    "COLOR"
+   ],
+   "strings": [
+    " ",
+    " uses the color ",
+    " ."
+   ],
+   "ui": "User_/Flash/Set a specific unit to use a special indicator color."
+  },
+  "NAMED_DAMAGE": {
+   "enum": "NAMED_DAMAGE",
+   "id": 70,
+   "params": [
+    "UNIT",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " takes ",
+    " points of damage."
+   ],
+   "ui": "Unit_/Damage/Deal damage to a specific unit."
+  },
+  "NAMED_DELETE": {
+   "enum": "NAMED_DELETE",
+   "id": 71,
+   "params": [
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " is removed from the world."
+   ],
+   "ui": "Unit_/Damage or Remove/Delete a specific unit."
+  },
+  "NAMED_ENTER_NAMED": {
+   "enum": "NAMED_ENTER_NAMED",
+   "id": 52,
+   "params": [
+    "UNIT",
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " loads into "
+   ],
+   "ui": "Unit_/Transport/Transport -- load unit into specific transport."
+  },
+  "NAMED_EXIT_ALL": {
+   "enum": "NAMED_EXIT_ALL",
+   "id": 54,
+   "params": [
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " unloads."
+   ],
+   "ui": "Unit_/Transport/Transport -- unload units from specific transport."
+  },
+  "NAMED_EXIT_BUILDING": {
+   "enum": "NAMED_EXIT_BUILDING",
+   "id": 109,
+   "params": [
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " leaves the building."
+   ],
+   "ui": "Unit_/Garrison/Exit the building the unit is in."
+  },
+  "NAMED_FACE_NAMED": {
+   "enum": "NAMED_FACE_NAMED",
+   "id": 303,
+   "params": [
+    "UNIT",
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " begin facing "
+   ],
+   "ui": "Unit_/ Set unit to face another unit."
+  },
+  "NAMED_FACE_WAYPOINT": {
+   "enum": "NAMED_FACE_WAYPOINT",
+   "id": 304,
+   "params": [
+    "UNIT",
+    "WAYPOINT"
+   ],
+   "strings": [
+    " ",
+    " begin facing "
+   ],
+   "ui": "Unit_/ Set unit to face a waypoint."
+  },
+  "NAMED_FIRE_SPECIAL_POWER_AT_NAMED": {
+   "enum": "NAMED_FIRE_SPECIAL_POWER_AT_NAMED",
+   "id": 169,
+   "params": [
+    "UNIT",
+    "SPECIAL_POWER",
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " fires ",
+    " at ",
+    "."
+   ],
+   "ui": "Unit_/ Special power -- fire at unit."
+  },
+  "NAMED_FIRE_SPECIAL_POWER_AT_WAYPOINT": {
+   "enum": "NAMED_FIRE_SPECIAL_POWER_AT_WAYPOINT",
+   "id": 168,
+   "params": [
+    "UNIT",
+    "SPECIAL_POWER",
+    "WAYPOINT"
+   ],
+   "strings": [
+    " ",
+    " fires ",
+    " at ",
+    "."
+   ],
+   "ui": "Unit_/ Special power -- fire at location."
+  },
+  "NAMED_FIRE_WEAPON_FOLLOWING_WAYPOINT_PATH": {
+   "enum": "NAMED_FIRE_WEAPON_FOLLOWING_WAYPOINT_PATH",
+   "id": 182,
+   "params": [
+    "UNIT",
+    "WAYPOINT_PATH"
+   ],
+   "strings": [
+    " ",
+    " fire waypoint-weapon following waypoints starting at ",
+    "."
+   ],
+   "ui": "Unit_/ Fire waypoint-weapon following waypoint path."
+  },
+  "NAMED_FLASH": {
+   "enum": "NAMED_FLASH",
+   "id": 78,
+   "params": [
+    "UNIT",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " flashes for ",
+    " seconds."
+   ],
+   "ui": "User_/Flash/Flash a specific unit for a specified amount of time."
+  },
+  "NAMED_FLASH_WHITE": {
+   "enum": "NAMED_FLASH_WHITE",
+   "id": 242,
+   "params": [
+    "UNIT",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " flashes white for ",
+    " seconds."
+   ],
+   "ui": "User_/Flash/Flash a specific unit white for a specified amount of time."
+  },
+  "NAMED_FOLLOW_WAYPOINTS": {
+   "enum": "NAMED_FOLLOW_WAYPOINTS",
+   "id": 56,
+   "params": [
+    "UNIT",
+    "WAYPOINT_PATH"
+   ],
+   "strings": [
+    " ",
+    " follows waypoints, beginning at "
+   ],
+   "ui": "Unit_/Move/Set a specific unit to follow a waypoint path."
+  },
+  "NAMED_FOLLOW_WAYPOINTS_EXACT": {
+   "enum": "NAMED_FOLLOW_WAYPOINTS_EXACT",
+   "id": 282,
+   "params": [
+    "UNIT",
+    "WAYPOINT_PATH"
+   ],
+   "strings": [
+    " ",
+    " EXACTLY follows waypoints, beginning at "
+   ],
+   "ui": "Unit_/Move/Set a specific unit to EXACTLY follow a waypoint path."
+  },
+  "NAMED_GARRISON_NEAREST_BUILDING": {
+   "enum": "NAMED_GARRISON_NEAREST_BUILDING",
+   "id": 108,
+   "params": [
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " garrison a nearby building."
+   ],
+   "ui": "Unit_/Garrison/Garrison a nearby building with a specific unit."
+  },
+  "NAMED_GARRISON_SPECIFIC_BUILDING": {
+   "enum": "NAMED_GARRISON_SPECIFIC_BUILDING",
+   "id": 107,
+   "params": [
+    "UNIT",
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " garrison building "
+   ],
+   "ui": "Unit_/Garrison/Garrison a specific building with a specific unit."
+  },
+  "NAMED_GUARD": {
+   "enum": "NAMED_GUARD",
+   "id": 57,
+   "params": [
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " begins guarding."
+   ],
+   "ui": "Unit_/Move/Set to guard."
+  },
+  "NAMED_HIDE_SPECIAL_POWER_DISPLAY": {
+   "enum": "NAMED_HIDE_SPECIAL_POWER_DISPLAY",
+   "id": 158,
+   "params": [
+    "UNIT"
+   ],
+   "strings": [
+    "Hides special power countdowns for ",
+    "."
+   ],
+   "ui": "Unit_/ Special power countdown timer -- hide."
+  },
+  "NAMED_HUNT": {
+   "enum": "NAMED_HUNT",
+   "id": 59,
+   "params": [
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " begins hunting."
+   ],
+   "ui": "Unit_/Hunt/Set a specific unit to hunt."
+  },
+  "NAMED_KILL": {
+   "enum": "NAMED_KILL",
+   "id": 73,
+   "params": [
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    "is dealt a lethal amount of damage."
+   ],
+   "ui": "Unit_/Damage or Remove/Kill a specific unit."
+  },
+  "NAMED_SET_ATTITUDE": {
+   "enum": "NAMED_SET_ATTITUDE",
+   "id": 45,
+   "params": [
+    "UNIT",
+    "AI_MOOD"
+   ],
+   "strings": [
+    " ",
+    " changes his attitude to "
+   ],
+   "ui": "Unit_/Mood/Set the general attitude of a specific unit."
+  },
+  "NAMED_SET_BOOBYTRAPPED": {
+   "enum": "NAMED_SET_BOOBYTRAPPED",
+   "id": 340,
+   "params": [
+    "OBJECT_TYPE",
+    "UNIT"
+   ],
+   "strings": [
+    "Add boobytrap of type ",
+    " to ",
+    "."
+   ],
+   "ui": "Unit_/Status/Add boobytrap."
+  },
+  "NAMED_SET_EMOTICON": {
+   "enum": "NAMED_SET_EMOTICON",
+   "id": 284,
+   "params": [
+    "UNIT",
+    "EMOTICON",
+    "REAL"
+   ],
+   "strings": [
+    " ",
+    " use ",
+    " emoticon for ",
+    " seconds."
+   ],
+   "ui": "Unit_/ Set emoticon for duration (-1.0 permanent, otherwise duration in sec)."
+  },
+  "NAMED_SET_EVAC_LEFT_OR_RIGHT": {
+   "enum": "NAMED_SET_EVAC_LEFT_OR_RIGHT",
+   "id": 334,
+   "params": [
+    "UNIT",
+    "LEFT_OR_RIGHT"
+   ],
+   "strings": [
+    " ",
+    " will exit its riders on its "
+   ],
+   "ui": "Unit/ Set which side of a container (likely a train) you want the riders to exit on."
+  },
+  "NAMED_SET_HELD": {
+   "enum": "NAMED_SET_HELD",
+   "id": 225,
+   "params": [
+    "UNIT",
+    "BOOLEAN"
+   ],
+   "strings": [
+    "Set Held status for ",
+    " to ",
+    "."
+   ],
+   "ui": "Unit_/Move/Set unit to be held in place, ignoring Physics, Locomotors, etc."
+  },
+  "NAMED_SET_REPULSOR": {
+   "enum": "NAMED_SET_REPULSOR",
+   "id": 231,
+   "params": [
+    "UNIT",
+    "BOOLEAN"
+   ],
+   "strings": [
+    " ",
+    " REPULSOR flag is "
+   ],
+   "ui": "Unit_/Internal/Repulsor/Set the REPULSOR flag of a specific unit."
+  },
+  "NAMED_SET_SPECIAL_POWER_COUNTDOWN": {
+   "enum": "NAMED_SET_SPECIAL_POWER_COUNTDOWN",
+   "id": 166,
+   "params": [
+    "UNIT",
+    "SPECIAL_POWER",
+    "INT"
+   ],
+   "strings": [
+    "Set ",
+    "'s ",
+    " to ",
+    " seconds."
+   ],
+   "ui": "Unit_/ Special power countdown timer -- set."
+  },
+  "NAMED_SET_STEALTH_ENABLED": {
+   "enum": "NAMED_SET_STEALTH_ENABLED",
+   "id": 291,
+   "params": [
+    "UNIT",
+    "BOOLEAN"
+   ],
+   "strings": [
+    "Set ",
+    " stealth ability to ",
+    "."
+   ],
+   "ui": "Unit_/Status/Stealth set enabled or disabled."
+  },
+  "NAMED_SET_STOPPING_DISTANCE": {
+   "enum": "NAMED_SET_STOPPING_DISTANCE",
+   "id": 142,
+   "params": [
+    "UNIT",
+    "REAL"
+   ],
+   "strings": [
+    "Set stopping distance for ",
+    " to ",
+    "."
+   ],
+   "ui": "Unit_/Move/Set stopping distance for current locomotor."
+  },
+  "NAMED_SET_TOPPLE_DIRECTION": {
+   "enum": "NAMED_SET_TOPPLE_DIRECTION",
+   "id": 226,
+   "params": [
+    "UNIT",
+    "COORD3D"
+   ],
+   "strings": [
+    " ",
+    " will topple towards ",
+    " if destroyed."
+   ],
+   "ui": "Unit_/ Set topple direction."
+  },
+  "NAMED_SET_UNMANNED_STATUS": {
+   "enum": "NAMED_SET_UNMANNED_STATUS",
+   "id": 338,
+   "params": [
+    "UNIT"
+   ],
+   "strings": [
+    "Make ",
+    " unmanned."
+   ],
+   "ui": "Unit_/Status/Make unmanned."
+  },
+  "NAMED_SHOW_SPECIAL_POWER_DISPLAY": {
+   "enum": "NAMED_SHOW_SPECIAL_POWER_DISPLAY",
+   "id": 159,
+   "params": [
+    "UNIT"
+   ],
+   "strings": [
+    "Shows special power countdowns for ",
+    "."
+   ],
+   "ui": "Unit_/ Special power countdown timer -- display."
+  },
+  "NAMED_START_SPECIAL_POWER_COUNTDOWN": {
+   "enum": "NAMED_START_SPECIAL_POWER_COUNTDOWN",
+   "id": 165,
+   "params": [
+    "UNIT",
+    "SPECIAL_POWER"
+   ],
+   "strings": [
+    "Resume ",
+    "'s ",
+    " countdown."
+   ],
+   "ui": "Unit_/ Special power countdown timer -- resume."
+  },
+  "NAMED_STOP": {
+   "enum": "NAMED_STOP",
+   "id": 174,
+   "params": [
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " stops."
+   ],
+   "ui": "Unit_/ Set a specific unit to stop."
+  },
+  "NAMED_STOP_SPECIAL_POWER_COUNTDOWN": {
+   "enum": "NAMED_STOP_SPECIAL_POWER_COUNTDOWN",
+   "id": 164,
+   "params": [
+    "UNIT",
+    "SPECIAL_POWER"
+   ],
+   "strings": [
+    "Pause ",
+    "'s ",
+    " countdown."
+   ],
+   "ui": "Unit_/ Special power countdown timer -- pause."
+  },
+  "NAMED_TRANSFER_OWNERSHIP_PLAYER": {
+   "enum": "NAMED_TRANSFER_OWNERSHIP_PLAYER",
+   "id": 85,
+   "params": [
+    "UNIT",
+    "SIDE"
+   ],
+   "strings": [
+    " ",
+    " is transferred to the command of "
+   ],
+   "ui": "Player_/Transfer/Transfer a specific unit to the control of a player."
+  },
+  "NAMED_USE_COMMANDBUTTON_ABILITY": {
+   "enum": "NAMED_USE_COMMANDBUTTON_ABILITY",
+   "id": 240,
+   "params": [
+    "UNIT",
+    "COMMANDBUTTON_ABILITY"
+   ],
+   "strings": [
+    " ",
+    " use ",
+    "."
+   ],
+   "ui": "Unit_/ Use commandbutton ability."
+  },
+  "NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT": {
+   "enum": "NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT",
+   "id": 199,
+   "params": [
+    "UNIT",
+    "COMMANDBUTTON_ABILITY",
+    "WAYPOINT"
+   ],
+   "strings": [
+    " ",
+    " use ",
+    " at ",
+    "."
+   ],
+   "ui": "Unit_/ Use commandbutton ability at a waypoint."
+  },
+  "NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED": {
+   "enum": "NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED",
+   "id": 198,
+   "params": [
+    "UNIT",
+    "COMMANDBUTTON_ABILITY",
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " use ",
+    " on ",
+    "."
+   ],
+   "ui": "Unit_/ Use commandbutton ability on an object."
+  },
+  "NAMED_USE_COMMANDBUTTON_ABILITY_USING_WAYPOINT_PATH": {
+   "enum": "NAMED_USE_COMMANDBUTTON_ABILITY_USING_WAYPOINT_PATH",
+   "id": 337,
+   "params": [
+    "UNIT",
+    "COMMANDBUTTON_ABILITY",
+    "WAYPOINT_PATH"
+   ],
+   "strings": [
+    " ",
+    " use ",
+    " to follow ",
+    " path."
+   ],
+   "ui": "Unit_/ Use commandbutton ability using a waypoint path."
+  },
+  "NO_OP": {
+   "enum": "NO_OP",
+   "id": 5,
+   "params": [],
+   "strings": [
+    "Null operation. (Does nothing.)"
+   ],
+   "ui": "Scripting_/Debug/Null operation."
+  },
+  "OBJECTLIST_ADDOBJECTTYPE": {
+   "enum": "OBJECTLIST_ADDOBJECTTYPE",
+   "id": 287,
+   "params": [
+    "OBJECT_TYPE_LIST",
+    "OBJECT_TYPE"
+   ],
+   "strings": [
+    " ",
+    " : add "
+   ],
+   "ui": "Scripting_/ Object Type List -- Add Object Type."
+  },
+  "OBJECTLIST_REMOVEOBJECTTYPE": {
+   "enum": "OBJECTLIST_REMOVEOBJECTTYPE",
+   "id": 288,
+   "params": [
+    "OBJECT_TYPE_LIST",
+    "OBJECT_TYPE"
+   ],
+   "strings": [
+    " ",
+    " : remove "
+   ],
+   "ui": "Scripting_/ Object Type List -- Remove Object Type."
+  },
+  "OBJECT_ALLOW_BONUSES": {
+   "enum": "OBJECT_ALLOW_BONUSES",
+   "id": 319,
+   "params": [
+    "BOOLEAN"
+   ],
+   "strings": [
+    "Enable Object Bonuses based on difficulty ",
+    " (true to enable, false to disable)."
+   ],
+   "ui": "Map_/ Adjust Object Bonuses based on difficulty."
+  },
+  "OBJECT_CREATE_RADAR_EVENT": {
+   "enum": "OBJECT_CREATE_RADAR_EVENT",
+   "id": 213,
+   "params": [
+    "UNIT",
+    "RADAR_EVENT_TYPE"
+   ],
+   "strings": [
+    "A radar event occurs at ",
+    " of type "
+   ],
+   "ui": "Radar_/Create Event/Create a radar event at a specific object."
+  },
+  "OBJECT_FORCE_SELECT": {
+   "enum": "OBJECT_FORCE_SELECT",
+   "id": 205,
+   "params": [
+    "TEAM",
+    "OBJECT_TYPE",
+    "BOOLEAN",
+    "DIALOG"
+   ],
+   "strings": [
+    " ",
+    " 's first ",
+    ", centers in view (",
+    ") while playing "
+   ],
+   "ui": "Scripting_/ Select the first object type on a team."
+  },
+  "OPTIONS_SET_DRAWICON_UI_MODE": {
+   "enum": "OPTIONS_SET_DRAWICON_UI_MODE",
+   "id": 296,
+   "params": [
+    "BOOLEAN"
+   ],
+   "strings": [
+    "Set Draw-icon UI to be enabled ",
+    " (False to disable.)"
+   ],
+   "ui": "Scripting_/ Enable or Disable Draw-icon UI."
+  },
+  "OPTIONS_SET_OCCLUSION_MODE": {
+   "enum": "OPTIONS_SET_OCCLUSION_MODE",
+   "id": 294,
+   "params": [
+    "BOOLEAN"
+   ],
+   "strings": [
+    "Set Occlusion to be enabled ",
+    " (False to disable.)"
+   ],
+   "ui": "Scripting_/ Enable or Disable Occlusion (Drawing Behind Buildings)."
+  },
+  "OPTIONS_SET_PARTICLE_CAP_MODE": {
+   "enum": "OPTIONS_SET_PARTICLE_CAP_MODE",
+   "id": 297,
+   "params": [
+    "BOOLEAN"
+   ],
+   "strings": [
+    "Set Particle Cap to be enabled ",
+    " (False to disable.)"
+   ],
+   "ui": "Scripting_/ Enable or Disable Particle Cap."
+  },
+  "OVERSIZE_TERRAIN": {
+   "enum": "OVERSIZE_TERRAIN",
+   "id": 120,
+   "params": [
+    "INT"
+   ],
+   "strings": [
+    "Oversize the terrain ",
+    " tiles on each side [0 = reset to normal]."
+   ],
+   "ui": "Camera_/Terrain/Oversize the terrain."
+  },
+  "PITCH_CAMERA": {
+   "enum": "PITCH_CAMERA",
+   "id": 118,
+   "params": [
+    "REAL",
+    "REAL",
+    "REAL",
+    "REAL"
+   ],
+   "strings": [
+    "Change camera pitch to ",
+    " in ",
+    " seconds, ease-in ",
+    " seconds, ease-out ",
+    " seconds."
+   ],
+   "ui": "Camera_/Adjust/Change the camera pitch."
+  },
+  "PLAYER_ADD_RANKLEVEL": {
+   "enum": "PLAYER_ADD_RANKLEVEL",
+   "id": 273,
+   "params": [
+    "SIDE",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " is given ",
+    " Rank Levels."
+   ],
+   "ui": "Player_/Experience/Add or Subtract Rank Levels."
+  },
+  "PLAYER_ADD_SKILLPOINTS": {
+   "enum": "PLAYER_ADD_SKILLPOINTS",
+   "id": 272,
+   "params": [
+    "SIDE",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " is given ",
+    " Skill Points."
+   ],
+   "ui": "Player_/Experience/Add or Subtract Skill Points."
+  },
+  "PLAYER_AFFECT_RECEIVING_EXPERIENCE": {
+   "enum": "PLAYER_AFFECT_RECEIVING_EXPERIENCE",
+   "id": 310,
+   "params": [
+    "SIDE",
+    "REAL"
+   ],
+   "strings": [
+    " ",
+    " gains experience at ",
+    " times the usual rate (0.0 for no gain, 1.0 for normal rate)"
+   ],
+   "ui": "Player_/ Change the modifier to generals experience that a player receives."
+  },
+  "PLAYER_CREATE_TEAM_FROM_CAPTURED_UNITS": {
+   "enum": "PLAYER_CREATE_TEAM_FROM_CAPTURED_UNITS",
+   "id": 271,
+   "params": [
+    "SIDE",
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " creates a new ",
+    " from units it has captured. (There's nothing quite like being assaulted by your own captured units!)"
+   ],
+   "ui": "Player_/ Create team from all captured units."
+  },
+  "PLAYER_DISABLE_BASE_CONSTRUCTION": {
+   "enum": "PLAYER_DISABLE_BASE_CONSTRUCTION",
+   "id": 62,
+   "params": [
+    "SIDE"
+   ],
+   "strings": [
+    " ",
+    " is unable to build buildings."
+   ],
+   "ui": "Player_/Build/Set a player to be unable to build buildings."
+  },
+  "PLAYER_DISABLE_FACTORIES": {
+   "enum": "PLAYER_DISABLE_FACTORIES",
+   "id": 63,
+   "params": [
+    "SIDE",
+    "OBJECT_TYPE"
+   ],
+   "strings": [
+    " ",
+    " is unable to build from "
+   ],
+   "ui": "Player_/Build/Set a player to be unable to build from a specific building."
+  },
+  "PLAYER_DISABLE_UNIT_CONSTRUCTION": {
+   "enum": "PLAYER_DISABLE_UNIT_CONSTRUCTION",
+   "id": 64,
+   "params": [
+    "SIDE"
+   ],
+   "strings": [
+    " ",
+    " is unable to build units."
+   ],
+   "ui": "Player_/Build/Set a player to be unable to build units."
+  },
+  "PLAYER_ENABLE_BASE_CONSTRUCTION": {
+   "enum": "PLAYER_ENABLE_BASE_CONSTRUCTION",
+   "id": 65,
+   "params": [
+    "SIDE"
+   ],
+   "strings": [
+    " ",
+    " is able to build buildings."
+   ],
+   "ui": "Player_/Build/Set a player to be able to build buildings."
+  },
+  "PLAYER_ENABLE_FACTORIES": {
+   "enum": "PLAYER_ENABLE_FACTORIES",
+   "id": 66,
+   "params": [
+    "SIDE",
+    "OBJECT_TYPE"
+   ],
+   "strings": [
+    " ",
+    " is able to build from "
+   ],
+   "ui": "Player_/Build/Set a player to be able to build from a specific building."
+  },
+  "PLAYER_ENABLE_UNIT_CONSTRUCTION": {
+   "enum": "PLAYER_ENABLE_UNIT_CONSTRUCTION",
+   "id": 67,
+   "params": [
+    "SIDE"
+   ],
+   "strings": [
+    " ",
+    " is able to build units."
+   ],
+   "ui": "Player_/Build/Set a player to be able to build units."
+  },
+  "PLAYER_EXCLUDE_FROM_SCORE_SCREEN": {
+   "enum": "PLAYER_EXCLUDE_FROM_SCORE_SCREEN",
+   "id": 311,
+   "params": [
+    "SIDE"
+   ],
+   "strings": [
+    "Exclude ",
+    " from the score screen."
+   ],
+   "ui": "Player_/Score/Exclude this player from the score screen."
+  },
+  "PLAYER_EXIT_ALL_BUILDINGS": {
+   "enum": "PLAYER_EXIT_ALL_BUILDINGS",
+   "id": 111,
+   "params": [
+    "SIDE"
+   ],
+   "strings": [
+    " ",
+    " evacuate."
+   ],
+   "ui": "Player_/Garrison/All units leave their garrisons."
+  },
+  "PLAYER_GARRISON_ALL_BUILDINGS": {
+   "enum": "PLAYER_GARRISON_ALL_BUILDINGS",
+   "id": 110,
+   "params": [
+    "SIDE"
+   ],
+   "strings": [
+    " ",
+    " garrison buildings."
+   ],
+   "ui": "Player_/Garrison/Garrison as many buildings as player has units for."
+  },
+  "PLAYER_GIVE_MONEY": {
+   "enum": "PLAYER_GIVE_MONEY",
+   "id": 155,
+   "params": [
+    "SIDE",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " gets $"
+   ],
+   "ui": "Player_/ Gives/takes from player's money."
+  },
+  "PLAYER_GRANT_SCIENCE": {
+   "enum": "PLAYER_GRANT_SCIENCE",
+   "id": 276,
+   "params": [
+    "SIDE",
+    "SCIENCE"
+   ],
+   "strings": [
+    " ",
+    " is granted ",
+    "."
+   ],
+   "ui": "Player_/Science/Grant a Science to a given Player (ignoring prerequisites)."
+  },
+  "PLAYER_HUNT": {
+   "enum": "PLAYER_HUNT",
+   "id": 96,
+   "params": [
+    "SIDE"
+   ],
+   "strings": [
+    " ",
+    " begins hunting."
+   ],
+   "ui": "Player_/Hunt/Set all of a player's units to hunt."
+  },
+  "PLAYER_KILL": {
+   "enum": "PLAYER_KILL",
+   "id": 75,
+   "params": [
+    "SIDE"
+   ],
+   "strings": [
+    "All of ",
+    "'s buildings and units are dealt a lethal amount of damage."
+   ],
+   "ui": "Player_/Damage or Remove/Kill a player."
+  },
+  "PLAYER_PURCHASE_SCIENCE": {
+   "enum": "PLAYER_PURCHASE_SCIENCE",
+   "id": 277,
+   "params": [
+    "SIDE",
+    "SCIENCE"
+   ],
+   "strings": [
+    " ",
+    " attempts to purchase Science ",
+    "."
+   ],
+   "ui": "Player_/Science/Player attempts to purchase a Science."
+  },
+  "PLAYER_RELATES_PLAYER": {
+   "enum": "PLAYER_RELATES_PLAYER",
+   "id": 86,
+   "params": [
+    "SIDE",
+    "SIDE",
+    "RELATION"
+   ],
+   "strings": [
+    " ",
+    " considers ",
+    " to be "
+   ],
+   "ui": "Player_/Alliances/Change how a player relates to another player."
+  },
+  "PLAYER_REMOVE_OVERRIDE_RELATION_TO_TEAM": {
+   "enum": "PLAYER_REMOVE_OVERRIDE_RELATION_TO_TEAM",
+   "id": 186,
+   "params": [
+    "SIDE",
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " uses the player relationship to "
+   ],
+   "ui": "Player_/ Remove an override to a player's relationship to another team."
+  },
+  "PLAYER_REPAIR_NAMED_STRUCTURE": {
+   "enum": "PLAYER_REPAIR_NAMED_STRUCTURE",
+   "id": 253,
+   "params": [
+    "SIDE",
+    "UNIT"
+   ],
+   "strings": [
+    "Have ",
+    " repair ",
+    "."
+   ],
+   "ui": "Player_/ Repair named bridge or structure."
+  },
+  "PLAYER_SCIENCE_AVAILABILITY": {
+   "enum": "PLAYER_SCIENCE_AVAILABILITY",
+   "id": 298,
+   "params": [
+    "SIDE",
+    "SCIENCE",
+    "SCIENCE_AVAILABILITY"
+   ],
+   "strings": [
+    " ",
+    " set ",
+    " availability to ",
+    "."
+   ],
+   "ui": "Player_/Science/Set science availability."
+  },
+  "PLAYER_SELECT_SKILLSET": {
+   "enum": "PLAYER_SELECT_SKILLSET",
+   "id": 301,
+   "params": [
+    "SIDE",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " uses skillset number ",
+    " (1-5)."
+   ],
+   "ui": "Player_/ Set the skillset for a computer player."
+  },
+  "PLAYER_SELL_EVERYTHING": {
+   "enum": "PLAYER_SELL_EVERYTHING",
+   "id": 61,
+   "params": [
+    "SIDE"
+   ],
+   "strings": [
+    " ",
+    " sells everything."
+   ],
+   "ui": "Player_/Set/Set a player to sell everything."
+  },
+  "PLAYER_SET_MONEY": {
+   "enum": "PLAYER_SET_MONEY",
+   "id": 154,
+   "params": [
+    "SIDE",
+    "INT"
+   ],
+   "strings": [
+    "Set ",
+    "'s money to $"
+   ],
+   "ui": "Player_/ Set player's money."
+  },
+  "PLAYER_SET_OVERRIDE_RELATION_TO_TEAM": {
+   "enum": "PLAYER_SET_OVERRIDE_RELATION_TO_TEAM",
+   "id": 185,
+   "params": [
+    "SIDE",
+    "TEAM",
+    "RELATION"
+   ],
+   "strings": [
+    " ",
+    " considers ",
+    " to be ",
+    " (rather than using the player relationship)."
+   ],
+   "ui": "Player_/ Override a player's relationship to another team."
+  },
+  "PLAYER_SET_RANKLEVEL": {
+   "enum": "PLAYER_SET_RANKLEVEL",
+   "id": 274,
+   "params": [
+    "SIDE",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " is given a Rank Level of ",
+    "."
+   ],
+   "ui": "Player_/Experience/Set Rank Level."
+  },
+  "PLAYER_SET_RANKLEVELLIMIT": {
+   "enum": "PLAYER_SET_RANKLEVELLIMIT",
+   "id": 275,
+   "params": [
+    "INT"
+   ],
+   "strings": [
+    "The current map is given a Rank Level Limit of ",
+    "."
+   ],
+   "ui": "Map_/Experience/Set Rank Level Limit for current Map."
+  },
+  "PLAYER_TRANSFER_OWNERSHIP_PLAYER": {
+   "enum": "PLAYER_TRANSFER_OWNERSHIP_PLAYER",
+   "id": 84,
+   "params": [
+    "SIDE",
+    "SIDE"
+   ],
+   "strings": [
+    "All assets of ",
+    " are transferred to "
+   ],
+   "ui": "Player_/Transfer/Transfer assets from one player to another player."
+  },
+  "PLAY_SOUND_EFFECT": {
+   "enum": "PLAY_SOUND_EFFECT",
+   "id": 7,
+   "params": [
+    "SOUND"
+   ],
+   "strings": [
+    "Play ",
+    "."
+   ],
+   "ui": "Multimedia_/Sound Effect/Play sound effect."
+  },
+  "PLAY_SOUND_EFFECT_AT": {
+   "enum": "PLAY_SOUND_EFFECT_AT",
+   "id": 11,
+   "params": [
+    "SOUND",
+    "WAYPOINT"
+   ],
+   "strings": [
+    "Play ",
+    " at ",
+    "."
+   ],
+   "ui": "Multimedia_/Sound Effect/Play sound effect at waypoint."
+  },
+  "QUICKVICTORY": {
+   "enum": "QUICKVICTORY",
+   "id": 323,
+   "params": [],
+   "strings": [
+    "End game in victory immediately."
+   ],
+   "ui": "User_/ Announce quick win"
+  },
+  "RADAR_CREATE_EVENT": {
+   "enum": "RADAR_CREATE_EVENT",
+   "id": 87,
+   "params": [
+    "COORD3D",
+    "RADAR_EVENT_TYPE"
+   ],
+   "strings": [
+    "A radar event occurs at ",
+    " of type "
+   ],
+   "ui": "Radar_/Create Event/Create a radar event at a specified location."
+  },
+  "RADAR_DISABLE": {
+   "enum": "RADAR_DISABLE",
+   "id": 88,
+   "params": [],
+   "strings": [
+    "The radar is disabled."
+   ],
+   "ui": "Radar_/Control/Disable the radar."
+  },
+  "RADAR_ENABLE": {
+   "enum": "RADAR_ENABLE",
+   "id": 89,
+   "params": [],
+   "strings": [
+    "The radar is enabled."
+   ],
+   "ui": "Radar_/Control/Enable the radar."
+  },
+  "RADAR_FORCE_ENABLE": {
+   "enum": "RADAR_FORCE_ENABLE",
+   "id": 208,
+   "params": [],
+   "strings": [
+    "The radar is now forced to be enabled."
+   ],
+   "ui": "Radar_/ Force enable the radar."
+  },
+  "RADAR_REVERT_TO_NORMAL": {
+   "enum": "RADAR_REVERT_TO_NORMAL",
+   "id": 209,
+   "params": [],
+   "strings": [
+    "The radar is now reverting to its normal behavior."
+   ],
+   "ui": "Radar_/ Revert radar to normal behavior."
+  },
+  "RECRUIT_TEAM": {
+   "enum": "RECRUIT_TEAM",
+   "id": 177,
+   "params": [
+    "TEAM",
+    "REAL"
+   ],
+   "strings": [
+    "Recruit an instance of ",
+    ", maximum recruiting distance (feet):",
+    "."
+   ],
+   "ui": "Team_/Create/Recruit a team."
+  },
+  "REFRESH_RADAR": {
+   "enum": "REFRESH_RADAR",
+   "id": 170,
+   "params": [],
+   "strings": [
+    "Refresh radar terrain."
+   ],
+   "ui": "Scripting_/ Refresh radar terrain."
+  },
+  "RESET_CAMERA": {
+   "enum": "RESET_CAMERA",
+   "id": 19,
+   "params": [
+    "WAYPOINT",
+    "REAL",
+    "REAL",
+    "REAL"
+   ],
+   "strings": [
+    "Reset to ",
+    ", taking ",
+    " seconds, ease-in ",
+    " seconds, ease-out ",
+    " seconds."
+   ],
+   "ui": "Camera_/Move/ Reset to the default view."
+  },
+  "RESET_INFANTRY_LIGHTING_OVERRIDE": {
+   "enum": "RESET_INFANTRY_LIGHTING_OVERRIDE",
+   "id": 325,
+   "params": [],
+   "strings": [
+    "Reset infantry lighting to the normal setting. 1.0 for the two day states, 2.0 for the two night states. (Look in GamesData.ini)"
+   ],
+   "ui": "Map_/Environment/Infantry Lighting - Reset."
+  },
+  "RESIZE_VIEW_GUARDBAND": {
+   "enum": "RESIZE_VIEW_GUARDBAND",
+   "id": 327,
+   "params": [
+    "REAL",
+    "REAL"
+   ],
+   "strings": [
+    "Allow bigger objects to be perceived as onscreen near the edge (",
+    ",",
+    ") Width then height, in world units."
+   ],
+   "ui": "Map_/ Resize view guardband."
+  },
+  "RESTART_TIMER": {
+   "enum": "RESTART_TIMER",
+   "id": 150,
+   "params": [
+    "COUNTER"
+   ],
+   "strings": [
+    "Restart timer "
+   ],
+   "ui": "Scripting_/Timer/Timer -- restart stopped."
+  },
+  "RESUME_BACKGROUND_SOUNDS": {
+   "enum": "RESUME_BACKGROUND_SOUNDS",
+   "id": 25,
+   "params": [],
+   "strings": [
+    "Resume background sounds."
+   ],
+   "ui": "Multimedia_/All Sounds/Resume all sounds."
+  },
+  "RESUME_SUPPLY_TRUCKING": {
+   "enum": "RESUME_SUPPLY_TRUCKING",
+   "id": 247,
+   "params": [],
+   "strings": [
+    "All idle Supply Trucks attempt to resume supply routes."
+   ],
+   "ui": "Scripting_/Idle or Restart/All idle Supply Trucks attempt to resume supply routes."
+  },
+  "ROTATE_CAMERA": {
+   "enum": "ROTATE_CAMERA",
+   "id": 18,
+   "params": [
+    "REAL",
+    "REAL",
+    "REAL",
+    "REAL"
+   ],
+   "strings": [
+    "Rotate ",
+    " times, taking ",
+    " seconds, ease-in ",
+    " seconds, ease-out ",
+    " seconds."
+   ],
+   "ui": "Camera_/Rotate/ Rotate around the current viewpoint."
+  },
+  "SCREEN_SHAKE": {
+   "enum": "SCREEN_SHAKE",
+   "id": 210,
+   "params": [
+    "SHAKE_INTENSITY"
+   ],
+   "strings": [
+    "The screen will shake with "
+   ],
+   "ui": "Camera_/ Shake Screen."
+  },
+  "SCRIPTING_OVERRIDE_HULK_LIFETIME": {
+   "enum": "SCRIPTING_OVERRIDE_HULK_LIFETIME",
+   "id": 302,
+   "params": [
+    "REAL"
+   ],
+   "strings": [
+    "Override hulk lifetime to ",
+    " seconds. Negative value reverts to normal behavior."
+   ],
+   "ui": "Scripting_/ Hulk set override lifetime."
+  },
+  "SETUP_CAMERA": {
+   "enum": "SETUP_CAMERA",
+   "id": 114,
+   "params": [
+    "WAYPOINT",
+    "REAL",
+    "REAL",
+    "WAYPOINT"
+   ],
+   "strings": [
+    "Position camera at ",
+    ", zoom = ",
+    "(0.0 to 1.0), pitch = ",
+    "(1.0==default), looking towards ",
+    "."
+   ],
+   "ui": "Camera_/Adjust/Set up the camera."
+  },
+  "SET_ATTACK_PRIORITY_KIND_OF": {
+   "enum": "SET_ATTACK_PRIORITY_KIND_OF",
+   "id": 130,
+   "params": [
+    "ATTACK_PRIORITY_SET",
+    "KIND_OF_PARAM",
+    "INT"
+   ],
+   "strings": [
+    "For ",
+    " set the priority of object type ",
+    " to "
+   ],
+   "ui": "AttackPrioritySet_/Set/Modify a set's priorities for all of a kind."
+  },
+  "SET_ATTACK_PRIORITY_THING": {
+   "enum": "SET_ATTACK_PRIORITY_THING",
+   "id": 129,
+   "params": [
+    "ATTACK_PRIORITY_SET",
+    "OBJECT_TYPE",
+    "INT"
+   ],
+   "strings": [
+    "For ",
+    " set the priority of object type ",
+    " to "
+   ],
+   "ui": "AttackPrioritySet_/Set/Modify a set's priority for a single unit type."
+  },
+  "SET_BASE_CONSTRUCTION_SPEED": {
+   "enum": "SET_BASE_CONSTRUCTION_SPEED",
+   "id": 44,
+   "params": [
+    "SIDE",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " will delay ",
+    " seconds between building teams."
+   ],
+   "ui": "Player_/AI/Set the delay between building teams."
+  },
+  "SET_CAVE_INDEX": {
+   "enum": "SET_CAVE_INDEX",
+   "id": 224,
+   "params": [
+    "UNIT",
+    "INT"
+   ],
+   "strings": [
+    "Cave named ",
+    " is set to being connected to all caves of index ",
+    ", but only if both Cave listings have no occupants. "
+   ],
+   "ui": "Unit_/ Set Cave connectivity index."
+  },
+  "SET_COUNTER": {
+   "enum": "SET_COUNTER",
+   "id": 2,
+   "params": [
+    "COUNTER",
+    "INT"
+   ],
+   "strings": [
+    "Set ",
+    " to "
+   ],
+   "ui": "Scripting_/Counters/Set counter to a value"
+  },
+  "SET_DEFAULT_ATTACK_PRIORITY": {
+   "enum": "SET_DEFAULT_ATTACK_PRIORITY",
+   "id": 131,
+   "params": [
+    "ATTACK_PRIORITY_SET",
+    "INT"
+   ],
+   "strings": [
+    "For ",
+    " set the default priority to "
+   ],
+   "ui": "AttackPrioritySet_/Set/Specify the set's default priority."
+  },
+  "SET_FLAG": {
+   "enum": "SET_FLAG",
+   "id": 1,
+   "params": [
+    "FLAG",
+    "BOOLEAN"
+   ],
+   "strings": [
+    "Set ",
+    " to "
+   ],
+   "ui": "Scripting_/Flags/Set flag to value"
+  },
+  "SET_FPS_LIMIT": {
+   "enum": "SET_FPS_LIMIT",
+   "id": 143,
+   "params": [
+    "INT"
+   ],
+   "strings": [
+    "Set max FPS to ",
+    ".  (0 sets to default.)"
+   ],
+   "ui": "Scripting_/ Set max frames per second."
+  },
+  "SET_INFANTRY_LIGHTING_OVERRIDE": {
+   "enum": "SET_INFANTRY_LIGHTING_OVERRIDE",
+   "id": 324,
+   "params": [
+    "REAL"
+   ],
+   "strings": [
+    "Set lighting percent on infantry to ",
+    " (0.0==min, 1.0==normal day, 2.0==max (which is normal night).)"
+   ],
+   "ui": "Map_/Environment/Infantry Lighting - Set."
+  },
+  "SET_MILLISECOND_TIMER": {
+   "enum": "SET_MILLISECOND_TIMER",
+   "id": 20,
+   "params": [
+    "COUNTER",
+    "REAL"
+   ],
+   "strings": [
+    "Set timer ",
+    " to expire in ",
+    " seconds."
+   ],
+   "ui": "Scripting_/Timer/Seconds countdown timer -- set."
+  },
+  "SET_RANDOM_MSEC_TIMER": {
+   "enum": "SET_RANDOM_MSEC_TIMER",
+   "id": 148,
+   "params": [
+    "COUNTER",
+    "REAL",
+    "REAL"
+   ],
+   "strings": [
+    "Set timer ",
+    " to expire between ",
+    " and ",
+    " seconds."
+   ],
+   "ui": "Scripting_/Timer/Seconds countdown timer -- set random."
+  },
+  "SET_RANDOM_TIMER": {
+   "enum": "SET_RANDOM_TIMER",
+   "id": 147,
+   "params": [
+    "COUNTER",
+    "INT",
+    "INT"
+   ],
+   "strings": [
+    "Set timer ",
+    " to expire between ",
+    " and ",
+    " frames."
+   ],
+   "ui": "Scripting_/Timer/Frame countdown timer -- set random."
+  },
+  "SET_STOPPING_DISTANCE": {
+   "enum": "SET_STOPPING_DISTANCE",
+   "id": 141,
+   "params": [
+    "TEAM",
+    "REAL"
+   ],
+   "strings": [
+    "Set stopping distances for ",
+    " to ",
+    "."
+   ],
+   "ui": "Team_/Move/Set stopping distance for each unit's current locomotor."
+  },
+  "SET_TIMER": {
+   "enum": "SET_TIMER",
+   "id": 6,
+   "params": [
+    "COUNTER",
+    "INT"
+   ],
+   "strings": [
+    "Set timer ",
+    " to expire in ",
+    " frames."
+   ],
+   "ui": "Scripting_/Timer/Frame countdown timer -- set."
+  },
+  "SET_TRAIN_HELD": {
+   "enum": "SET_TRAIN_HELD",
+   "id": 333,
+   "params": [
+    "UNIT",
+    "BOOLEAN"
+   ],
+   "strings": [
+    " ",
+    " sets its held status to "
+   ],
+   "ui": "Unit/ Set a train to stay at a station. TRUE = stay. FALSE = go-ahead."
+  },
+  "SET_TREE_SWAY": {
+   "enum": "SET_TREE_SWAY",
+   "id": 100,
+   "params": [
+    "ANGLE",
+    "ANGLE",
+    "ANGLE",
+    "INT",
+    "REAL"
+   ],
+   "strings": [
+    "Set wind direction to ",
+    ", amount to sway ",
+    ", amount to lean with the wind ",
+    ", frames to take to sway once ",
+    ", randomness ",
+    "(0=lock step, 1=large random variation)."
+   ],
+   "ui": "Map_/Environment/Set wind sway amount and direction."
+  },
+  "SET_VISUAL_SPEED_MULTIPLIER": {
+   "enum": "SET_VISUAL_SPEED_MULTIPLIER",
+   "id": 22,
+   "params": [
+    "INT"
+   ],
+   "strings": [
+    "Make visual time ",
+    " time normal (1=normal, 2 = twice as fast, ...)."
+   ],
+   "ui": "{Compatibility}_/Multimedia/Modify visual game time."
+  },
+  "SHOW_MILITARY_CAPTION": {
+   "enum": "SHOW_MILITARY_CAPTION",
+   "id": 139,
+   "params": [
+    "TEXT_STRING",
+    "INT"
+   ],
+   "strings": [
+    "Show military briefing ",
+    " for ",
+    " milliseconds."
+   ],
+   "ui": "Scripting_/Briefing/Show military briefing caption."
+  },
+  "SHOW_WEATHER": {
+   "enum": "SHOW_WEATHER",
+   "id": 342,
+   "params": [
+    "BOOLEAN"
+   ],
+   "strings": [
+    "Show Weather = "
+   ],
+   "ui": "Map/Environment/Show Weather."
+  },
+  "SKIRMISH_ATTACK_NEAREST_GROUP_WITH_VALUE": {
+   "enum": "SKIRMISH_ATTACK_NEAREST_GROUP_WITH_VALUE",
+   "id": 257,
+   "params": [
+    "TEAM",
+    "COMPARISON",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " attacks nearest group worth ",
+    " "
+   ],
+   "ui": "Skirmish_/ Team attacks nearest group matching value comparison."
+  },
+  "SKIRMISH_BUILD_BASE_DEFENSE_FLANK": {
+   "enum": "SKIRMISH_BUILD_BASE_DEFENSE_FLANK",
+   "id": 254,
+   "params": [],
+   "strings": [
+    "Build one additional perimeter base defenses, on the flank."
+   ],
+   "ui": "Skirmish Only_/Build/Build base defense on flank perimeter."
+  },
+  "SKIRMISH_BUILD_BASE_DEFENSE_FRONT": {
+   "enum": "SKIRMISH_BUILD_BASE_DEFENSE_FRONT",
+   "id": 250,
+   "params": [],
+   "strings": [
+    "Build one additional perimeter base defenses, on the front."
+   ],
+   "ui": "Skirmish Only_/Build/Build base defense on front perimeter."
+  },
+  "SKIRMISH_BUILD_BUILDING": {
+   "enum": "SKIRMISH_BUILD_BUILDING",
+   "id": 244,
+   "params": [
+    "OBJECT_TYPE"
+   ],
+   "strings": [
+    "Build a building of type ",
+    "."
+   ],
+   "ui": "Skirmish Only_/ Build a building."
+  },
+  "SKIRMISH_BUILD_STRUCTURE_FLANK": {
+   "enum": "SKIRMISH_BUILD_STRUCTURE_FLANK",
+   "id": 256,
+   "params": [
+    "OBJECT_TYPE"
+   ],
+   "strings": [
+    "Build one additional ",
+    ", on the flank."
+   ],
+   "ui": "Skirmish Only_/Build/Build structure on flank perimeter."
+  },
+  "SKIRMISH_BUILD_STRUCTURE_FRONT": {
+   "enum": "SKIRMISH_BUILD_STRUCTURE_FRONT",
+   "id": 255,
+   "params": [
+    "OBJECT_TYPE"
+   ],
+   "strings": [
+    "Build one additional ",
+    ", on the front."
+   ],
+   "ui": "Skirmish Only_/Build/Build structure on front perimeter."
+  },
+  "SKIRMISH_FIRE_SPECIAL_POWER_AT_MOST_COST": {
+   "enum": "SKIRMISH_FIRE_SPECIAL_POWER_AT_MOST_COST",
+   "id": 251,
+   "params": [
+    "SIDE",
+    "SPECIAL_POWER"
+   ],
+   "strings": [
+    " ",
+    " fire ",
+    " at enemy's most costly area."
+   ],
+   "ui": "Skirmish_/ Special power -- fire at enemy's highest cost area."
+  },
+  "SKIRMISH_FOLLOW_APPROACH_PATH": {
+   "enum": "SKIRMISH_FOLLOW_APPROACH_PATH",
+   "id": 245,
+   "params": [
+    "TEAM",
+    "SKIRMISH_WAYPOINT_PATH",
+    "BOOLEAN"
+   ],
+   "strings": [
+    "Have ",
+    " approach the enemy using path ",
+    ", as a team is "
+   ],
+   "ui": "Skirmish Only_/Move/Team follow approach path."
+  },
+  "SKIRMISH_MOVE_TO_APPROACH_PATH": {
+   "enum": "SKIRMISH_MOVE_TO_APPROACH_PATH",
+   "id": 249,
+   "params": [
+    "TEAM",
+    "SKIRMISH_WAYPOINT_PATH"
+   ],
+   "strings": [
+    "Have ",
+    " move to the start of enemy path ",
+    "."
+   ],
+   "ui": "Skirmish Only_/Move/Team move to approach path."
+  },
+  "SKIRMISH_PERFORM_COMMANDBUTTON_ON_MOST_VALUABLE_OBJECT": {
+   "enum": "SKIRMISH_PERFORM_COMMANDBUTTON_ON_MOST_VALUABLE_OBJECT",
+   "id": 258,
+   "params": [
+    "TEAM",
+    "COMMANDBUTTON_ALL_ABILITIES",
+    "REAL",
+    "BOOLEAN"
+   ],
+   "strings": [
+    " ",
+    " performs ",
+    " on most expensive object within ",
+    " ",
+    " (true = all valid sources, false = first valid source)."
+   ],
+   "ui": "Skirmish_/ Team performs command ability on most valuable object."
+  },
+  "SKIRMISH_WAIT_FOR_COMMANDBUTTON_AVAILABLE_ALL": {
+   "enum": "SKIRMISH_WAIT_FOR_COMMANDBUTTON_AVAILABLE_ALL",
+   "id": 259,
+   "params": [
+    "SIDE",
+    "TEAM",
+    "COMMANDBUTTON_ALL_ABILITIES"
+   ],
+   "strings": [
+    " ",
+    " 's ",
+    " all wait until ",
+    " is ready."
+   ],
+   "ui": "Skirmish_/ Delay a sequential script until the specified command ability is ready - all."
+  },
+  "SKIRMISH_WAIT_FOR_COMMANDBUTTON_AVAILABLE_PARTIAL": {
+   "enum": "SKIRMISH_WAIT_FOR_COMMANDBUTTON_AVAILABLE_PARTIAL",
+   "id": 260,
+   "params": [
+    "SIDE",
+    "TEAM",
+    "COMMANDBUTTON_ALL_ABILITIES"
+   ],
+   "strings": [
+    " ",
+    " 's ",
+    " wait until at least one member is ",
+    " ready."
+   ],
+   "ui": "Skirmish_/ Delay a sequential script until the specified command ability is ready - partial."
+  },
+  "SOUND_AMBIENT_PAUSE": {
+   "enum": "SOUND_AMBIENT_PAUSE",
+   "id": 97,
+   "params": [],
+   "strings": [
+    "Pause the ambient sounds."
+   ],
+   "ui": "Multimedia_/SoundEffects/Pause the ambient sounds."
+  },
+  "SOUND_AMBIENT_RESUME": {
+   "enum": "SOUND_AMBIENT_RESUME",
+   "id": 98,
+   "params": [],
+   "strings": [
+    "Resume the ambient sounds."
+   ],
+   "ui": "Multimedia_/SoundEffects/Resume the ambient sounds."
+  },
+  "SOUND_DISABLE_TYPE": {
+   "enum": "SOUND_DISABLE_TYPE",
+   "id": 217,
+   "params": [
+    "SOUND"
+   ],
+   "strings": [
+    " ",
+    " is disabled."
+   ],
+   "ui": "Multimedia_/ Sound Events -- disable type."
+  },
+  "SOUND_ENABLE_ALL": {
+   "enum": "SOUND_ENABLE_ALL",
+   "id": 219,
+   "params": [],
+   "strings": [
+    "Enable all sound events."
+   ],
+   "ui": "Multimedia_/ Sound Events -- enable all."
+  },
+  "SOUND_ENABLE_TYPE": {
+   "enum": "SOUND_ENABLE_TYPE",
+   "id": 218,
+   "params": [
+    "SOUND"
+   ],
+   "strings": [
+    " ",
+    " is enabled."
+   ],
+   "ui": "Multimedia_/ Sound Events -- enable type."
+  },
+  "SOUND_PLAY_NAMED": {
+   "enum": "SOUND_PLAY_NAMED",
+   "id": 82,
+   "params": [
+    "TEXT_STRING",
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " plays as though coming from "
+   ],
+   "ui": "Multimedia_/Sound Effects/Play a sound as though coming from a specific unit."
+  },
+  "SOUND_REMOVE_ALL_DISABLED": {
+   "enum": "SOUND_REMOVE_ALL_DISABLED",
+   "id": 320,
+   "params": [],
+   "strings": [
+    "Remove all disabled sound events."
+   ],
+   "ui": "Multimedia_/ Sound Events -- remove all disabled."
+  },
+  "SOUND_REMOVE_TYPE": {
+   "enum": "SOUND_REMOVE_TYPE",
+   "id": 321,
+   "params": [
+    "SOUND"
+   ],
+   "strings": [
+    " ",
+    " is removed."
+   ],
+   "ui": "Multimedia_/ Sound Events -- remove type."
+  },
+  "SOUND_SET_VOLUME": {
+   "enum": "SOUND_SET_VOLUME",
+   "id": 315,
+   "params": [
+    "REAL"
+   ],
+   "strings": [
+    "Set the desired sound volume to ",
+    "%. (0-100)"
+   ],
+   "ui": "Multimedia_/ Set the current sound volume."
+  },
+  "SPEECH_PLAY": {
+   "enum": "SPEECH_PLAY",
+   "id": 83,
+   "params": [
+    "DIALOG",
+    "BOOLEAN"
+   ],
+   "strings": [
+    " ",
+    " plays, allowing overlap ",
+    " (true to allow, false to disallow)."
+   ],
+   "ui": "Multimedia_/Sound Effects/Play a speech file."
+  },
+  "SPEECH_SET_VOLUME": {
+   "enum": "SPEECH_SET_VOLUME",
+   "id": 316,
+   "params": [
+    "REAL"
+   ],
+   "strings": [
+    "Set the desired speech volume to ",
+    "%. (0-100)"
+   ],
+   "ui": "Multimedia_/ Set the current speech volume."
+  },
+  "STOP_TIMER": {
+   "enum": "STOP_TIMER",
+   "id": 149,
+   "params": [
+    "COUNTER"
+   ],
+   "strings": [
+    "Stop timer "
+   ],
+   "ui": "Scripting_/Timer/Timer -- stop."
+  },
+  "SUB_FROM_MSEC_TIMER": {
+   "enum": "SUB_FROM_MSEC_TIMER",
+   "id": 152,
+   "params": [
+    "REAL",
+    "COUNTER"
+   ],
+   "strings": [
+    "Subtract ",
+    " seconds from timer ",
+    " ."
+   ],
+   "ui": "Scripting_/Timer/Seconds countdown timer -- subtract seconds."
+  },
+  "SUSPEND_BACKGROUND_SOUNDS": {
+   "enum": "SUSPEND_BACKGROUND_SOUNDS",
+   "id": 24,
+   "params": [],
+   "strings": [
+    "Suspend background sounds."
+   ],
+   "ui": "Multimedia_/All Sounds/Suspend all sounds."
+  },
+  "TEAM_AFFECT_OBJECT_PANEL_FLAGS": {
+   "enum": "TEAM_AFFECT_OBJECT_PANEL_FLAGS",
+   "id": 300,
+   "params": [
+    "TEAM",
+    "OBJECT_PANEL_FLAG",
+    "BOOLEAN"
+   ],
+   "strings": [
+    " ",
+    " change the value of flag ",
+    " to ",
+    "."
+   ],
+   "ui": "Team_/ Affect flags set on object panel - all."
+  },
+  "TEAM_ALL_USE_COMMANDBUTTON_ON_NAMED": {
+   "enum": "TEAM_ALL_USE_COMMANDBUTTON_ON_NAMED",
+   "id": 262,
+   "params": [
+    "TEAM",
+    "COMMANDBUTTON_ALL_ABILITIES"
+   ],
+   "strings": [
+    " ",
+    " use ",
+    " on "
+   ],
+   "ui": "Team_/ Use command ability -- all -- named enemy"
+  },
+  "TEAM_ALL_USE_COMMANDBUTTON_ON_NEAREST_ENEMY_BUILDING": {
+   "enum": "TEAM_ALL_USE_COMMANDBUTTON_ON_NEAREST_ENEMY_BUILDING",
+   "id": 266,
+   "params": [
+    "TEAM",
+    "COMMANDBUTTON_ALL_ABILITIES"
+   ],
+   "strings": [
+    " ",
+    " use ",
+    " on nearest enemy building."
+   ],
+   "ui": "Team_/ Use command ability -- all -- nearest enemy building."
+  },
+  "TEAM_ALL_USE_COMMANDBUTTON_ON_NEAREST_ENEMY_BUILDING_CLASS": {
+   "enum": "TEAM_ALL_USE_COMMANDBUTTON_ON_NEAREST_ENEMY_BUILDING_CLASS",
+   "id": 267,
+   "params": [
+    "TEAM",
+    "COMMANDBUTTON_ALL_ABILITIES",
+    "KIND_OF_PARAM"
+   ],
+   "strings": [
+    " ",
+    " use ",
+    " on nearest enemy building with "
+   ],
+   "ui": "Team_/ Use command ability -- all -- nearest enemy building kindof."
+  },
+  "TEAM_ALL_USE_COMMANDBUTTON_ON_NEAREST_ENEMY_UNIT": {
+   "enum": "TEAM_ALL_USE_COMMANDBUTTON_ON_NEAREST_ENEMY_UNIT",
+   "id": 263,
+   "params": [
+    "TEAM",
+    "COMMANDBUTTON_ALL_ABILITIES"
+   ],
+   "strings": [
+    " ",
+    " use ",
+    " on nearest enemy unit."
+   ],
+   "ui": "Team_/ Use command ability -- all -- nearest enemy unit"
+  },
+  "TEAM_ALL_USE_COMMANDBUTTON_ON_NEAREST_GARRISONED_BUILDING": {
+   "enum": "TEAM_ALL_USE_COMMANDBUTTON_ON_NEAREST_GARRISONED_BUILDING",
+   "id": 264,
+   "params": [
+    "TEAM",
+    "COMMANDBUTTON_ALL_ABILITIES"
+   ],
+   "strings": [
+    " ",
+    " use ",
+    " on nearest enemy garrisoned building."
+   ],
+   "ui": "Team_/ Use command ability -- all -- nearest enemy garrisoned building."
+  },
+  "TEAM_ALL_USE_COMMANDBUTTON_ON_NEAREST_KINDOF": {
+   "enum": "TEAM_ALL_USE_COMMANDBUTTON_ON_NEAREST_KINDOF",
+   "id": 265,
+   "params": [
+    "TEAM",
+    "COMMANDBUTTON_ALL_ABILITIES",
+    "KIND_OF_PARAM"
+   ],
+   "strings": [
+    " ",
+    " use ",
+    " on nearest enemy with ",
+    "."
+   ],
+   "ui": "Team_/ Use command ability -- all -- nearest enemy object with kind of."
+  },
+  "TEAM_ALL_USE_COMMANDBUTTON_ON_NEAREST_OBJECTTYPE": {
+   "enum": "TEAM_ALL_USE_COMMANDBUTTON_ON_NEAREST_OBJECTTYPE",
+   "id": 268,
+   "params": [
+    "TEAM",
+    "COMMANDBUTTON_ALL_ABILITIES",
+    "OBJECT_TYPE"
+   ],
+   "strings": [
+    " ",
+    " use ",
+    " on nearest object of type ",
+    "."
+   ],
+   "ui": "Team_/ Use command ability -- all -- nearest object type."
+  },
+  "TEAM_APPLY_ATTACK_PRIORITY_SET": {
+   "enum": "TEAM_APPLY_ATTACK_PRIORITY_SET",
+   "id": 43,
+   "params": [
+    "TEAM",
+    "ATTACK_PRIORITY_SET"
+   ],
+   "strings": [
+    "Have ",
+    " use ",
+    "."
+   ],
+   "ui": "AttackPrioritySet_/Apply/Team/Apply a team's attack priority set."
+  },
+  "TEAM_ATTACK_AREA": {
+   "enum": "TEAM_ATTACK_AREA",
+   "id": 49,
+   "params": [
+    "TEAM",
+    "TRIGGER_AREA"
+   ],
+   "strings": [
+    " ",
+    " attack anything in "
+   ],
+   "ui": "Team_/Attack/Set to attack -- trigger area."
+  },
+  "TEAM_ATTACK_NAMED": {
+   "enum": "TEAM_ATTACK_NAMED",
+   "id": 50,
+   "params": [
+    "TEAM",
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " attacks "
+   ],
+   "ui": "Team_/Attack/Set to attack -- specific unit."
+  },
+  "TEAM_ATTACK_TEAM": {
+   "enum": "TEAM_ATTACK_TEAM",
+   "id": 33,
+   "params": [
+    "TEAM",
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " begin attack on "
+   ],
+   "ui": "Team_/Attack/Set to attack -- another team."
+  },
+  "TEAM_AVAILABLE_FOR_RECRUITMENT": {
+   "enum": "TEAM_AVAILABLE_FOR_RECRUITMENT",
+   "id": 91,
+   "params": [
+    "TEAM",
+    "BOOLEAN"
+   ],
+   "strings": [
+    " ",
+    " sets their willingness to join teams to "
+   ],
+   "ui": "Team_/AI/Set whether members of a team can be recruited into another team."
+  },
+  "TEAM_CAPTURE_NEAREST_UNOWNED_FACTION_UNIT": {
+   "enum": "TEAM_CAPTURE_NEAREST_UNOWNED_FACTION_UNIT",
+   "id": 270,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " capture the nearest unowned faction unit."
+   ],
+   "ui": "Team_/ Capture unowned faction unit -- nearest."
+  },
+  "TEAM_COLLECT_NEARBY_FOR_TEAM": {
+   "enum": "TEAM_COLLECT_NEARBY_FOR_TEAM",
+   "id": 92,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " attempts to collect nearby units for a team."
+   ],
+   "ui": "Team_/AI/Set to collect nearby units."
+  },
+  "TEAM_CREATE_RADAR_EVENT": {
+   "enum": "TEAM_CREATE_RADAR_EVENT",
+   "id": 214,
+   "params": [
+    "TEAM",
+    "RADAR_EVENT_TYPE"
+   ],
+   "strings": [
+    "A radar event occurs at ",
+    " of type "
+   ],
+   "ui": "Radar_/Create Event/Create a radar event at a specific team."
+  },
+  "TEAM_DECREASE_PRIORITY": {
+   "enum": "TEAM_DECREASE_PRIORITY",
+   "id": 235,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    "Reduce the AI priority for",
+    " by its Failure Priority Decrease amount."
+   ],
+   "ui": "Team_/AI/Reduce priority by Failure Priority Decrease amount."
+  },
+  "TEAM_DELETE": {
+   "enum": "TEAM_DELETE",
+   "id": 72,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " is removed from the world."
+   ],
+   "ui": "Team_/Damage or Remove/Delete a team."
+  },
+  "TEAM_DELETE_LIVING": {
+   "enum": "TEAM_DELETE_LIVING",
+   "id": 326,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    "Each living member of team ",
+    " is removed from the world."
+   ],
+   "ui": "Team_/Damage or Remove/Delete a team, but ignore dead guys."
+  },
+  "TEAM_ENTER_NAMED": {
+   "enum": "TEAM_ENTER_NAMED",
+   "id": 53,
+   "params": [
+    "TEAM",
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " attempt to load into "
+   ],
+   "ui": "Team_/Transport/Transport -- load team into specific transport."
+  },
+  "TEAM_EXECUTE_SEQUENTIAL_SCRIPT": {
+   "enum": "TEAM_EXECUTE_SEQUENTIAL_SCRIPT",
+   "id": 190,
+   "params": [
+    "TEAM",
+    "SCRIPT"
+   ],
+   "strings": [
+    " ",
+    " executes ",
+    " sequentially."
+   ],
+   "ui": "Team_/ Execute script sequentially -- start."
+  },
+  "TEAM_EXECUTE_SEQUENTIAL_SCRIPT_LOOPING": {
+   "enum": "TEAM_EXECUTE_SEQUENTIAL_SCRIPT_LOOPING",
+   "id": 191,
+   "params": [
+    "TEAM",
+    "SCRIPT",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " executes ",
+    " sequentially, ",
+    " times. (0=forever)"
+   ],
+   "ui": "Team_/ Execute script sequentially -- looping."
+  },
+  "TEAM_EXIT_ALL": {
+   "enum": "TEAM_EXIT_ALL",
+   "id": 55,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " unload."
+   ],
+   "ui": "Team_/Transport/Transport -- unload team from all."
+  },
+  "TEAM_EXIT_ALL_BUILDINGS": {
+   "enum": "TEAM_EXIT_ALL_BUILDINGS",
+   "id": 106,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " exits all buildings."
+   ],
+   "ui": "Team_/Garrison/Exit all buildings a team is in."
+  },
+  "TEAM_FACE_NAMED": {
+   "enum": "TEAM_FACE_NAMED",
+   "id": 305,
+   "params": [
+    "TEAM",
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " begin facing "
+   ],
+   "ui": "Team_/ Set team to face another unit."
+  },
+  "TEAM_FACE_WAYPOINT": {
+   "enum": "TEAM_FACE_WAYPOINT",
+   "id": 306,
+   "params": [
+    "TEAM",
+    "WAYPOINT"
+   ],
+   "strings": [
+    " ",
+    " begin facing "
+   ],
+   "ui": "Team_/ Set team to face a waypoint."
+  },
+  "TEAM_FLASH": {
+   "enum": "TEAM_FLASH",
+   "id": 79,
+   "params": [
+    "TEAM",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " flashes for ",
+    " seconds."
+   ],
+   "ui": "User_/Flash/Flash a team for a specified amount of time."
+  },
+  "TEAM_FLASH_WHITE": {
+   "enum": "TEAM_FLASH_WHITE",
+   "id": 243,
+   "params": [
+    "TEAM",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " flashes white for ",
+    " seconds."
+   ],
+   "ui": "User_/Flash/Flash a team white for a specified amount of time."
+  },
+  "TEAM_FOLLOW_WAYPOINTS": {
+   "enum": "TEAM_FOLLOW_WAYPOINTS",
+   "id": 36,
+   "params": [
+    "TEAM",
+    "WAYPOINT_PATH",
+    "BOOLEAN"
+   ],
+   "strings": [
+    "Have ",
+    " follow ",
+    " , as a team is "
+   ],
+   "ui": "Team_/Move/Set to follow a waypoint path."
+  },
+  "TEAM_FOLLOW_WAYPOINTS_EXACT": {
+   "enum": "TEAM_FOLLOW_WAYPOINTS_EXACT",
+   "id": 281,
+   "params": [
+    "TEAM",
+    "WAYPOINT_PATH",
+    "BOOLEAN"
+   ],
+   "strings": [
+    "Have ",
+    " EXACTLY follow ",
+    " , as a team is "
+   ],
+   "ui": "Team_/Move/Set to EXACTLY follow a waypoint path."
+  },
+  "TEAM_GARRISON_NEAREST_BUILDING": {
+   "enum": "TEAM_GARRISON_NEAREST_BUILDING",
+   "id": 105,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " garrison a nearby building."
+   ],
+   "ui": "Team_/Garrison/Garrison a nearby building with a team."
+  },
+  "TEAM_GARRISON_SPECIFIC_BUILDING": {
+   "enum": "TEAM_GARRISON_SPECIFIC_BUILDING",
+   "id": 103,
+   "params": [
+    "TEAM",
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " enters into building named "
+   ],
+   "ui": "Team_/Garrison/Garrison a specific building with a team."
+  },
+  "TEAM_GUARD": {
+   "enum": "TEAM_GUARD",
+   "id": 58,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " begins guarding."
+   ],
+   "ui": "Team_/Guard/Set to guard -- current location."
+  },
+  "TEAM_GUARD_AREA": {
+   "enum": "TEAM_GUARD_AREA",
+   "id": 204,
+   "params": [
+    "TEAM",
+    "TRIGGER_AREA"
+   ],
+   "strings": [
+    " ",
+    " begins guarding "
+   ],
+   "ui": "Team_/Guard/Set to guard -- area."
+  },
+  "TEAM_GUARD_FOR_FRAMECOUNT": {
+   "enum": "TEAM_GUARD_FOR_FRAMECOUNT",
+   "id": 195,
+   "params": [
+    "TEAM",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " guards for ",
+    " frames."
+   ],
+   "ui": "Team_/ Set to guard -- number of frames."
+  },
+  "TEAM_GUARD_IN_TUNNEL_NETWORK": {
+   "enum": "TEAM_GUARD_IN_TUNNEL_NETWORK",
+   "id": 322,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " Enter and guard from tunnel network."
+   ],
+   "ui": "Team_/ Set to guard - from inside tunnel network."
+  },
+  "TEAM_GUARD_OBJECT": {
+   "enum": "TEAM_GUARD_OBJECT",
+   "id": 203,
+   "params": [
+    "TEAM",
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " begins guarding "
+   ],
+   "ui": "Team_/Guard/Set to guard -- specific unit."
+  },
+  "TEAM_GUARD_POSITION": {
+   "enum": "TEAM_GUARD_POSITION",
+   "id": 202,
+   "params": [
+    "TEAM",
+    "WAYPOINT"
+   ],
+   "strings": [
+    " ",
+    " begins guarding at "
+   ],
+   "ui": "Team_/Guard/Set to guard -- location."
+  },
+  "TEAM_GUARD_SUPPLY_CENTER": {
+   "enum": "TEAM_GUARD_SUPPLY_CENTER",
+   "id": 312,
+   "params": [
+    "TEAM",
+    "INT"
+   ],
+   "strings": [
+    "Have Team ",
+    " guard attacked or closest supply source with at least ",
+    " available resources"
+   ],
+   "ui": "Team_/Guard/Set to guard a supply source."
+  },
+  "TEAM_HUNT": {
+   "enum": "TEAM_HUNT",
+   "id": 60,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " begins hunting."
+   ],
+   "ui": "Team_/Hunt/Set to hunt."
+  },
+  "TEAM_HUNT_WITH_COMMAND_BUTTON": {
+   "enum": "TEAM_HUNT_WITH_COMMAND_BUTTON",
+   "id": 278,
+   "params": [
+    "TEAM",
+    "COMMANDBUTTON_ALL_ABILITIES"
+   ],
+   "strings": [
+    " ",
+    " begins hunting using ",
+    "."
+   ],
+   "ui": "Team_/Hunt/Set to hunt using commandbutton ability."
+  },
+  "TEAM_IDLE_FOR_FRAMECOUNT": {
+   "enum": "TEAM_IDLE_FOR_FRAMECOUNT",
+   "id": 196,
+   "params": [
+    "TEAM",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " idles for ",
+    " frames."
+   ],
+   "ui": "Team_/ Set to idle for some number of frames."
+  },
+  "TEAM_INCREASE_PRIORITY": {
+   "enum": "TEAM_INCREASE_PRIORITY",
+   "id": 234,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    "Increase the AI priority for",
+    " by its Success Priority Increase amount."
+   ],
+   "ui": "Team_/AI/Increase priority by Success Priority Increase amount."
+  },
+  "TEAM_KILL": {
+   "enum": "TEAM_KILL",
+   "id": 74,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " is dealt a lethal amount of damage."
+   ],
+   "ui": "Team_/Damage or Remove/Kill an entire team."
+  },
+  "TEAM_LOAD_TRANSPORTS": {
+   "enum": "TEAM_LOAD_TRANSPORTS",
+   "id": 51,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " load into transports."
+   ],
+   "ui": "Team_/Transport/Transport -- automatically load."
+  },
+  "TEAM_MERGE_INTO_TEAM": {
+   "enum": "TEAM_MERGE_INTO_TEAM",
+   "id": 93,
+   "params": [
+    "TEAM",
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " merges onto "
+   ],
+   "ui": "Team_/Merge/Merge a team into another team."
+  },
+  "TEAM_MOVE_TOWARDS_NEAREST_OBJECT_TYPE": {
+   "enum": "TEAM_MOVE_TOWARDS_NEAREST_OBJECT_TYPE",
+   "id": 228,
+   "params": [
+    "TEAM",
+    "OBJECT_TYPE",
+    "TRIGGER_AREA"
+   ],
+   "strings": [
+    " ",
+    " will move towards the nearest ",
+    " within "
+   ],
+   "ui": "Team_/ Move team towards the nearest object of a specific type."
+  },
+  "TEAM_PANIC": {
+   "enum": "TEAM_PANIC",
+   "id": 113,
+   "params": [
+    "TEAM",
+    "WAYPOINT_PATH"
+   ],
+   "strings": [
+    "Have ",
+    " move in panic along "
+   ],
+   "ui": "Team_/Move/Set to follow a waypoint path -- panic."
+  },
+  "TEAM_PARTIAL_USE_COMMANDBUTTON": {
+   "enum": "TEAM_PARTIAL_USE_COMMANDBUTTON",
+   "id": 269,
+   "params": [
+    "REAL",
+    "TEAM",
+    "COMMANDBUTTON_ALL_ABILITIES"
+   ],
+   "strings": [
+    " ",
+    "% of ",
+    " perform ",
+    "."
+   ],
+   "ui": "Team_/ Use command ability -- partial -- self."
+  },
+  "TEAM_REMOVE_ALL_OVERRIDE_RELATIONS": {
+   "enum": "TEAM_REMOVE_ALL_OVERRIDE_RELATIONS",
+   "id": 180,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " uses the player relationship to all other teams and players."
+   ],
+   "ui": "Team_/ Remove all overrides to team's relationship to teams and/or players."
+  },
+  "TEAM_REMOVE_OVERRIDE_RELATION_TO_PLAYER": {
+   "enum": "TEAM_REMOVE_OVERRIDE_RELATION_TO_PLAYER",
+   "id": 184,
+   "params": [
+    "TEAM",
+    "SIDE"
+   ],
+   "strings": [
+    " ",
+    " uses the player relationship to "
+   ],
+   "ui": "Team_/ Remove an override to a team's relationship to another player."
+  },
+  "TEAM_REMOVE_OVERRIDE_RELATION_TO_TEAM": {
+   "enum": "TEAM_REMOVE_OVERRIDE_RELATION_TO_TEAM",
+   "id": 179,
+   "params": [
+    "TEAM",
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " uses the player relationship to "
+   ],
+   "ui": "Team_/ Remove an override to a team's relationship to another team."
+  },
+  "TEAM_SET_ATTITUDE": {
+   "enum": "TEAM_SET_ATTITUDE",
+   "id": 46,
+   "params": [
+    "TEAM",
+    "AI_MOOD"
+   ],
+   "strings": [
+    " ",
+    " change their attitude to "
+   ],
+   "ui": "Team_/Mood/Set the general attitude of a team."
+  },
+  "TEAM_SET_BOOBYTRAPPED": {
+   "enum": "TEAM_SET_BOOBYTRAPPED",
+   "id": 341,
+   "params": [
+    "OBJECT_TYPE",
+    "TEAM"
+   ],
+   "strings": [
+    "Add boobytrap of type ",
+    " to team ",
+    "."
+   ],
+   "ui": "Team_/Status/Add boobytrap."
+  },
+  "TEAM_SET_EMOTICON": {
+   "enum": "TEAM_SET_EMOTICON",
+   "id": 283,
+   "params": [
+    "TEAM",
+    "EMOTICON",
+    "REAL"
+   ],
+   "strings": [
+    " ",
+    " use ",
+    " emoticon for ",
+    " seconds."
+   ],
+   "ui": "Team_/ Set emoticon for duration (-1.0 permanent, otherwise duration in sec)."
+  },
+  "TEAM_SET_OVERRIDE_RELATION_TO_PLAYER": {
+   "enum": "TEAM_SET_OVERRIDE_RELATION_TO_PLAYER",
+   "id": 183,
+   "params": [
+    "TEAM",
+    "SIDE",
+    "RELATION"
+   ],
+   "strings": [
+    " ",
+    " considers ",
+    " to be ",
+    " (rather than using the player relationship)."
+   ],
+   "ui": "Team_/ Override a team's relationship to another player."
+  },
+  "TEAM_SET_OVERRIDE_RELATION_TO_TEAM": {
+   "enum": "TEAM_SET_OVERRIDE_RELATION_TO_TEAM",
+   "id": 178,
+   "params": [
+    "TEAM",
+    "TEAM",
+    "RELATION"
+   ],
+   "strings": [
+    " ",
+    " considers ",
+    " to be ",
+    " (rather than using the player relationship)."
+   ],
+   "ui": "Team_/ Override a team's relationship to another team."
+  },
+  "TEAM_SET_REPULSOR": {
+   "enum": "TEAM_SET_REPULSOR",
+   "id": 232,
+   "params": [
+    "TEAM",
+    "BOOLEAN"
+   ],
+   "strings": [
+    " ",
+    " REPULSOR flag is "
+   ],
+   "ui": "Team_/Internal/Repulsor/Set the REPULSOR flag of a team."
+  },
+  "TEAM_SET_STATE": {
+   "enum": "TEAM_SET_STATE",
+   "id": 37,
+   "params": [
+    "TEAM",
+    "TEAM_STATE"
+   ],
+   "strings": [
+    "Set ",
+    " to ",
+    "."
+   ],
+   "ui": "Team_/Misc/Team custom state - set state."
+  },
+  "TEAM_SET_STEALTH_ENABLED": {
+   "enum": "TEAM_SET_STEALTH_ENABLED",
+   "id": 292,
+   "params": [
+    "TEAM",
+    "BOOLEAN"
+   ],
+   "strings": [
+    "Set ",
+    " stealth ability to ",
+    "."
+   ],
+   "ui": "Team_/Status/Stealth set enabled or disabled."
+  },
+  "TEAM_SET_UNMANNED_STATUS": {
+   "enum": "TEAM_SET_UNMANNED_STATUS",
+   "id": 339,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    "Make ",
+    " unmanned."
+   ],
+   "ui": "Team_/Status/Make unmanned."
+  },
+  "TEAM_SPIN_FOR_FRAMECOUNT": {
+   "enum": "TEAM_SPIN_FOR_FRAMECOUNT",
+   "id": 261,
+   "params": [
+    "TEAM",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " continue their current action for at least ",
+    " frames."
+   ],
+   "ui": "Team_/ Set to continue current action for some number of frames."
+  },
+  "TEAM_STOP": {
+   "enum": "TEAM_STOP",
+   "id": 175,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " stops."
+   ],
+   "ui": "Team_/ Set to stop."
+  },
+  "TEAM_STOP_AND_DISBAND": {
+   "enum": "TEAM_STOP_AND_DISBAND",
+   "id": 176,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " stops, then disbands."
+   ],
+   "ui": "Team_/ Set to stop, then disband."
+  },
+  "TEAM_STOP_SEQUENTIAL_SCRIPT": {
+   "enum": "TEAM_STOP_SEQUENTIAL_SCRIPT",
+   "id": 192,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " stops executing."
+   ],
+   "ui": "Team_/ Execute script sequentially -- stop."
+  },
+  "TEAM_TRANSFER_TO_PLAYER": {
+   "enum": "TEAM_TRANSFER_TO_PLAYER",
+   "id": 153,
+   "params": [
+    "TEAM",
+    "SIDE"
+   ],
+   "strings": [
+    "Control of ",
+    " transfers to "
+   ],
+   "ui": "Team_/ Transfer control of a team to a player."
+  },
+  "TEAM_USE_COMMANDBUTTON_ABILITY": {
+   "enum": "TEAM_USE_COMMANDBUTTON_ABILITY",
+   "id": 241,
+   "params": [
+    "TEAM",
+    "COMMANDBUTTON_ALL_ABILITIES"
+   ],
+   "strings": [
+    " ",
+    " use ",
+    "."
+   ],
+   "ui": "Team_/ Use commandbutton ability."
+  },
+  "TEAM_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT": {
+   "enum": "TEAM_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT",
+   "id": 239,
+   "params": [
+    "TEAM",
+    "COMMANDBUTTON_ALL_ABILITIES",
+    "WAYPOINT"
+   ],
+   "strings": [
+    " ",
+    " use ",
+    " at ",
+    "."
+   ],
+   "ui": "Team_/ Use commandbutton ability at a waypoint."
+  },
+  "TEAM_USE_COMMANDBUTTON_ABILITY_ON_NAMED": {
+   "enum": "TEAM_USE_COMMANDBUTTON_ABILITY_ON_NAMED",
+   "id": 238,
+   "params": [
+    "TEAM",
+    "COMMANDBUTTON_ALL_ABILITIES",
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " use ",
+    " on ",
+    "."
+   ],
+   "ui": "Team_/ Use commandbutton ability on an object."
+  },
+  "TEAM_WAIT_FOR_NOT_CONTAINED_ALL": {
+   "enum": "TEAM_WAIT_FOR_NOT_CONTAINED_ALL",
+   "id": 279,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " all delay until they are no longer contained."
+   ],
+   "ui": "Team_/ Delay a sequential script until the team is no longer contained - all"
+  },
+  "TEAM_WAIT_FOR_NOT_CONTAINED_PARTIAL": {
+   "enum": "TEAM_WAIT_FOR_NOT_CONTAINED_PARTIAL",
+   "id": 280,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " delay until at least one of them is no longer contained."
+   ],
+   "ui": "Team_/ Delay a sequential script until the team is no longer contained - partial"
+  },
+  "TEAM_WANDER": {
+   "enum": "TEAM_WANDER",
+   "id": 112,
+   "params": [
+    "TEAM",
+    "WAYPOINT_PATH"
+   ],
+   "strings": [
+    "Have ",
+    " wander along "
+   ],
+   "ui": "Team_/Move/Set to follow a waypoint path -- wander."
+  },
+  "TEAM_WANDER_IN_PLACE": {
+   "enum": "TEAM_WANDER_IN_PLACE",
+   "id": 233,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    "Have ",
+    " wander around its current location."
+   ],
+   "ui": "Team_/Move/Set to wander around current location."
+  },
+  "TECHTREE_MODIFY_BUILDABILITY_OBJECT": {
+   "enum": "TECHTREE_MODIFY_BUILDABILITY_OBJECT",
+   "id": 211,
+   "params": [
+    "OBJECT_TYPE",
+    "BUILDABLE"
+   ],
+   "strings": [
+    " ",
+    " becomes "
+   ],
+   "ui": "Map_/ Adjust the tech tree for a specific object type."
+  },
+  "UNFREEZE_TIME": {
+   "enum": "UNFREEZE_TIME",
+   "id": 138,
+   "params": [],
+   "strings": [
+    "Unfreeze time."
+   ],
+   "ui": "Scripting_/Time/Unfreeze time."
+  },
+  "UNIT_AFFECT_OBJECT_PANEL_FLAGS": {
+   "enum": "UNIT_AFFECT_OBJECT_PANEL_FLAGS",
+   "id": 299,
+   "params": [
+    "UNIT",
+    "OBJECT_PANEL_FLAG",
+    "BOOLEAN"
+   ],
+   "strings": [
+    " ",
+    " changes the value of flag ",
+    " to ",
+    "."
+   ],
+   "ui": "Unit_/ Affect flags set on object panel."
+  },
+  "UNIT_DESTROY_ALL_CONTAINED": {
+   "enum": "UNIT_DESTROY_ALL_CONTAINED",
+   "id": 207,
+   "params": [
+    "UNIT"
+   ],
+   "strings": [
+    "All units inside ",
+    " are killed."
+   ],
+   "ui": "Unit_/ Kill all units contained within a specific transport or structure."
+  },
+  "UNIT_EXECUTE_SEQUENTIAL_SCRIPT": {
+   "enum": "UNIT_EXECUTE_SEQUENTIAL_SCRIPT",
+   "id": 187,
+   "params": [
+    "UNIT",
+    "SCRIPT"
+   ],
+   "strings": [
+    " ",
+    " executes ",
+    " sequentially."
+   ],
+   "ui": "Unit_/ Set a specific unit to execute a script sequentially."
+  },
+  "UNIT_EXECUTE_SEQUENTIAL_SCRIPT_LOOPING": {
+   "enum": "UNIT_EXECUTE_SEQUENTIAL_SCRIPT_LOOPING",
+   "id": 188,
+   "params": [
+    "UNIT",
+    "SCRIPT",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " executes ",
+    " sequentially, ",
+    " times. (0=forever)"
+   ],
+   "ui": "Unit_/ Set a specific unit to execute a looping sequential script."
+  },
+  "UNIT_GUARD_FOR_FRAMECOUNT": {
+   "enum": "UNIT_GUARD_FOR_FRAMECOUNT",
+   "id": 193,
+   "params": [
+    "UNIT",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " guards for ",
+    " frames."
+   ],
+   "ui": "Unit_/ Set to guard for some number of frames."
+  },
+  "UNIT_IDLE_FOR_FRAMECOUNT": {
+   "enum": "UNIT_IDLE_FOR_FRAMECOUNT",
+   "id": 194,
+   "params": [
+    "UNIT",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " idles for ",
+    " frames."
+   ],
+   "ui": "Unit_/ Set to idle for some number of frames."
+  },
+  "UNIT_MOVE_TOWARDS_NEAREST_OBJECT_TYPE": {
+   "enum": "UNIT_MOVE_TOWARDS_NEAREST_OBJECT_TYPE",
+   "id": 227,
+   "params": [
+    "UNIT",
+    "OBJECT_TYPE",
+    "TRIGGER_AREA"
+   ],
+   "strings": [
+    " ",
+    " will move towards the nearest ",
+    " within "
+   ],
+   "ui": "Unit_/ Move unit towards the nearest object of a specific type."
+  },
+  "UNIT_SPAWN_NAMED_LOCATION_ORIENTATION": {
+   "enum": "UNIT_SPAWN_NAMED_LOCATION_ORIENTATION",
+   "id": 309,
+   "params": [
+    "UNIT",
+    "OBJECT_TYPE",
+    "TEAM",
+    "COORD3D",
+    "ANGLE"
+   ],
+   "strings": [
+    "Spawn ",
+    " of type ",
+    " on team ",
+    " at position (",
+    "), rotated ",
+    " ."
+   ],
+   "ui": "Unit_/ Spawn -- named unit on a team at a position with an orientation."
+  },
+  "UNIT_STOP_SEQUENTIAL_SCRIPT": {
+   "enum": "UNIT_STOP_SEQUENTIAL_SCRIPT",
+   "id": 189,
+   "params": [
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " stops executing."
+   ],
+   "ui": "Unit_/ Set a specific unit to stop executing a sequential script."
+  },
+  "VICTORY": {
+   "enum": "VICTORY",
+   "id": 3,
+   "params": [],
+   "strings": [
+    "Show 'Victorious' window and end game"
+   ],
+   "ui": "Multiplayer_/ Announce victory."
+  },
+  "WAREHOUSE_SET_VALUE": {
+   "enum": "WAREHOUSE_SET_VALUE",
+   "id": 212,
+   "params": [
+    "UNIT",
+    "INT"
+   ],
+   "strings": [
+    "Warehouse named ",
+    " is set to having ",
+    " dollars worth of boxes. "
+   ],
+   "ui": "Unit_/ Set cash value of Warehouse."
+  },
+  "WATER_CHANGE_HEIGHT": {
+   "enum": "WATER_CHANGE_HEIGHT",
+   "id": 197,
+   "params": [
+    "TRIGGER_AREA",
+    "REAL"
+   ],
+   "strings": [
+    " ",
+    " changes altitude to "
+   ],
+   "ui": "Map_/ Adjust water height to a new level"
+  },
+  "WATER_CHANGE_HEIGHT_OVER_TIME": {
+   "enum": "WATER_CHANGE_HEIGHT_OVER_TIME",
+   "id": 200,
+   "params": [
+    "TRIGGER_AREA",
+    "REAL",
+    "REAL",
+    "REAL"
+   ],
+   "strings": [
+    " ",
+    " changes altitude to ",
+    " in ",
+    " seconds doing ",
+    " dam_/sec."
+   ],
+   "ui": "Map_/ Adjust water height to a new level with damage over time"
+  },
+  "ZOOM_CAMERA": {
+   "enum": "ZOOM_CAMERA",
+   "id": 117,
+   "params": [
+    "REAL",
+    "REAL",
+    "REAL",
+    "REAL"
+   ],
+   "strings": [
+    "Change camera zoom to ",
+    " in ",
+    " seconds, ease-in ",
+    " seconds, ease-out ",
+    " seconds."
+   ],
+   "ui": "Camera_/Adjust/Change the camera zoom."
+  }
+ },
+ "conditions": {
+  "BRIDGE_BROKEN": {
+   "enum": "BRIDGE_BROKEN",
+   "id": 54,
+   "params": [
+    "BRIDGE"
+   ],
+   "strings": [
+    " ",
+    " has been broken."
+   ],
+   "ui": "Unit_/ Bridge is broken."
+  },
+  "BRIDGE_REPAIRED": {
+   "enum": "BRIDGE_REPAIRED",
+   "id": 53,
+   "params": [
+    "BRIDGE"
+   ],
+   "strings": [
+    " ",
+    " has been repaired."
+   ],
+   "ui": "Unit_/ Bridge is repaired."
+  },
+  "BUILDING_ENTERED_BY_PLAYER": {
+   "enum": "BUILDING_ENTERED_BY_PLAYER",
+   "id": 50,
+   "params": [
+    "SIDE",
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " has entered building named "
+   ],
+   "ui": "Player_/ Player has entered a specific building."
+  },
+  "BUILT_BY_PLAYER": {
+   "enum": "BUILT_BY_PLAYER",
+   "id": 23,
+   "params": [
+    "OBJECT_TYPE",
+    "SIDE"
+   ],
+   "strings": [
+    " ",
+    " has been built by "
+   ],
+   "ui": "Player_/ Player has built an object type."
+  },
+  "CAMERA_MOVEMENT_FINISHED": {
+   "enum": "CAMERA_MOVEMENT_FINISHED",
+   "id": 9,
+   "params": [],
+   "strings": [
+    "The camera movement has finished."
+   ],
+   "ui": "Camera_/ Camera movement finished."
+  },
+  "CONDITION_FALSE": {
+   "enum": "CONDITION_FALSE",
+   "id": 0,
+   "params": [],
+   "strings": [
+    "False."
+   ],
+   "ui": "Scripting_/ False."
+  },
+  "CONDITION_TRUE": {
+   "enum": "CONDITION_TRUE",
+   "id": 3,
+   "params": [],
+   "strings": [
+    "True."
+   ],
+   "ui": "Scripting_/ True."
+  },
+  "COUNTER": {
+   "enum": "COUNTER",
+   "id": 1,
+   "params": [
+    "COUNTER",
+    "COMPARISON",
+    "INT"
+   ],
+   "strings": [
+    "Counter ",
+    " IS ",
+    " "
+   ],
+   "ui": "Scripting_/ Counter compared to a value."
+  },
+  "ENEMY_SIGHTED": {
+   "enum": "ENEMY_SIGHTED",
+   "id": 51,
+   "params": [
+    "UNIT",
+    "RELATION",
+    "SIDE"
+   ],
+   "strings": [
+    " ",
+    " sees a(n) ",
+    " unit belonging to ",
+    "."
+   ],
+   "ui": "Unit_/ Unit has sighted a(n) friendly/neutral/enemy unit belonging to a side."
+  },
+  "FLAG": {
+   "enum": "FLAG",
+   "id": 2,
+   "params": [
+    "FLAG",
+    "BOOLEAN"
+   ],
+   "strings": [
+    " ",
+    " IS "
+   ],
+   "ui": "Scripting_/ Flag compared to a value."
+  },
+  "HAS_FINISHED_AUDIO": {
+   "enum": "HAS_FINISHED_AUDIO",
+   "id": 49,
+   "params": [
+    "SOUND"
+   ],
+   "strings": [
+    " ",
+    " has completed playing."
+   ],
+   "ui": "Multimedia_/ Sound has completed playing."
+  },
+  "HAS_FINISHED_SPEECH": {
+   "enum": "HAS_FINISHED_SPEECH",
+   "id": 48,
+   "params": [
+    "DIALOG"
+   ],
+   "strings": [
+    " ",
+    " has completed playing."
+   ],
+   "ui": "Multimedia_/ Speech has completed playing."
+  },
+  "HAS_FINISHED_VIDEO": {
+   "enum": "HAS_FINISHED_VIDEO",
+   "id": 47,
+   "params": [
+    "MOVIE"
+   ],
+   "strings": [
+    " ",
+    " has completed playing."
+   ],
+   "ui": "Multimedia_/ Video has completed playing."
+  },
+  "MISSION_ATTEMPTS": {
+   "enum": "MISSION_ATTEMPTS",
+   "id": 29,
+   "params": [
+    "SIDE",
+    "COMPARISON",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " has attempted the mission ",
+    " ",
+    " times."
+   ],
+   "ui": "Player_/ Player has attempted the mission a number of times."
+  },
+  "MULTIPLAYER_ALLIED_DEFEAT": {
+   "enum": "MULTIPLAYER_ALLIED_DEFEAT",
+   "id": 44,
+   "params": [],
+   "strings": [
+    "The multiplayer game has ended in defeat for the local player and his allies."
+   ],
+   "ui": "Multiplayer_/ Multiplayer allied defeat."
+  },
+  "MULTIPLAYER_ALLIED_VICTORY": {
+   "enum": "MULTIPLAYER_ALLIED_VICTORY",
+   "id": 43,
+   "params": [],
+   "strings": [
+    "The multiplayer game has ended in victory for the local player and his allies."
+   ],
+   "ui": "Multiplayer_/ Multiplayer allied victory."
+  },
+  "MULTIPLAYER_PLAYER_DEFEAT": {
+   "enum": "MULTIPLAYER_PLAYER_DEFEAT",
+   "id": 45,
+   "params": [],
+   "strings": [
+    "Everything belonging to the local player has been destroyed, but his allies may or may not have been defeated."
+   ],
+   "ui": "Multiplayer_/ Multiplayer local player defeat check."
+  },
+  "MUSIC_TRACK_HAS_COMPLETED": {
+   "enum": "MUSIC_TRACK_HAS_COMPLETED",
+   "id": 103,
+   "params": [
+    "MUSIC",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " has completed at least ",
+    " times. (NOTE: This can only be used to start other music. USING THIS SCRIPT IN ANY OTHER WAY WILL CAUSE REPLAYS TO NOT WORK.)"
+   ],
+   "ui": "Multimedia_/ Music track has completed some number of times."
+  },
+  "NAMED_ATTACKED_BY_OBJECTTYPE": {
+   "enum": "NAMED_ATTACKED_BY_OBJECTTYPE",
+   "id": 19,
+   "params": [
+    "UNIT",
+    "OBJECT_TYPE"
+   ],
+   "strings": [
+    " ",
+    " has been attacked by a(n) "
+   ],
+   "ui": "Unit_/ Unit is attacked by a specific unit type."
+  },
+  "NAMED_ATTACKED_BY_PLAYER": {
+   "enum": "NAMED_ATTACKED_BY_PLAYER",
+   "id": 21,
+   "params": [
+    "UNIT",
+    "SIDE"
+   ],
+   "strings": [
+    " ",
+    " has been attacked by "
+   ],
+   "ui": "Unit_/ Unit has been attacked by a player."
+  },
+  "NAMED_BUILDING_IS_EMPTY": {
+   "enum": "NAMED_BUILDING_IS_EMPTY",
+   "id": 77,
+   "params": [
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " is empty."
+   ],
+   "ui": "Unit_/ A specific building is empty."
+  },
+  "NAMED_CREATED": {
+   "enum": "NAMED_CREATED",
+   "id": 24,
+   "params": [
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " has been created."
+   ],
+   "ui": "Unit_/ Unit has been created."
+  },
+  "NAMED_DESTROYED": {
+   "enum": "NAMED_DESTROYED",
+   "id": 15,
+   "params": [
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " has been destroyed."
+   ],
+   "ui": "Unit_/ Unit is destroyed."
+  },
+  "NAMED_DISCOVERED": {
+   "enum": "NAMED_DISCOVERED",
+   "id": 27,
+   "params": [
+    "UNIT",
+    "SIDE"
+   ],
+   "strings": [
+    " ",
+    " has been discovered by "
+   ],
+   "ui": "Player_/ Player has discovered a specific unit."
+  },
+  "NAMED_DYING": {
+   "enum": "NAMED_DYING",
+   "id": 55,
+   "params": [
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " has been killed, but still on screen."
+   ],
+   "ui": "Unit_/ Unit is dying."
+  },
+  "NAMED_ENTERED_AREA": {
+   "enum": "NAMED_ENTERED_AREA",
+   "id": 37,
+   "params": [
+    "UNIT",
+    "TRIGGER_AREA"
+   ],
+   "strings": [
+    " ",
+    " enters "
+   ],
+   "ui": "Unit_/ Unit enters an area."
+  },
+  "NAMED_EXITED_AREA": {
+   "enum": "NAMED_EXITED_AREA",
+   "id": 38,
+   "params": [
+    "UNIT",
+    "TRIGGER_AREA"
+   ],
+   "strings": [
+    " ",
+    " exits "
+   ],
+   "ui": "Unit_/ Unit exits an area."
+  },
+  "NAMED_HAS_FREE_CONTAINER_SLOTS": {
+   "enum": "NAMED_HAS_FREE_CONTAINER_SLOTS",
+   "id": 108,
+   "params": [
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " has free container slots."
+   ],
+   "ui": "Unit_/ Unit has free container slots."
+  },
+  "NAMED_INSIDE_AREA": {
+   "enum": "NAMED_INSIDE_AREA",
+   "id": 13,
+   "params": [
+    "UNIT",
+    "TRIGGER_AREA"
+   ],
+   "strings": [
+    " ",
+    " is inside "
+   ],
+   "ui": "Unit_/ Unit inside an area."
+  },
+  "NAMED_NOT_DESTROYED": {
+   "enum": "NAMED_NOT_DESTROYED",
+   "id": 16,
+   "params": [
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " exists and is alive."
+   ],
+   "ui": "Unit_/ Unit exists and is alive."
+  },
+  "NAMED_OUTSIDE_AREA": {
+   "enum": "NAMED_OUTSIDE_AREA",
+   "id": 14,
+   "params": [
+    "UNIT",
+    "TRIGGER_AREA"
+   ],
+   "strings": [
+    " ",
+    " is outside "
+   ],
+   "ui": "Unit_/ Unit outside an area."
+  },
+  "NAMED_OWNED_BY_PLAYER": {
+   "enum": "NAMED_OWNED_BY_PLAYER",
+   "id": 30,
+   "params": [
+    "UNIT",
+    "SIDE"
+   ],
+   "strings": [
+    " ",
+    " is owned by "
+   ],
+   "ui": "Player_/ Player owns the specific Unit."
+  },
+  "NAMED_REACHED_WAYPOINTS_END": {
+   "enum": "NAMED_REACHED_WAYPOINTS_END",
+   "id": 34,
+   "params": [
+    "UNIT",
+    "WAYPOINT_PATH"
+   ],
+   "strings": [
+    " ",
+    " has reached the end of "
+   ],
+   "ui": "Unit_/ Unit has reached the end of a specific waypoint path."
+  },
+  "NAMED_SELECTED": {
+   "enum": "NAMED_SELECTED",
+   "id": 36,
+   "params": [
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " is currently selected."
+   ],
+   "ui": "Unit_/ Unit currently selected."
+  },
+  "NAMED_TOTALLY_DEAD": {
+   "enum": "NAMED_TOTALLY_DEAD",
+   "id": 56,
+   "params": [
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " has been killed, and is finished dying."
+   ],
+   "ui": "Unit_/ Unit is finished dying."
+  },
+  "PLAYER_ACQUIRED_SCIENCE": {
+   "enum": "PLAYER_ACQUIRED_SCIENCE",
+   "id": 100,
+   "params": [
+    "SIDE",
+    "SCIENCE"
+   ],
+   "strings": [
+    "Player ",
+    " acquired ",
+    "."
+   ],
+   "ui": "Player_/ Player acquired a Science."
+  },
+  "PLAYER_ALL_BUILDFACILITIES_DESTROYED": {
+   "enum": "PLAYER_ALL_BUILDFACILITIES_DESTROYED",
+   "id": 6,
+   "params": [
+    "SIDE"
+   ],
+   "strings": [
+    "All factories belonging to ",
+    " have been destroyed."
+   ],
+   "ui": "Player_/ All factories destroyed."
+  },
+  "PLAYER_ALL_DESTROYED": {
+   "enum": "PLAYER_ALL_DESTROYED",
+   "id": 5,
+   "params": [
+    "SIDE"
+   ],
+   "strings": [
+    "Everything belonging to ",
+    " has been destroyed."
+   ],
+   "ui": "Player_/ All destroyed."
+  },
+  "PLAYER_BUILT_UPGRADE": {
+   "enum": "PLAYER_BUILT_UPGRADE",
+   "id": 68,
+   "params": [
+    "SIDE",
+    "UPGRADE"
+   ],
+   "strings": [
+    "Player ",
+    " built ",
+    "."
+   ],
+   "ui": "Player_/ Player built an upgrade."
+  },
+  "PLAYER_BUILT_UPGRADE_FROM_NAMED": {
+   "enum": "PLAYER_BUILT_UPGRADE_FROM_NAMED",
+   "id": 69,
+   "params": [
+    "SIDE",
+    "UPGRADE",
+    "UNIT"
+   ],
+   "strings": [
+    "Player ",
+    " built ",
+    " from ",
+    "."
+   ],
+   "ui": "Player_/ Player built an upgrade from a named unit."
+  },
+  "PLAYER_CAN_PURCHASE_SCIENCE": {
+   "enum": "PLAYER_CAN_PURCHASE_SCIENCE",
+   "id": 102,
+   "params": [
+    "SIDE",
+    "SCIENCE"
+   ],
+   "strings": [
+    "Player ",
+    " can purchase ",
+    "."
+   ],
+   "ui": "Player_/ Player can purchase a particular Science (has all prereqs & points)."
+  },
+  "PLAYER_COMPLETED_SPECIAL_POWER": {
+   "enum": "PLAYER_COMPLETED_SPECIAL_POWER",
+   "id": 61,
+   "params": [
+    "SIDE",
+    "SPECIAL_POWER"
+   ],
+   "strings": [
+    "Player ",
+    " completed using ",
+    "."
+   ],
+   "ui": "Player_/ Player completed using a special power."
+  },
+  "PLAYER_COMPLETED_SPECIAL_POWER_FROM_NAMED": {
+   "enum": "PLAYER_COMPLETED_SPECIAL_POWER_FROM_NAMED",
+   "id": 64,
+   "params": [
+    "SIDE",
+    "SPECIAL_POWER",
+    "UNIT"
+   ],
+   "strings": [
+    "Player ",
+    " completed using ",
+    " from ",
+    "."
+   ],
+   "ui": "Player_/ Player completed using a special power from a named unit."
+  },
+  "PLAYER_DESTROYED_N_BUILDINGS_PLAYER": {
+   "enum": "PLAYER_DESTROYED_N_BUILDINGS_PLAYER",
+   "id": 70,
+   "params": [
+    "SIDE",
+    "INT",
+    "SIDE"
+   ],
+   "strings": [
+    "Player ",
+    " destroyed ",
+    " or more buildings owned by ",
+    "."
+   ],
+   "ui": "Player_/ Player destroyed N or more of an opponent's buildings."
+  },
+  "PLAYER_EXCESS_POWER_COMPARE_VALUE": {
+   "enum": "PLAYER_EXCESS_POWER_COMPARE_VALUE",
+   "id": 83,
+   "params": [
+    "SIDE",
+    "COMPARISON",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " has ",
+    " ",
+    " excess kilowatts power supply."
+   ],
+   "ui": "Player_/ Player has (comparison) kilowatts excess power supply."
+  },
+  "PLAYER_HAS_COMPARISON_UNIT_KIND_IN_TRIGGER_AREA": {
+   "enum": "PLAYER_HAS_COMPARISON_UNIT_KIND_IN_TRIGGER_AREA",
+   "id": 74,
+   "params": [
+    "SIDE",
+    "COMPARISON",
+    "INT",
+    "KIND_OF_PARAM",
+    "TRIGGER_AREA"
+   ],
+   "strings": [
+    " ",
+    " has ",
+    " ",
+    " unit or structure with ",
+    " in the "
+   ],
+   "ui": "Player_/ Player has (comparison) kind of unit or structure in an area."
+  },
+  "PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA": {
+   "enum": "PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA",
+   "id": 73,
+   "params": [
+    "SIDE",
+    "COMPARISON",
+    "INT",
+    "OBJECT_TYPE",
+    "TRIGGER_AREA"
+   ],
+   "strings": [
+    " ",
+    " has ",
+    " ",
+    " unit or structure of type ",
+    " in the "
+   ],
+   "ui": "Player_/ Player has (comparison) unit type in an area."
+  },
+  "PLAYER_HAS_CREDITS": {
+   "enum": "PLAYER_HAS_CREDITS",
+   "id": 26,
+   "params": [
+    "INT",
+    "COMPARISON",
+    "SIDE"
+   ],
+   "strings": [
+    " ",
+    " is ",
+    " the number of credits possessed by "
+   ],
+   "ui": "Player_/ Player has (comparison) to a number of credits."
+  },
+  "PLAYER_HAS_NO_POWER": {
+   "enum": "PLAYER_HAS_NO_POWER",
+   "id": 46,
+   "params": [
+    "SIDE"
+   ],
+   "strings": [
+    " ",
+    " buildings are not powered."
+   ],
+   "ui": "Player_/ Player's base currently has no power."
+  },
+  "PLAYER_HAS_N_OR_FEWER_BUILDINGS": {
+   "enum": "PLAYER_HAS_N_OR_FEWER_BUILDINGS",
+   "id": 32,
+   "params": [
+    "SIDE",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " currently owns ",
+    " or fewer buildings."
+   ],
+   "ui": "Player_/ Player currently owns N or fewer buildings."
+  },
+  "PLAYER_HAS_N_OR_FEWER_FACTION_BUILDINGS": {
+   "enum": "PLAYER_HAS_N_OR_FEWER_FACTION_BUILDINGS",
+   "id": 78,
+   "params": [
+    "SIDE",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " currently owns ",
+    " or fewer faction buildings."
+   ],
+   "ui": "Player_/ Player currently owns N or fewer faction buildings."
+  },
+  "PLAYER_HAS_OBJECT_COMPARISON": {
+   "enum": "PLAYER_HAS_OBJECT_COMPARISON",
+   "id": 57,
+   "params": [
+    "SIDE",
+    "COMPARISON",
+    "INT",
+    "OBJECT_TYPE"
+   ],
+   "strings": [
+    " ",
+    " has ",
+    " ",
+    " unit or structure of type "
+   ],
+   "ui": "Player_/ Player has (comparison) unit type."
+  },
+  "PLAYER_HAS_POWER": {
+   "enum": "PLAYER_HAS_POWER",
+   "id": 33,
+   "params": [
+    "SIDE"
+   ],
+   "strings": [
+    " ",
+    " buildings are powered."
+   ],
+   "ui": "Player_/ Player's base currently has power."
+  },
+  "PLAYER_HAS_SCIENCEPURCHASEPOINTS": {
+   "enum": "PLAYER_HAS_SCIENCEPURCHASEPOINTS",
+   "id": 101,
+   "params": [
+    "SIDE",
+    "INT"
+   ],
+   "strings": [
+    "Player ",
+    " has at least ",
+    " Science Purchase Points available."
+   ],
+   "ui": "Player_/ Player has a certain number of Science Purchase Points available."
+  },
+  "PLAYER_LOST_OBJECT_TYPE": {
+   "enum": "PLAYER_LOST_OBJECT_TYPE",
+   "id": 104,
+   "params": [
+    "SIDE",
+    "OBJECT_TYPE"
+   ],
+   "strings": [
+    " ",
+    " has lost an object of type ",
+    " (can be an object type list)."
+   ],
+   "ui": "Player_/ Player has lost an object of type."
+  },
+  "PLAYER_MIDWAY_SPECIAL_POWER": {
+   "enum": "PLAYER_MIDWAY_SPECIAL_POWER",
+   "id": 62,
+   "params": [
+    "SIDE",
+    "SPECIAL_POWER"
+   ],
+   "strings": [
+    "Player ",
+    " is midway using ",
+    "."
+   ],
+   "ui": "Player_/ Player is midway through using a special power."
+  },
+  "PLAYER_MIDWAY_SPECIAL_POWER_FROM_NAMED": {
+   "enum": "PLAYER_MIDWAY_SPECIAL_POWER_FROM_NAMED",
+   "id": 65,
+   "params": [
+    "SIDE",
+    "SPECIAL_POWER",
+    "UNIT"
+   ],
+   "strings": [
+    "Player ",
+    " is midway using ",
+    " from ",
+    "."
+   ],
+   "ui": "Player_/ Player is midway through using a special power from a named unit."
+  },
+  "PLAYER_POWER_COMPARE_PERCENT": {
+   "enum": "PLAYER_POWER_COMPARE_PERCENT",
+   "id": 82,
+   "params": [
+    "SIDE",
+    "COMPARISON",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " has ",
+    " ",
+    " percent power supply ratio."
+   ],
+   "ui": "Player_/ Player has (comparison) percent power supply to consumption."
+  },
+  "PLAYER_TRIGGERED_SPECIAL_POWER": {
+   "enum": "PLAYER_TRIGGERED_SPECIAL_POWER",
+   "id": 60,
+   "params": [
+    "SIDE",
+    "SPECIAL_POWER"
+   ],
+   "strings": [
+    "Player ",
+    " starts using ",
+    "."
+   ],
+   "ui": "Player_/ Player starts using a special power."
+  },
+  "PLAYER_TRIGGERED_SPECIAL_POWER_FROM_NAMED": {
+   "enum": "PLAYER_TRIGGERED_SPECIAL_POWER_FROM_NAMED",
+   "id": 63,
+   "params": [
+    "SIDE",
+    "SPECIAL_POWER",
+    "UNIT"
+   ],
+   "strings": [
+    "Player ",
+    " starts using ",
+    " from ",
+    "."
+   ],
+   "ui": "Player_/ Player start using a special power from a named unit."
+  },
+  "SKIRMISH_COMMAND_BUTTON_READY_ALL": {
+   "enum": "SKIRMISH_COMMAND_BUTTON_READY_ALL",
+   "id": 89,
+   "params": [
+    "SIDE",
+    "TEAM",
+    "COMMANDBUTTON_ALL_ABILITIES"
+   ],
+   "strings": [
+    " ",
+    "'s ",
+    " are ready to use ",
+    " (all applicable members)."
+   ],
+   "ui": "Skirmish_/ Command Ability is ready - all."
+  },
+  "SKIRMISH_COMMAND_BUTTON_READY_PARTIAL": {
+   "enum": "SKIRMISH_COMMAND_BUTTON_READY_PARTIAL",
+   "id": 90,
+   "params": [
+    "SIDE",
+    "TEAM",
+    "COMMANDBUTTON_ALL_ABILITIES"
+   ],
+   "strings": [
+    " ",
+    "'s ",
+    " are ready to use ",
+    " (at least one member)."
+   ],
+   "ui": "Skirmish_/ Command Ability is ready - partial"
+  },
+  "SKIRMISH_NAMED_AREA_EXIST": {
+   "enum": "SKIRMISH_NAMED_AREA_EXIST",
+   "id": 95,
+   "params": [
+    "SIDE",
+    "TRIGGER_AREA"
+   ],
+   "strings": [
+    " ",
+    ". ",
+    " exists."
+   ],
+   "ui": "Skirmish_/ Area exists."
+  },
+  "SKIRMISH_PLAYER_FACTION": {
+   "enum": "SKIRMISH_PLAYER_FACTION",
+   "id": 86,
+   "params": [
+    "SIDE",
+    "FACTION_NAME"
+   ],
+   "strings": [
+    " ",
+    " is "
+   ],
+   "ui": "Skirmish_/ Player is faction. - untested"
+  },
+  "SKIRMISH_PLAYER_HAS_BEEN_ATTACKED_BY_PLAYER": {
+   "enum": "SKIRMISH_PLAYER_HAS_BEEN_ATTACKED_BY_PLAYER",
+   "id": 97,
+   "params": [
+    "SIDE",
+    "SIDE"
+   ],
+   "strings": [
+    " ",
+    " has been attacked by ",
+    "."
+   ],
+   "ui": "Skirmish_/ Player has been attacked by player."
+  },
+  "SKIRMISH_PLAYER_HAS_COMPARISON_CAPTURED_UNITS": {
+   "enum": "SKIRMISH_PLAYER_HAS_COMPARISON_CAPTURED_UNITS",
+   "id": 94,
+   "params": [
+    "SIDE",
+    "COMPARISON",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " has captured ",
+    " ",
+    " units."
+   ],
+   "ui": "Skirmish_/ Player has captured units -- comparison"
+  },
+  "SKIRMISH_PLAYER_HAS_COMPARISON_GARRISONED": {
+   "enum": "SKIRMISH_PLAYER_HAS_COMPARISON_GARRISONED",
+   "id": 93,
+   "params": [
+    "SIDE",
+    "COMPARISON",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " has ",
+    " ",
+    " garrisoned buildings."
+   ],
+   "ui": "Skirmish_/ Player has garrisoned buildings -- comparison."
+  },
+  "SKIRMISH_PLAYER_HAS_DISCOVERED_PLAYER": {
+   "enum": "SKIRMISH_PLAYER_HAS_DISCOVERED_PLAYER",
+   "id": 99,
+   "params": [
+    "SIDE",
+    "SIDE"
+   ],
+   "strings": [
+    " ",
+    " has discovered ",
+    "."
+   ],
+   "ui": "Skirmish_/ Player has discovered another player."
+  },
+  "SKIRMISH_PLAYER_HAS_PREREQUISITE_TO_BUILD": {
+   "enum": "SKIRMISH_PLAYER_HAS_PREREQUISITE_TO_BUILD",
+   "id": 92,
+   "params": [
+    "SIDE",
+    "OBJECT_TYPE"
+   ],
+   "strings": [
+    " ",
+    " can build ",
+    "."
+   ],
+   "ui": "Skirmish_/ Player has prerequisites to build an object type."
+  },
+  "SKIRMISH_PLAYER_HAS_UNITS_IN_AREA": {
+   "enum": "SKIRMISH_PLAYER_HAS_UNITS_IN_AREA",
+   "id": 96,
+   "params": [
+    "SIDE",
+    "TRIGGER_AREA"
+   ],
+   "strings": [
+    " ",
+    " has units in ",
+    "."
+   ],
+   "ui": "Skirmish_/ Player has units in an area"
+  },
+  "SKIRMISH_PLAYER_IS_OUTSIDE_AREA": {
+   "enum": "SKIRMISH_PLAYER_IS_OUTSIDE_AREA",
+   "id": 98,
+   "params": [
+    "SIDE",
+    "TRIGGER_AREA"
+   ],
+   "strings": [
+    " ",
+    " doesn't have units in ",
+    "."
+   ],
+   "ui": "Skirmish_/ Player doesn't have units in an area."
+  },
+  "SKIRMISH_SPECIAL_POWER_READY": {
+   "enum": "SKIRMISH_SPECIAL_POWER_READY",
+   "id": 84,
+   "params": [
+    "SIDE",
+    "SPECIAL_POWER"
+   ],
+   "strings": [
+    " ",
+    " is ready to fire ",
+    "."
+   ],
+   "ui": "Skirmish_/ Player's special power is ready to fire."
+  },
+  "SKIRMISH_SUPPLIES_VALUE_WITHIN_DISTANCE": {
+   "enum": "SKIRMISH_SUPPLIES_VALUE_WITHIN_DISTANCE",
+   "id": 87,
+   "params": [
+    "SIDE",
+    "REAL",
+    "TRIGGER_AREA",
+    "REAL"
+   ],
+   "strings": [
+    " ",
+    " has supplies within ",
+    " of ",
+    " worth at least "
+   ],
+   "ui": "Skirmish Only_/ Supplies are within specified distance."
+  },
+  "SKIRMISH_TECH_BUILDING_WITHIN_DISTANCE": {
+   "enum": "SKIRMISH_TECH_BUILDING_WITHIN_DISTANCE",
+   "id": 88,
+   "params": [
+    "SIDE",
+    "REAL",
+    "TRIGGER_AREA"
+   ],
+   "strings": [
+    " ",
+    " has a tech building within ",
+    " of "
+   ],
+   "ui": "Skirmish Only_/ Tech building is within specified distance."
+  },
+  "SKIRMISH_UNOWNED_FACTION_UNIT_EXISTS": {
+   "enum": "SKIRMISH_UNOWNED_FACTION_UNIT_EXISTS",
+   "id": 91,
+   "params": [
+    "SIDE",
+    "COMPARISON",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    ". There are ",
+    " ",
+    " unowned faction units."
+   ],
+   "ui": "Skirmish_/ Unowned faction unit -- comparison."
+  },
+  "SKIRMISH_VALUE_IN_AREA": {
+   "enum": "SKIRMISH_VALUE_IN_AREA",
+   "id": 85,
+   "params": [
+    "SIDE",
+    "COMPARISON",
+    "INT",
+    "TRIGGER_AREA"
+   ],
+   "strings": [
+    " ",
+    " has ",
+    " ",
+    " within area "
+   ],
+   "ui": "Skirmish Only_/ Player has total value in area."
+  },
+  "START_POSITION_IS": {
+   "enum": "START_POSITION_IS",
+   "id": 107,
+   "params": [
+    "SIDE",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " starting position is ",
+    " ."
+   ],
+   "ui": "Skirmish_/ Start position."
+  },
+  "SUPPLY_SOURCE_ATTACKED": {
+   "enum": "SUPPLY_SOURCE_ATTACKED",
+   "id": 106,
+   "params": [
+    "SIDE"
+   ],
+   "strings": [
+    " ",
+    " supply source is under attack."
+   ],
+   "ui": "Skirmish_/ Supply source is attacked."
+  },
+  "SUPPLY_SOURCE_SAFE": {
+   "enum": "SUPPLY_SOURCE_SAFE",
+   "id": 105,
+   "params": [
+    "SIDE",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " closest supply source with at least ",
+    " available resources is SAFE from enemy influence."
+   ],
+   "ui": "Skirmish_/ Supply source is safe."
+  },
+  "TEAM_ALL_HAS_OBJECT_STATUS": {
+   "enum": "TEAM_ALL_HAS_OBJECT_STATUS",
+   "id": 80,
+   "params": [
+    "TEAM",
+    "OBJECT_STATUS"
+   ],
+   "strings": [
+    " ",
+    " has "
+   ],
+   "ui": "Team_/ Team has object status - all."
+  },
+  "TEAM_ATTACKED_BY_OBJECTTYPE": {
+   "enum": "TEAM_ATTACKED_BY_OBJECTTYPE",
+   "id": 20,
+   "params": [
+    "TEAM",
+    "OBJECT_TYPE"
+   ],
+   "strings": [
+    " ",
+    " has been attacked by a(n) "
+   ],
+   "ui": "Team_/ Team is attacked by a specific unit type."
+  },
+  "TEAM_ATTACKED_BY_PLAYER": {
+   "enum": "TEAM_ATTACKED_BY_PLAYER",
+   "id": 22,
+   "params": [
+    "TEAM",
+    "SIDE"
+   ],
+   "strings": [
+    " ",
+    " has been attacked by "
+   ],
+   "ui": "Team_/ Team has been attacked by a player."
+  },
+  "TEAM_CREATED": {
+   "enum": "TEAM_CREATED",
+   "id": 25,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " has been created."
+   ],
+   "ui": "Team_/ Team has been created."
+  },
+  "TEAM_DESTROYED": {
+   "enum": "TEAM_DESTROYED",
+   "id": 8,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " has been destroyed."
+   ],
+   "ui": "Team_/ Team is destroyed."
+  },
+  "TEAM_DISCOVERED": {
+   "enum": "TEAM_DISCOVERED",
+   "id": 28,
+   "params": [
+    "TEAM",
+    "SIDE"
+   ],
+   "strings": [
+    " ",
+    " has been discovered by "
+   ],
+   "ui": "Player_/ Player has discovered a team."
+  },
+  "TEAM_ENTERED_AREA_ENTIRELY": {
+   "enum": "TEAM_ENTERED_AREA_ENTIRELY",
+   "id": 39,
+   "params": [
+    "TEAM",
+    "TRIGGER_AREA",
+    "SURFACES_ALLOWED"
+   ],
+   "strings": [
+    " ",
+    " all enter ",
+    " (",
+    ")."
+   ],
+   "ui": "Team_/ Team entirely enters an area."
+  },
+  "TEAM_ENTERED_AREA_PARTIALLY": {
+   "enum": "TEAM_ENTERED_AREA_PARTIALLY",
+   "id": 40,
+   "params": [
+    "TEAM",
+    "TRIGGER_AREA",
+    "SURFACES_ALLOWED"
+   ],
+   "strings": [
+    "One unit from ",
+    " enters ",
+    " (",
+    ")."
+   ],
+   "ui": "Team_/ One unit enters an area."
+  },
+  "TEAM_EXITED_AREA_ENTIRELY": {
+   "enum": "TEAM_EXITED_AREA_ENTIRELY",
+   "id": 41,
+   "params": [
+    "TEAM",
+    "TRIGGER_AREA",
+    "SURFACES_ALLOWED"
+   ],
+   "strings": [
+    " ",
+    " all exit ",
+    " (",
+    ")."
+   ],
+   "ui": "Team_/ Team entirely exits an area."
+  },
+  "TEAM_EXITED_AREA_PARTIALLY": {
+   "enum": "TEAM_EXITED_AREA_PARTIALLY",
+   "id": 42,
+   "params": [
+    "TEAM",
+    "TRIGGER_AREA",
+    "SURFACES_ALLOWED"
+   ],
+   "strings": [
+    "One unit from ",
+    " exits ",
+    " (",
+    ")."
+   ],
+   "ui": "Team_/ One unit exits an area."
+  },
+  "TEAM_HAS_UNITS": {
+   "enum": "TEAM_HAS_UNITS",
+   "id": 10,
+   "params": [
+    "TEAM"
+   ],
+   "strings": [
+    " ",
+    " has one or more units."
+   ],
+   "ui": "Team_/ Team has units."
+  },
+  "TEAM_INSIDE_AREA_ENTIRELY": {
+   "enum": "TEAM_INSIDE_AREA_ENTIRELY",
+   "id": 17,
+   "params": [
+    "TEAM",
+    "TRIGGER_AREA",
+    "SURFACES_ALLOWED"
+   ],
+   "strings": [
+    " ",
+    " is all inside ",
+    " (",
+    ")."
+   ],
+   "ui": "Team_/ Team completely inside an area."
+  },
+  "TEAM_INSIDE_AREA_PARTIALLY": {
+   "enum": "TEAM_INSIDE_AREA_PARTIALLY",
+   "id": 7,
+   "params": [
+    "TEAM",
+    "TRIGGER_AREA",
+    "SURFACES_ALLOWED"
+   ],
+   "strings": [
+    " ",
+    " has one or more units in ",
+    " (",
+    ")."
+   ],
+   "ui": "Team_/ Team has units in an area."
+  },
+  "TEAM_OUTSIDE_AREA_ENTIRELY": {
+   "enum": "TEAM_OUTSIDE_AREA_ENTIRELY",
+   "id": 18,
+   "params": [
+    "TEAM",
+    "TRIGGER_AREA",
+    "SURFACES_ALLOWED"
+   ],
+   "strings": [
+    " ",
+    " is completely outside ",
+    " (",
+    ")."
+   ],
+   "ui": "Team_/ Team is completely outside an area."
+  },
+  "TEAM_OWNED_BY_PLAYER": {
+   "enum": "TEAM_OWNED_BY_PLAYER",
+   "id": 31,
+   "params": [
+    "TEAM",
+    "SIDE"
+   ],
+   "strings": [
+    " ",
+    " is owned by "
+   ],
+   "ui": "Player_/ Player owns a specific team."
+  },
+  "TEAM_REACHED_WAYPOINTS_END": {
+   "enum": "TEAM_REACHED_WAYPOINTS_END",
+   "id": 35,
+   "params": [
+    "TEAM",
+    "WAYPOINT_PATH"
+   ],
+   "strings": [
+    " ",
+    " has reached the end of "
+   ],
+   "ui": "Team_/ Team has reached the end of a specific waypoint path."
+  },
+  "TEAM_SOME_HAVE_OBJECT_STATUS": {
+   "enum": "TEAM_SOME_HAVE_OBJECT_STATUS",
+   "id": 81,
+   "params": [
+    "TEAM",
+    "OBJECT_STATUS"
+   ],
+   "strings": [
+    " ",
+    " has "
+   ],
+   "ui": "Team_/ Team has object status - partial."
+  },
+  "TEAM_STATE_IS": {
+   "enum": "TEAM_STATE_IS",
+   "id": 11,
+   "params": [
+    "TEAM",
+    "TEAM_STATE"
+   ],
+   "strings": [
+    " ",
+    " state IS "
+   ],
+   "ui": "Team_/ Team state is."
+  },
+  "TEAM_STATE_IS_NOT": {
+   "enum": "TEAM_STATE_IS_NOT",
+   "id": 12,
+   "params": [
+    "TEAM",
+    "TEAM_STATE"
+   ],
+   "strings": [
+    " ",
+    " state IS NOT "
+   ],
+   "ui": "Team_/ Team state is not."
+  },
+  "TIMER_EXPIRED": {
+   "enum": "TIMER_EXPIRED",
+   "id": 4,
+   "params": [
+    "COUNTER"
+   ],
+   "strings": [
+    "Timer ",
+    " has expired."
+   ],
+   "ui": "Scripting_/ Timer expired."
+  },
+  "TYPE_SIGHTED": {
+   "enum": "TYPE_SIGHTED",
+   "id": 76,
+   "params": [
+    "UNIT",
+    "OBJECT_TYPE",
+    "SIDE"
+   ],
+   "strings": [
+    " ",
+    " sees a(n) ",
+    " belonging to ",
+    "."
+   ],
+   "ui": "Unit_/ Unit has sighted a type of unit belonging to a side."
+  },
+  "UNIT_EMPTIED": {
+   "enum": "UNIT_EMPTIED",
+   "id": 75,
+   "params": [
+    "UNIT"
+   ],
+   "strings": [
+    " ",
+    " emptied its contents."
+   ],
+   "ui": "Unit_/ Unit has emptied its contents."
+  },
+  "UNIT_HAS_OBJECT_STATUS": {
+   "enum": "UNIT_HAS_OBJECT_STATUS",
+   "id": 79,
+   "params": [
+    "UNIT",
+    "OBJECT_STATUS"
+   ],
+   "strings": [
+    " ",
+    " has "
+   ],
+   "ui": "Unit_/ Unit has object status."
+  },
+  "UNIT_HEALTH": {
+   "enum": "UNIT_HEALTH",
+   "id": 52,
+   "params": [
+    "UNIT",
+    "COMPARISON",
+    "INT"
+   ],
+   "strings": [
+    " ",
+    " Health IS ",
+    " ",
+    " percent."
+   ],
+   "ui": "Unit_/ Unit health % compared to a value."
+  }
+ },
+ "keys": {
+  "exportWithScript": {
+   "type": "Bool",
+   "usage": "Flag whether the object should be exported with a script list.",
+   "which": "MapObject Properties"
+  },
+  "lightAmbientColor": {
+   "type": "Int (RGB color in 0xAARRGGBB format)",
+   "usage": "If unit is a light, Ambient color.",
+   "which": "MapObject Properties"
+  },
+  "lightDiffuseColor": {
+   "type": "Int (RGB color in 0xAARRGGBB format)",
+   "usage": "If unit is a light, Diffuse color.",
+   "which": "MapObject Properties"
+  },
+  "lightHeightAboveTerrain": {
+   "type": "Real",
+   "usage": "If unit is a light, how high the light is above the terrain.",
+   "which": "MapObject Properties"
+  },
+  "lightInnerRadius": {
+   "type": "Real",
+   "usage": "If unit is a light, Inside this radius the light is 100% intensity.",
+   "which": "MapObject Properties"
+  },
+  "lightOuterRadius": {
+   "type": "Real",
+   "usage": "If unit is a light, Outer bounds of the light.  Reaches 0 intensity.",
+   "which": "MapObject Properties"
+  },
+  "multiplayerIsLocal": {
+   "type": "Bool",
+   "usage": "(optional) if present, signifies if the player is the local player",
+   "which": "Player Properties"
+  },
+  "multiplayerStartIndex": {
+   "type": "Int",
+   "usage": "(optional) if present, Player_*_Start waypoint to use for player (overrides InitialCameraPosition)",
+   "which": "Player Properties"
+  },
+  "objectAggressiveness": {
+   "type": "Int",
+   "usage": "The aggressiveness of the object: -2 Sleep, -1 Passive, 0 Normal, 1 Alert, 2 Aggressive",
+   "which": "MapObject Properties"
+  },
+  "objectEnabled": {
+   "type": "Bool",
+   "usage": "Is the object enabled",
+   "which": "MapObject Properties"
+  },
+  "objectGrantUpgrade": {
+   "type": "AsciiString",
+   "usage": "This is the basis for many keys that are less well known, namely 0..(N - 1), where N",
+   "which": "MapObject Properties"
+  },
+  "objectGroupNumber": {
+   "type": "Int",
+   "usage": "Does this object belong to a control group: 0 no, 1-X That group number",
+   "which": "MapObject Properties"
+  },
+  "objectIndestructible": {
+   "type": "Bool",
+   "usage": "Can the object be destroyed",
+   "which": "MapObject Properties"
+  },
+  "objectInitialHealth": {
+   "type": "Int",
+   "usage": "How much initial health this object has as percentage.",
+   "which": "MapObject Properties"
+  },
+  "objectLayer": {
+   "type": "AsciiString",
+   "usage": "What is the name of the layer that this thing lives on? (Empty means default)",
+   "which": "MapObject Properties"
+  },
+  "objectMaxHPs": {
+   "type": "Int",
+   "usage": "Override for default 'max' hitpoints for an object.",
+   "which": "MapObject Properties"
+  },
+  "objectName": {
+   "type": "Ascii",
+   "usage": "Name of unit.",
+   "which": "MapObject Properties"
+  },
+  "objectPowered": {
+   "type": "Bool",
+   "usage": "Does the object have power? It is thought this will not be used",
+   "which": "MapObject Properties"
+  },
+  "objectRadius": {
+   "type": "Real",
+   "usage": "What is the radius of this thing? (for Scorch Marks and the like)",
+   "which": "MapObject Properties"
+  },
+  "objectRecruitableAI": {
+   "type": "Bool",
+   "usage": "Can this object be recruited by the AI?",
+   "which": "MapObject Properties"
+  },
+  "objectScriptAttachment": {
+   "type": "AsciiString",
+   "usage": "The script attached to the object",
+   "which": "MapObject Properties"
+  },
+  "objectSelectable": {
+   "type": "Bool",
+   "usage": "Can this object be selected?",
+   "which": "MapObject Properties"
+  },
+  "objectShroudClearingDistance": {
+   "type": "Int",
+   "usage": "How far does this object clear the shroud/fog out to?",
+   "which": "MapObject Properties"
+  },
+  "objectSoundAmbient": {
+   "type": "AsciiString",
+   "usage": "What ambient sound does this object have attached to it?",
+   "which": "MapObject Properties"
+  },
+  "objectSoundAmbientCustomized": {
+   "type": "Bool",
+   "usage": "Does the ambient sound have customized flags & properties? Blank or false - use INI parameters for sound",
+   "which": "MapObject Properties"
+  },
+  "objectSoundAmbientEnabled": {
+   "type": "Bool",
+   "usage": "Does the ambient sound start off playing?",
+   "which": "MapObject Properties"
+  },
+  "objectSoundAmbientLoopCount": {
+   "type": "Int",
+   "usage": "How many times does the sound loop (0 = forever)? Blank - use default for sound",
+   "which": "MapObject Properties"
+  },
+  "objectSoundAmbientLooping": {
+   "type": "Bool",
+   "usage": "Does the ambient sound loop? Blank -- use default for sound",
+   "which": "MapObject Properties"
+  },
+  "objectSoundAmbientMaxRange": {
+   "type": "Real",
+   "usage": "Maximum range of sound. Sound drops to zero at this range Blank - use default for sound",
+   "which": "MapObject Properties"
+  },
+  "objectSoundAmbientMinRange": {
+   "type": "Real",
+   "usage": "Minimum range of sound. Within this area, sound plays at full volume. Blank - use default for sound",
+   "which": "MapObject Properties"
+  },
+  "objectSoundAmbientMinVolume": {
+   "type": "Real",
+   "usage": "Minimum volume of sound. Blank - use default for sound",
+   "which": "MapObject Properties"
+  },
+  "objectSoundAmbientPriority": {
+   "type": "Int",
+   "usage": "Priority of sound using the enum AudioPriority Blank - use default for sound",
+   "which": "MapObject Properties"
+  },
+  "objectSoundAmbientVolume": {
+   "type": "Real",
+   "usage": "Base volume of sound. Blank - use default for sound",
+   "which": "MapObject Properties"
+  },
+  "objectStoppingDistance": {
+   "type": "Real",
+   "usage": "What is the stopping distance for this vehicle?  (Anything with a locomotor)",
+   "which": "MapObject Properties"
+  },
+  "objectTargetable": {
+   "type": "Bool",
+   "usage": "Can this object be acquired by the player (but not auto-acquired by AI).",
+   "which": "MapObject Properties"
+  },
+  "objectTime": {
+   "type": "Int",
+   "usage": "0 map default, 1 daytime, 2 nighttime",
+   "which": "MapObject Properties"
+  },
+  "objectUnsellable": {
+   "type": "Bool",
+   "usage": "Can the AI sell this object for some loot",
+   "which": "MapObject Properties"
+  },
+  "objectVeterancy": {
+   "type": "Bool",
+   "usage": "What veterancy does this object have: 0 green, 1 normal, 2 veteran, 3 elite",
+   "which": "MapObject Properties"
+  },
+  "objectVisualRange": {
+   "type": "Int",
+   "usage": "How far does this object see? (This is actually how far out it will scan for targets)",
+   "which": "MapObject Properties"
+  },
+  "objectWeather": {
+   "type": "Int",
+   "usage": "0 map default, 1 normal, 2 snow",
+   "which": "MapObject Properties"
+  },
+  "originalOwner": {
+   "type": "AsciiString",
+   "usage": "name of player or team that is to have ownership. if missing or null, owned by neutral player's default team.",
+   "which": "MapObject Properties"
+  },
+  "playerAllies": {
+   "type": "ascii",
+   "usage": "whitespace-separated list of player(s) we start as allies with",
+   "which": "Player Properties"
+  },
+  "playerColor": {
+   "type": "Int (color)",
+   "usage": "(optional) if present, color to use for player (overrides player color)",
+   "which": "Player Properties"
+  },
+  "playerDisplayName": {
+   "type": "unicode",
+   "usage": "displayable name for player.",
+   "which": "Player Properties"
+  },
+  "playerEnemies": {
+   "type": "ascii",
+   "usage": "whitespace-separated list of player(s) we start as enemies with",
+   "which": "Player Properties"
+  },
+  "playerFaction": {
+   "type": "ascii",
+   "usage": "playertemplate to use to construct the player",
+   "which": "Player Properties"
+  },
+  "playerIsHuman": {
+   "type": "Bool",
+   "usage": "true if this player is to be human-controlled. false if computer-controlled.",
+   "which": "Player Properties"
+  },
+  "playerIsPreorder": {
+   "type": "Bool",
+   "usage": "(optional) if present, signifies if the player has preordered",
+   "which": "Player Properties"
+  },
+  "playerIsSkirmish": {
+   "type": "Bool",
+   "usage": "true if this player is in skirmish or multiplayer, rather than solo.",
+   "which": "Player Properties"
+  },
+  "playerName": {
+   "type": "ascii",
+   "usage": "internal identifier for player.",
+   "which": "Player Properties"
+  },
+  "playerNightColor": {
+   "type": "Int (color)",
+   "usage": "(optional) if present, color to use for player at night (overrides player color)",
+   "which": "Player Night Properties"
+  },
+  "playerStartMoney": {
+   "type": "Int",
+   "usage": "(optional) if present, amount of money the player starts with",
+   "which": "Player Properties"
+  },
+  "scorchType": {
+   "type": "Int",
+   "usage": "What is the type of scorch? (for Scorch Marks)",
+   "which": "MapObject Properties"
+  },
+  "skirmishDifficulty": {
+   "type": "Int",
+   "usage": "(optional) if present, Difficulty level to use for player (overrides global difficulty)",
+   "which": "Player Properties"
+  },
+  "teamAggressiveness": {
+   "type": "Int",
+   "usage": "The aggressiveness of the team: -2 Sleep, -1 Passive, 0 Normal, 1 Alert, 2 Aggressive",
+   "which": "Team"
+  },
+  "teamAllClearScript": {
+   "type": "Real",
+   "usage": "Name of script to execute when all clear.",
+   "which": "Team"
+  },
+  "teamAttackCommonTarget": {
+   "type": "Bool",
+   "usage": "True if the team attacks the same target when auto-acquiring targets.",
+   "which": "Team"
+  },
+  "teamAutoReinforce": {
+   "type": "Bool",
+   "usage": "True if team auto reinforces.",
+   "which": "Team"
+  },
+  "teamAvoidThreats": {
+   "type": "Bool",
+   "usage": "True if the team avoids threats.",
+   "which": "Team"
+  },
+  "teamDescription": {
+   "type": "AsciiString",
+   "usage": "Description comment field.",
+   "which": "Team"
+  },
+  "teamDestroyedThreshold": {
+   "type": "Real",
+   "usage": "Percent destroyed to trigger OnDamagedScript.",
+   "which": "Team"
+  },
+  "teamEnemySightedScript": {
+   "type": "Real",
+   "usage": "Name of script to execute when enemy is sighted.",
+   "which": "Team"
+  },
+  "teamExecutesActionsOnCreate": {
+   "type": "Bool",
+   "usage": "Does the team execute the actions in",
+   "which": "Team"
+  },
+  "teamGenericScriptHook": {
+   "type": "AsciiString",
+   "usage": "This key is used in the same way that objectGrantUpgrades is used. See it for an explanation.",
+   "which": "Team"
+  },
+  "teamHome": {
+   "type": "AsciiString",
+   "usage": "Name of waypoint where team spawns.",
+   "which": "Team"
+  },
+  "teamInitialIdleFrames": {
+   "type": "Int",
+   "usage": "Number of frames to wait after achieving the minimum number of units",
+   "which": "Team"
+  },
+  "teamIsAIRecruitable": {
+   "type": "Bool",
+   "usage": "True if team can be recruited from by other ai teams.",
+   "which": "Team"
+  },
+  "teamIsBaseDefense": {
+   "type": "Bool",
+   "usage": "True if team can be recruited from by other ai teams.",
+   "which": "Team"
+  },
+  "teamIsPerimeterDefense": {
+   "type": "Bool",
+   "usage": "True if team can be recruited from by other ai teams.",
+   "which": "Team"
+  },
+  "teamIsSingleton": {
+   "type": "Bool",
+   "usage": "if true, only one instance of this team can be made.",
+   "which": "Team"
+  },
+  "teamMaxInstances": {
+   "type": "Int",
+   "usage": "If a team is not singleton, max number of this team at one time.",
+   "which": "Team"
+  },
+  "teamName": {
+   "type": "AsciiString",
+   "usage": "name of team.",
+   "which": "Team"
+  },
+  "teamOnCreateScript": {
+   "type": "AsciiString",
+   "usage": "Name of script to execute when team is created for AI.",
+   "which": "Team"
+  },
+  "teamOnDestroyedScript": {
+   "type": "AsciiString",
+   "usage": "Name of script to execute when team is destroyed.",
+   "which": "Team"
+  },
+  "teamOnIdleScript": {
+   "type": "AsciiString",
+   "usage": "Name of script to execute when AI team is in idle state.",
+   "which": "Team"
+  },
+  "teamOnUnitDestroyedScript": {
+   "type": "AsciiString",
+   "usage": "Name of a script to run each time a member on this team is destroyed.",
+   "which": "Team"
+  },
+  "teamOwner": {
+   "type": "AsciiString",
+   "usage": "name of the player-or-team that owns this team.",
+   "which": "Team"
+  },
+  "teamProductionCondition": {
+   "type": "AsciiString",
+   "usage": "Script that contains the conditions for team production.",
+   "which": "Team"
+  },
+  "teamProductionPriority": {
+   "type": "Int",
+   "usage": "Team's production priority.",
+   "which": "Team"
+  },
+  "teamProductionPriorityFailureDecrease": {
+   "type": "Int",
+   "usage": "Team's production priority decrease on failure amount.",
+   "which": "Team"
+  },
+  "teamProductionPrioritySuccessIncrease": {
+   "type": "Int",
+   "usage": "Team's production priority increase on success amount.",
+   "which": "Team"
+  },
+  "teamReinforcementOrigin": {
+   "type": "AsciiString",
+   "usage": "Team's origin for reinforcements.",
+   "which": "Team"
+  },
+  "teamStartsFull": {
+   "type": "Bool",
+   "usage": "Team's starts full flag (pack into transports) for reinforcement teams.",
+   "which": "Team"
+  },
+  "teamTransport": {
+   "type": "AsciiString",
+   "usage": "Team's transport unit for reinforcements.",
+   "which": "Team"
+  },
+  "teamTransportsExit": {
+   "type": "Bool",
+   "usage": "Team's transports exit (leave the map) flag for reinforcement teams.",
+   "which": "Team"
+  },
+  "teamTransportsReturn": {
+   "type": "Bool",
+   "usage": "True if transports return to base.",
+   "which": "Team"
+  },
+  "teamUnitMaxCount1": {
+   "type": "Int",
+   "usage": "Maximum number of units of type 1 to build.",
+   "which": "Team"
+  },
+  "teamUnitMaxCount2": {
+   "type": "Int",
+   "usage": "Maximum number of units of type 2 to build.",
+   "which": "Team"
+  },
+  "teamUnitMaxCount3": {
+   "type": "Int",
+   "usage": "Maximum number of units of type 3 to build.",
+   "which": "Team"
+  },
+  "teamUnitMaxCount4": {
+   "type": "Int",
+   "usage": "Maximum number of units of type 4 to build.",
+   "which": "Team"
+  },
+  "teamUnitMaxCount5": {
+   "type": "Int",
+   "usage": "Maximum number of units of type 5 to build.",
+   "which": "Team"
+  },
+  "teamUnitMaxCount6": {
+   "type": "Int",
+   "usage": "Maximum number of units of type 6 to build.",
+   "which": "Team"
+  },
+  "teamUnitMaxCount7": {
+   "type": "Int",
+   "usage": "Maximum number of units of type 7 to build.",
+   "which": "Team"
+  },
+  "teamUnitMinCount1": {
+   "type": "Int",
+   "usage": "Minimum number of units of type 1 to build.",
+   "which": "Team"
+  },
+  "teamUnitMinCount2": {
+   "type": "Int",
+   "usage": "Minimum number of units of type 2 to build.",
+   "which": "Team"
+  },
+  "teamUnitMinCount3": {
+   "type": "Int",
+   "usage": "Minimum number of units of type 3 to build.",
+   "which": "Team"
+  },
+  "teamUnitMinCount4": {
+   "type": "Int",
+   "usage": "Minimum number of units of type 4 to build.",
+   "which": "Team"
+  },
+  "teamUnitMinCount5": {
+   "type": "Int",
+   "usage": "Minimum number of units of type 5 to build.",
+   "which": "Team"
+  },
+  "teamUnitMinCount6": {
+   "type": "Int",
+   "usage": "Minimum number of units of type 6 to build.",
+   "which": "Team"
+  },
+  "teamUnitMinCount7": {
+   "type": "Int",
+   "usage": "Minimum number of units of type 7 to build.",
+   "which": "Team"
+  },
+  "teamUnitType1": {
+   "type": "AsciiString",
+   "usage": "Thing name of first batch of units.",
+   "which": "Team"
+  },
+  "teamUnitType2": {
+   "type": "AsciiString",
+   "usage": "Thing name of second batch of units.",
+   "which": "Team"
+  },
+  "teamUnitType3": {
+   "type": "AsciiString",
+   "usage": "Thing name of third batch of units.",
+   "which": "Team"
+  },
+  "teamUnitType4": {
+   "type": "AsciiString",
+   "usage": "Thing name of fourth batch of units.",
+   "which": "Team"
+  },
+  "teamUnitType5": {
+   "type": "AsciiString",
+   "usage": "Thing name of fifth batch of units.",
+   "which": "Team"
+  },
+  "teamUnitType6": {
+   "type": "AsciiString",
+   "usage": "Thing name of sixth batch of units.",
+   "which": "Team"
+  },
+  "teamUnitType7": {
+   "type": "AsciiString",
+   "usage": "Thing name of seventh batch of units.",
+   "which": "Team"
+  },
+  "teamVeterancy": {
+   "type": "Int",
+   "usage": "What veterancy does this object have: 0 green, 1 normal, 2 veteran, 3 elite",
+   "which": "Team"
+  },
+  "uniqueID": {
+   "type": "AsciiString",
+   "usage": "What is the unique ID (in the form of \"templatename #\") for this map object?",
+   "which": "MapObject Properties"
+  },
+  "waypointID": {
+   "type": "Int",
+   "usage": "If unit is a waypoint, id of waypoint.",
+   "which": "MapObject Properties"
+  },
+  "waypointName": {
+   "type": "Ascii",
+   "usage": "If unit is a waypoint, name of waypoint.",
+   "which": "MapObject Properties"
+  },
+  "waypointPathBiDirectional": {
+   "type": "Bool",
+   "usage": "If object is a waypoint, bi-directional flag.",
+   "which": "MapObject Properties"
+  },
+  "waypointPathLabel1": {
+   "type": "Int",
+   "usage": "If unit is a waypoint, label for waypoint path.",
+   "which": "MapObject Properties"
+  },
+  "waypointPathLabel2": {
+   "type": "Int",
+   "usage": "If unit is a waypoint, label for waypoint path.",
+   "which": "MapObject Properties"
+  },
+  "waypointPathLabel3": {
+   "type": "Int",
+   "usage": "If unit is a waypoint, label for waypoint path.",
+   "which": "MapObject Properties"
+  },
+  "weather": {
+   "type": "Int",
+   "usage": "(optional) if present, describes the weather. If not present, weather is \"Normal\"",
+   "which": "World Properties"
+  }
+ },
+ "paramTypes": [
+  "INT",
+  "REAL",
+  "SCRIPT",
+  "TEAM",
+  "COUNTER",
+  "FLAG",
+  "COMPARISON",
+  "WAYPOINT",
+  "BOOLEAN",
+  "TRIGGER_AREA",
+  "TEXT_STRING",
+  "SIDE",
+  "SOUND",
+  "SCRIPT_SUBROUTINE",
+  "UNIT",
+  "OBJECT_TYPE",
+  "COORD3D",
+  "ANGLE",
+  "TEAM_STATE",
+  "RELATION",
+  "AI_MOOD",
+  "DIALOG",
+  "MUSIC",
+  "MOVIE",
+  "WAYPOINT_PATH",
+  "LOCALIZED_TEXT",
+  "BRIDGE",
+  "KIND_OF_PARAM",
+  "ATTACK_PRIORITY_SET",
+  "RADAR_EVENT_TYPE",
+  "SPECIAL_POWER",
+  "SCIENCE",
+  "UPGRADE",
+  "COMMANDBUTTON_ABILITY",
+  "BOUNDARY",
+  "BUILDABLE",
+  "SURFACES_ALLOWED",
+  "SHAKE_INTENSITY",
+  "COMMAND_BUTTON",
+  "FONT_NAME",
+  "OBJECT_STATUS",
+  "COMMANDBUTTON_ALL_ABILITIES",
+  "SKIRMISH_WAYPOINT_PATH",
+  "COLOR",
+  "EMOTICON",
+  "OBJECT_PANEL_FLAG",
+  "FACTION_NAME",
+  "OBJECT_TYPE_LIST",
+  "REVEALNAME",
+  "SCIENCE_AVAILABILITY",
+  "LEFT_OR_RIGHT",
+  "PERCENT"
+ ]
+}

@@ -172,6 +172,9 @@ public:
 	void friend_onSuccess( StateID toStateID ) { m_successStateID = toStateID; }	///< define which state to move to after successful completion
 	void friend_onFailure( StateID toStateID ) { m_failureStateID = toStateID; }	///< define which state to move to after failure
 	void friend_onCondition( StateTransFuncPtr test, StateID toStateID, void* userData, const char* description = nullptr );	///< define when to change state
+	// GeneralsMod @debug 14/12/2026: how deep the current chain of instant state transitions is (0 = none).
+	// Transition conditions can use it to explain themselves only when a runaway loop is building up.
+	static Int getTransitionDepth();
 	StateReturnType friend_checkForTransitions( StateReturnType status );	///< given a return code, handle state transitions
 	StateReturnType friend_checkForSleepTransitions( StateReturnType status );	///< given a return code, handle state transitions
 

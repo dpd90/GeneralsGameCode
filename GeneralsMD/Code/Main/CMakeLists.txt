@@ -40,6 +40,14 @@ if(MSVC)
     target_link_options(z_generals PRIVATE "/NODEFAULTLIB:libci.lib")
 endif()
 
+# GeneralsMod @feature 14/12/2026: Large Address Aware -> the 32-bit game can use 4 GB instead of 2 GB
+# on 64-bit Windows (same effect as the community "4GB patch").
+if(MSVC)
+    target_link_options(z_generals PRIVATE "/LARGEADDRESSAWARE")
+elseif(MINGW)
+    target_link_options(z_generals PRIVATE "-Wl,--large-address-aware")
+endif()
+
 target_include_directories(z_generals PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_BINARY_DIR}

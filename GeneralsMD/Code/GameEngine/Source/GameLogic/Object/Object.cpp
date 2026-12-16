@@ -1217,7 +1217,10 @@ Bool Object::canCrushOrSquish(Object *otherObj, CrushSquishTestType testType ) c
 		{
 			// See if other is squishable
 			static NameKeyType key_squish = NAMEKEY( "SquishCollide" );
-			if( otherObj->findModule( key_squish ) )
+			// GeneralsMod: InfantrySquishCollideV2 is a drop-in replacement for SquishCollide and must be
+			// treated identically here (pathfinding through infantry, infantry dodging vehicles).
+			static NameKeyType key_squishV2 = NAMEKEY( "InfantrySquishCollideV2" );
+			if( otherObj->findModule( key_squish ) || otherObj->findModule( key_squishV2 ) )
 			{
 				return true; // squishable.
 			}
@@ -2182,6 +2185,11 @@ void Object::setDisabledUntil( DisabledType type, UnsignedInt frame )
 		DEBUG_CRASH( ("Invalid disabled type value %d specified -- doesn't not exist!", type ) );
 		return;
 	}
+
+	// GeneralsMod @bugfix Dimitar 12/12/2026: KindOf EMP_HARDENED now makes an object fully immune to
+	// EMP disable from any source (EMPUpdate, LeafletDropBehavior, ...), not just airborne aircraft.
+	if( type == DISABLED_EMP && isKindOf( KINDOF_EMP_HARDENED ) )
+		return;
 
 	//Handle audio events!
  	AudioEventRTS sound;
@@ -5640,6 +5648,11 @@ void Object::doCommandButton( const CommandButton *commandButton, CommandSourceT
 	if (isDisabled())
 		return;
 
+	// GeneralsMod @bugfix Dimitar 08/12/2026: script commands only reach units whose current command set shows
+	// the button (e.g. an Assault Drone without Burton has his shield module but not his buttons).
+	if (cmdSource == CMD_FROM_SCRIPT && commandButton && !hasCommandButton(commandButton))
+		return;
+
 	AIUpdateInterface *ai = getAIUpdateInterface();
 	if( commandButton )
 	{
@@ -5697,13 +5710,20 @@ void Object::doCommandButton( const CommandButton *commandButton, CommandSourceT
 						break;
 					if( upgradeT->getUpgradeType() == UPGRADE_TYPE_OBJECT )
 					{
+						// GeneralsMod @bugfix 14/12/2026: already researched here (or not affected) is a normal skip --
+						// AI scripts press the button on every building, every time -- so return quietly instead of
+						// falling through to the misleading "not implemented" assert below.
 						if( hasUpgrade( upgradeT )  || !affectedByUpgrade( upgradeT ) )
-							break;
+							return;
 					}
 					// producer must have a production update
 					ProductionUpdateInterface *pu = getProductionUpdateInterface();
 					if( pu == nullptr )
-						break;
+					{
+						DEBUG_CRASH( ("WARNING: Script doCommandButton: %s can't research upgrade button %s -- it has no ProductionUpdate.",
+							getTemplate()->getName().str(), commandButton->getName().str()) );
+						return;
+					}
 					// queue the upgrade "research"
 					pu->queueUpgrade( upgradeT );
 				}
@@ -5768,6 +5788,11 @@ void Object::doCommandButton( const CommandButton *commandButton, CommandSourceT
 void Object::doCommandButtonAtObject( const CommandButton *commandButton, Object *obj, CommandSourceType cmdSource )
 {
 	if (isDisabled())
+		return;
+
+	// GeneralsMod @bugfix Dimitar 08/12/2026: script commands only reach units whose current command set shows
+	// the button (e.g. an Assault Drone without Burton has his shield module but not his buttons).
+	if (cmdSource == CMD_FROM_SCRIPT && commandButton && !hasCommandButton(commandButton))
 		return;
 
 	AIUpdateInterface *ai = getAIUpdateInterface();
@@ -5895,6 +5920,11 @@ void Object::doCommandButtonAtPosition( const CommandButton *commandButton, cons
 	if (isDisabled())
 		return;
 
+	// GeneralsMod @bugfix Dimitar 08/12/2026: script commands only reach units whose current command set shows
+	// the button (e.g. an Assault Drone without Burton has his shield module but not his buttons).
+	if (cmdSource == CMD_FROM_SCRIPT && commandButton && !hasCommandButton(commandButton))
+		return;
+
 	AIUpdateInterface *ai = getAIUpdateInterface();
 	if( commandButton )
 	{
@@ -5991,6 +6021,11 @@ void Object::doCommandButtonAtPosition( const CommandButton *commandButton, cons
 void Object::doCommandButtonUsingWaypoints( const CommandButton *commandButton, const Waypoint *way, CommandSourceType cmdSource )
 {
 	if (isDisabled())
+		return;
+
+	// GeneralsMod @bugfix Dimitar 08/12/2026: script commands only reach units whose current command set shows
+	// the button (e.g. an Assault Drone without Burton has his shield module but not his buttons).
+	if (cmdSource == CMD_FROM_SCRIPT && commandButton && !hasCommandButton(commandButton))
 		return;
 
 	if( commandButton )
@@ -6232,6 +6267,35 @@ SpecialAbilityUpdate* Object::findSpecialAbilityUpdate( SpecialPowerType type ) 
 }
 
 // ------------------------------------------------------------------------------------------------
+/** GeneralsMod @feature Dimitar 28/11/2026: find the special power update module that limits how many
+	* times spTemplate can be used (OCLSpecialAbilityUpdateV2 with Charges > 0). nullptr = not charge-limited. */
+// ------------------------------------------------------------------------------------------------
+SpecialPowerUpdateInterface* Object::findSpecialPowerChargeUpdate( const SpecialPowerTemplate *spTemplate ) const
+{
+	if( spTemplate == nullptr || m_behaviors == nullptr )
+		return nullptr;
+
+	for( BehaviorModule** u = m_behaviors; *u; ++u )
+	{
+		SpecialPowerUpdateInterface *spInterface = (*u)->getSpecialPowerUpdateInterface();
+		if( spInterface && spInterface->getSpecialPowerChargesRemaining( spTemplate ) >= 0 )
+			return spInterface;
+	}
+
+	return nullptr;
+}
+
+// ------------------------------------------------------------------------------------------------
+/** GeneralsMod @feature Dimitar 28/11/2026: TRUE only when spTemplate is charge-limited on this object
+	* and every charge has been used. Powers without charges always return FALSE. */
+// ------------------------------------------------------------------------------------------------
+Bool Object::isOutOfSpecialPowerCharges( const SpecialPowerTemplate *spTemplate ) const
+{
+	const SpecialPowerUpdateInterface *spInterface = findSpecialPowerChargeUpdate( spTemplate );
+	return spInterface != nullptr && spInterface->getSpecialPowerChargesRemaining( spTemplate ) == 0;
+}
+
+// ------------------------------------------------------------------------------------------------
 SpecialPowerCompletionDie* Object::findSpecialPowerCompletionDie() const
 {
 	static NameKeyType key_SpecialPowerCompletionDie = NAMEKEY("SpecialPowerCompletionDie");
@@ -6365,6 +6429,30 @@ Bool Object::canProduceUpgrade( const UpgradeTemplate *upgrade )
 	}
 
 	return FALSE;// Cheatin' punk.
+}
+
+//=============================================================================
+// GeneralsMod @bugfix Dimitar 08/12/2026: is this button in the object's current command set (rider/upgrade override
+// included)? Used so script commands and the skirmish ready check skip units that don't show the button.
+//=============================================================================
+Bool Object::hasCommandButton( const CommandButton *commandButton ) const
+{
+	if( !commandButton )
+		return FALSE;
+
+	// CommandSets are a Logic/Client hybrid (see canProduceUpgrade).
+	const CommandSet *set = TheControlBar->findCommandSet(getCommandSetString());
+	if( !set )
+		return FALSE;
+
+	for( Int buttonIndex = 0; buttonIndex < MAX_COMMANDS_PER_SET; buttonIndex++ )
+	{
+		const CommandButton *button = set->getCommandButton(buttonIndex);
+		if( button && (button == commandButton || button->getName() == commandButton->getName()) )
+			return TRUE;
+	}
+
+	return FALSE;
 }
 
 //=============================================================================

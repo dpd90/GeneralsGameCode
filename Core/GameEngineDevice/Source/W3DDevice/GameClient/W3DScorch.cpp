@@ -54,30 +54,50 @@ namespace
 }
 
 W3DScorch::W3DScorch(bool deduplicateScorches)
-  : m_vertexScorch(nullptr)
-  , m_indexScorch(nullptr)
-  , m_scorchTexture(nullptr)
+  : m_scorchTexture(nullptr)
   , m_curNumScorchVertices(0)
   , m_curNumScorchIndices(0)
   , m_needBufferRecompute(true)
   , m_deduplicateScorches(deduplicateScorches)
-{}
+{
+	for (Int c = 0; c < SCORCH_BUFFER_CHUNKS; ++c)
+	{
+		m_vertexScorch[c] = nullptr;
+		m_indexScorch[c] = nullptr;
+		m_chunkNumVertices[c] = 0;
+		m_chunkNumIndices[c] = 0;
+	}
+}
 
 W3DScorch::~W3DScorch() { freeBuffers(); }
 
 void W3DScorch::allocateBuffers()
 {
 	freeBuffers();
-	m_vertexScorch = NEW_REF(DX8VertexBufferClass, (DX8_FVF_XYZDUV1, MAX_SCORCH_VERTEX, DX8VertexBufferClass::USAGE_DEFAULT));
-	m_indexScorch = NEW_REF(DX8IndexBufferClass, (MAX_SCORCH_INDEX));
+	// GeneralsMod @bugfix Dimitar 14/12/2026: only the first buffer up front; updateScorches() creates
+	// the others when the scorches need them (see SCORCH_BUFFER_CHUNKS).
+	allocateChunk(0);
 	m_scorchTexture = NEW ScorchTextureClass;
 	invalidateBuffers();
 }
 
+void W3DScorch::allocateChunk(Int chunk)
+{
+	if (chunk < 0 || chunk >= SCORCH_BUFFER_CHUNKS || m_vertexScorch[chunk] != nullptr)
+		return;
+	m_vertexScorch[chunk] = NEW_REF(DX8VertexBufferClass, (DX8_FVF_XYZDUV1, MAX_SCORCH_VERTEX, DX8VertexBufferClass::USAGE_DEFAULT));
+	m_indexScorch[chunk] = NEW_REF(DX8IndexBufferClass, (MAX_SCORCH_INDEX));
+}
+
 void W3DScorch::freeBuffers()
 {
-	REF_PTR_RELEASE(m_vertexScorch);
-	REF_PTR_RELEASE(m_indexScorch);
+	for (Int c = 0; c < SCORCH_BUFFER_CHUNKS; ++c)
+	{
+		REF_PTR_RELEASE(m_vertexScorch[c]);
+		REF_PTR_RELEASE(m_indexScorch[c]);
+		m_chunkNumVertices[c] = 0;
+		m_chunkNumIndices[c] = 0;
+	}
 	REF_PTR_RELEASE(m_scorchTexture);
 }
 
@@ -92,6 +112,11 @@ void W3DScorch::invalidateBuffers()
 	m_needBufferRecompute = true;
 	m_curNumScorchVertices = 0;
 	m_curNumScorchIndices = 0;
+	for (Int c = 0; c < SCORCH_BUFFER_CHUNKS; ++c)
+	{
+		m_chunkNumVertices[c] = 0;
+		m_chunkNumIndices[c] = 0;
+	}
 }
 
 void W3DScorch::invalidateTexture()
@@ -145,16 +170,22 @@ Bool W3DScorch::isDuplicate(const TScorch& scorch) const
 void W3DScorch::drawScorches(WorldHeightMap& map)
 {
 	updateScorches(map);
-	if (m_curNumScorchIndices == 0)
+	if (m_chunkNumIndices[0] == 0)
 	{
 		return;
 	}
-	DX8Wrapper::Set_Index_Buffer(m_indexScorch, 0);
-	DX8Wrapper::Set_Vertex_Buffer(m_vertexScorch);
 	DX8Wrapper::Set_Shader(ShaderClass::_PresetAlphaShader);
-
 	DX8Wrapper::Set_Texture(0, m_scorchTexture);
-	DX8Wrapper::Draw_Triangles(0, m_curNumScorchIndices / 3, 0, m_curNumScorchVertices);
+
+	// GeneralsMod @bugfix Dimitar 14/12/2026: one draw call per filled buffer (see SCORCH_BUFFER_CHUNKS).
+	for (Int c = 0; c < SCORCH_BUFFER_CHUNKS; ++c)
+	{
+		if (m_chunkNumIndices[c] == 0 || !m_indexScorch[c] || !m_vertexScorch[c])
+			continue;
+		DX8Wrapper::Set_Index_Buffer(m_indexScorch[c], 0);
+		DX8Wrapper::Set_Vertex_Buffer(m_vertexScorch[c]);
+		DX8Wrapper::Draw_Triangles(0, m_chunkNumIndices[c] / 3, 0, m_chunkNumVertices[c]);
+	}
 }
 
 static Real getMapHeight(WorldHeightMap& map, Int x, Int y)
@@ -166,20 +197,17 @@ static Real getMapHeight(WorldHeightMap& map, Int x, Int y)
 
 void W3DScorch::updateScorches(WorldHeightMap& map)
 {
-	if (!m_needBufferRecompute || m_scorches.empty() || !m_indexScorch || !m_vertexScorch)
+	if (!m_needBufferRecompute || m_scorches.empty() || !m_indexScorch[0] || !m_vertexScorch[0])
 	{
 		return;
 	}
 
 	m_needBufferRecompute = false;
-	m_curNumScorchVertices = 0;
-	m_curNumScorchIndices = 0;
-
-	DX8IndexBufferClass::WriteLockClass lockIdxBuffer(m_indexScorch);
-	UnsignedShort* ib = lockIdxBuffer.Get_Index_Array();
-
-	DX8VertexBufferClass::WriteLockClass lockVtxBuffer(m_vertexScorch);
-	VertexFormatXYZDUV1* vb = (VertexFormatXYZDUV1*)lockVtxBuffer.Get_Vertex_Array();
+	for (Int c = 0; c < SCORCH_BUFFER_CHUNKS; ++c)
+	{
+		m_chunkNumVertices[c] = 0;
+		m_chunkNumIndices[c] = 0;
+	}
 
 	Real shadeR = (TheGlobalData->m_terrainAmbient[0].red + TheGlobalData->m_terrainDiffuse[0].red) / 2.0f;
 	Real shadeG = (TheGlobalData->m_terrainAmbient[0].green + TheGlobalData->m_terrainDiffuse[0].green) / 2.0f;
@@ -187,13 +215,38 @@ void W3DScorch::updateScorches(WorldHeightMap& map)
 	UnsignedInt diffuse = DX8Wrapper::Convert_Color_Clamp(Vector4(shadeR, shadeG, shadeB, 1.0f));
 
 	// TheSuperHackers @info Scorches are written in reverse order to ensure that the last added scorches fit in the buffers.
-	for (std::deque<TScorch>::reverse_iterator it = m_scorches.rbegin(); it != m_scorches.rend(); ++it)
+	// GeneralsMod @bugfix Dimitar 14/12/2026: when a buffer is full, carry on in the next one (created on
+	// first use) instead of dropping every older scorch. Only when all SCORCH_BUFFER_CHUNKS are full do
+	// the oldest scorches stop being drawn.
+	std::deque<TScorch>::reverse_iterator it = m_scorches.rbegin();
+	for (Int c = 0; c < SCORCH_BUFFER_CHUNKS && it != m_scorches.rend(); ++c)
 	{
-		if (writeScorchToBuffer(*it, map, diffuse,
-		                        vb + m_curNumScorchVertices, ib + m_curNumScorchIndices) == SCORCH_BUFFER_FULL)
+		allocateChunk(c);
+		if (!m_indexScorch[c] || !m_vertexScorch[c])
+			break;
+
+		m_curNumScorchVertices = 0;
+		m_curNumScorchIndices = 0;
 		{
-			return;
+			DX8IndexBufferClass::WriteLockClass lockIdxBuffer(m_indexScorch[c]);
+			UnsignedShort* ib = lockIdxBuffer.Get_Index_Array();
+
+			DX8VertexBufferClass::WriteLockClass lockVtxBuffer(m_vertexScorch[c]);
+			VertexFormatXYZDUV1* vb = (VertexFormatXYZDUV1*)lockVtxBuffer.Get_Vertex_Array();
+
+			for (; it != m_scorches.rend(); ++it)
+			{
+				if (writeScorchToBuffer(*it, map, diffuse,
+				                        vb + m_curNumScorchVertices, ib + m_curNumScorchIndices) == SCORCH_BUFFER_FULL)
+				{
+					if (m_curNumScorchVertices == 0 && m_curNumScorchIndices == 0)
+						continue;	// too big even for an empty buffer: skip it
+					break;	// this buffer is full: retry the same scorch in the next one
+				}
+			}
 		}
+		m_chunkNumVertices[c] = m_curNumScorchVertices;
+		m_chunkNumIndices[c] = m_curNumScorchIndices;
 	}
 }
 

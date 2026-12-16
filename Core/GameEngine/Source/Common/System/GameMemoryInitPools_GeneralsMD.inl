@@ -181,6 +181,8 @@ static PoolSizeRec PoolSizes[] =
 	{ "ProjectileClipFeedbackUpdateV2", 64, 32 },///< GeneralsMod @feature Dimitar 25/09/2026: re-pushes ProjectileBoneFeedback ammo state (and optionally weapon model conditions) for DISABLED_HELD riders
 	{ "ScaledAttachmentUpdateV2", 64, 32 },///< GeneralsMod @feature Dimitar 02/10/2026: spawns/attaches one object to its owner and scales/fades it by a model condition (e.g. shield bubble)
 	{ "ScaledUpdateV2", 64, 32 },///< GeneralsMod @feature Dimitar 02/10/2026: scales/fades its own object in and out (lifetime and/or model condition driven)
+	{ "BoneLightningUpdateV2", 32, 32 },///< GeneralsMod @feature Dimitar 13/12/2026: lightning beams between STARTxx/ENDxx bone pairs (EMP superweapon ball)
+	{ "GroundLightningUpdateV2", 32, 32 },///< GeneralsMod @feature Dimitar 15/12/2026: ground lightning strikes from a ball (cell bag, outline start point)
 	{ "CleanupHazardUpdate", 32, 32 },
 	{ "AutoFindHealingUpdate", 256, 32 },
 	{ "CommandButtonHuntUpdate", 512, 8 },
@@ -224,6 +226,7 @@ static PoolSizeRec PoolSizes[] =
 	{ "CleanupAreaPower", 32, 32 },
 	{ "ObjectCreationUpgrade", 196, 32 },
 	{ "MinefieldBehavior", 256, 32 },
+	{ "MinefieldBehaviorV2", 256, 32 },	// GeneralsMod: per-mine virtual mines
 	{ "JetSlowDeathBehavior", 64, 32 },
 	{ "BreakApartJetSlowDeathBehaviorV2", 64, 32 },///< GeneralsMod @feature Dimitar 26/10/2026: sized like JetSlowDeathBehavior (one per jet)
 	{ "BattleBusSlowDeathBehavior", 64, 32 },
@@ -247,11 +250,14 @@ static PoolSizeRec PoolSizes[] =
 	{ "DefaultProductionExitUpdate", 32, 32 },
 	{ "SpawnPointProductionExitUpdate", 32, 32 },
 	{ "SpawnBehavior", 32, 32 },
+	{ "SpawnBehaviorV2", 32, 32 },	// GeneralsMod @feature Dimitar 08/12/2026
+	{ "FreeUnitProductionBehaviorV2", 32, 32 },	///< GeneralsMod @feature Dimitar 06/12/2026
 	{ "SpecialPowerCompletionDie", 32, 32 },
 	{ "SpecialPowerCreate", 32, 32 },
 	{ "PreorderCreate", 32, 32 },
 	{ "SpecialAbility", 512, 32 },
 	{ "SpecialAbilityUpdate", 512, 32 },
+	{ "OCLSpecialAbilityUpdateV2", 64, 32 },///< GeneralsMod @feature Dimitar 28/11/2026: SpecialAbilityUpdate subclass (OCL at target + charges), one per unit that has the ability
 	{ "SwitchStateV2Activate", 16, 16 },///< GeneralsMod @feature Dimitar 09/09/2026: new module, used the same way (short-lived special-power trigger object)
 	{ "AutomaticSwitchStateV2Activate", 16, 16 },///< GeneralsMod @feature Dimitar 01/10/2026: new module, timer-driven automatic counterpart to SwitchStateV2Activate
 	{ "SwitchStateV2", 16, 16 },///< GeneralsMod @feature Dimitar 09/09/2026: new module, paired worker for SwitchStateV2Activate
@@ -274,15 +280,18 @@ static PoolSizeRec PoolSizes[] =
 	///< avoid needless early-match regrowth", not exactly right; safe to raise further if actual usage runs higher.
 	{ "MissileLauncherBuildingUpdate", 32, 32 },
 	{ "SquishCollide", 512, 32 },
+	{ "InfantrySquishCollideV2", 512, 32 },	// GeneralsMod: directional infantry crush death
 	{ "StructureBody", 512, 64 },
 	{ "HiveStructureBody", 64, 32 }, //Stinger sites
 	{ "StructureCollapseUpdate", 32, 32 },
 	{ "StructureToppleUpdate", 32, 32 },
 	{ "SupplyCenterCreate", 32, 32 },
 	{ "SupplyCenterDockUpdate", 32, 32 },
+	{ "SupplyCenterDockUpdateV2", 32, 32 },	///< GeneralsMod @feature Dimitar 02/12/2026
 	{ "SupplyCenterProductionExitUpdate", 32, 32 },
 	{ "SupplyTruckStateMachine", 256, 32 },
 	{ "SupplyTruckAIUpdate", 32, 32 },
+	{ "SupplyTruckAIUpdateV2", 32, 32 },	///< GeneralsMod @feature Dimitar 02/12/2026
 	{ "SupplyWarehouseCreate", 48, 16 },
 	{ "SupplyWarehouseDockUpdate", 48, 16 },
 	{ "EnemyNearUpdate", 1024, 32 },
@@ -351,6 +360,7 @@ static PoolSizeRec PoolSizes[] =
 	{ "W3DRopeDraw", 32, 32 },
 	{ "W3DScienceModelDraw", 32, 32 },
 	{ "W3DSupplyDraw", 40, 16 },
+	{ "W3DCargoDraw", 40, 16 },	///< GeneralsMod @feature Dimitar 02/12/2026
 	{ "W3DTankDraw", 256, 32 },
 	{ "W3DTreeDraw", 16, 16 },
 	{ "W3DPropDraw", 16, 16 },
@@ -391,6 +401,7 @@ static PoolSizeRec PoolSizes[] =
 	{ "MobNexusContain", 128, 32 },
 	{ "MobMemberSlavedUpdate", 64, 32 },
 	{ "EMPUpdate", 64, 32 },
+	{ "EMPUpdateV2", 64, 32 },	// GeneralsMod: simple instant EMP pulse
 	{ "LeafletDropBehavior", 64, 32 },
 	{ "Overridable", 32, 32 },
 

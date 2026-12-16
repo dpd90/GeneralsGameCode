@@ -91,6 +91,7 @@
 #include "GameLogic/Module/SupplyWarehouseCripplingBehavior.h"
 #include "GameLogic/Module/TechBuildingBehavior.h"
 #include "GameLogic/Module/MinefieldBehavior.h"
+#include "GameLogic/Module/MinefieldBehaviorV2.h"
 #include "GameLogic/Module/BattleBusSlowDeathBehavior.h"
 #include "GameLogic/Module/JetSlowDeathBehavior.h"
 #include "GameLogic/Module/BreakApartJetSlowDeathBehaviorV2.h"
@@ -144,6 +145,8 @@
 #include "GameLogic/Module/ProjectileClipFeedbackUpdateV2.h"
 #include "GameLogic/Module/ScaledAttachmentUpdateV2.h"
 #include "GameLogic/Module/ScaledUpdateV2.h"
+#include "GameLogic/Module/BoneLightningUpdateV2.h"	///< GeneralsMod @feature Dimitar 13/12/2026
+#include "GameLogic/Module/GroundLightningUpdateV2.h"	///< GeneralsMod @feature Dimitar 15/12/2026
 #include "GameLogic/Module/CleanupHazardUpdate.h"
 #include "GameLogic/Module/AutoFindHealingUpdate.h"
 #include "GameLogic/Module/CommandButtonHuntUpdate.h"
@@ -183,6 +186,7 @@
 #include "GameLogic/Module/SlavedFollowUpdateV2.h"
 #include "GameLogic/Module/MobMemberSlavedUpdate.h"
 #include "GameLogic/Module/SpecialAbilityUpdate.h"
+#include "GameLogic/Module/OCLSpecialAbilityUpdateV2.h"///< GeneralsMod @feature Dimitar 28/11/2026
 #include "GameLogic/Module/SwitchStateV2.h"
 #include "GameLogic/Module/AutomaticSwitchStateV2Activate.h"///< GeneralsMod @feature Dimitar 01/10/2026
 #include "GameLogic/Module/ShieldGeneratorUpdateV2.h"///< GeneralsMod @feature Dimitar 13/09/2026
@@ -192,6 +196,8 @@
 #include "GameLogic/Module/StealthUpdate.h"
 #include "GameLogic/Module/SpawnPointProductionExitUpdate.h"
 #include "GameLogic/Module/SpawnBehavior.h"
+#include "GameLogic/Module/SpawnBehaviorV2.h"
+#include "GameLogic/Module/FreeUnitProductionBehaviorV2.h"	///< GeneralsMod @feature Dimitar 06/12/2026
 #include "GameLogic/Module/SpyVisionUpdate.h"
 #include "GameLogic/Module/StickyBombUpdate.h"
 #include "GameLogic/Module/FireOCLAfterWeaponCooldownUpdate.h"
@@ -199,8 +205,10 @@
 #include "GameLogic/Module/StructureCollapseUpdate.h"
 #include "GameLogic/Module/StructureToppleUpdate.h"
 #include "GameLogic/Module/SupplyCenterDockUpdate.h"
+#include "GameLogic/Module/SupplyCenterDockUpdateV2.h"	///< GeneralsMod @feature Dimitar 02/12/2026
 #include "GameLogic/Module/SupplyCenterProductionExitUpdate.h"
 #include "GameLogic/Module/SupplyTruckAIUpdate.h"
+#include "GameLogic/Module/SupplyTruckAIUpdateV2.h"	///< GeneralsMod @feature Dimitar 02/12/2026
 #include "GameLogic/Module/SupplyWarehouseDockUpdate.h"
 #include "GameLogic/Module/ToppleUpdate.h"
 #include "GameLogic/Module/TransportAIUpdate.h"
@@ -212,6 +220,7 @@
 #include "GameLogic/Module/PowerPlantUpdate.h"
 #include "GameLogic/Module/CheckpointUpdate.h"
 #include "GameLogic/Module/EMPUpdate.h"
+#include "GameLogic/Module/EMPUpdateV2.h"
 
 // upgrade includes
 #include "GameLogic/Module/ActiveShroudUpgrade.h"
@@ -253,6 +262,7 @@
 // collide includes
 #include "GameLogic/Module/FireWeaponCollide.h"
 #include "GameLogic/Module/SquishCollide.h"
+#include "GameLogic/Module/InfantrySquishCollideV2.h"
 
 #include "GameLogic/Module/ConvertToCarBombCrateCollide.h"
 #include "GameLogic/Module/ConvertToHijackedVehicleCrateCollide.h"
@@ -396,11 +406,14 @@ void ModuleFactory::init()
 	addModule( SupplyWarehouseCripplingBehavior );
 	addModule( TechBuildingBehavior );
 	addModule( MinefieldBehavior );
+	addModule( MinefieldBehaviorV2 );	// GeneralsMod: per-mine virtual mines
 	addModule( BattleBusSlowDeathBehavior );
 	addModule( JetSlowDeathBehavior );
 	addModule( BreakApartJetSlowDeathBehaviorV2 );
 	addModule( RailroadBehavior );
 	addModule( SpawnBehavior );
+	addModule( SpawnBehaviorV2 );	// GeneralsMod @feature Dimitar 08/12/2026
+	addModule( FreeUnitProductionBehaviorV2 );	///< GeneralsMod @feature Dimitar 06/12/2026
 
 	// die modules
 	addModule( DestroyDie );
@@ -434,6 +447,7 @@ void ModuleFactory::init()
 	addModule( DecalUpdateV2 );
 	addModule( PersistentDecalUpdateV2 );
 	addModule( EMPUpdate );
+	addModule( EMPUpdateV2 );	// GeneralsMod: simple instant EMP pulse
   addModule( LeafletDropBehavior );
 	addModule( AutoDepositUpdate );
 	addModule( WeaponBonusUpdate );
@@ -452,6 +466,7 @@ void ModuleFactory::init()
 	addModule( JetAIUpdate );
 	addModule( AIUpdateInterface );
 	addModule( SupplyTruckAIUpdate );
+	addModule( SupplyTruckAIUpdateV2 );	///< GeneralsMod @feature Dimitar 02/12/2026
 	addModule( DeliverPayloadAIUpdate );
 	addModule( HackInternetAIUpdate );
 	addModule( DynamicGeometryInfoUpdate );
@@ -463,6 +478,8 @@ void ModuleFactory::init()
 	addModule( ProjectileClipFeedbackUpdateV2 );
 	addModule( ScaledAttachmentUpdateV2 );
 	addModule( ScaledUpdateV2 );
+	addModule( BoneLightningUpdateV2 );	///< GeneralsMod @feature Dimitar 13/12/2026
+	addModule( GroundLightningUpdateV2 );	///< GeneralsMod @feature Dimitar 15/12/2026
 	addModule( CleanupHazardUpdate );
 	addModule( CommandButtonHuntUpdate );
 	addModule( PilotFindVehicleUpdate );
@@ -487,6 +504,7 @@ void ModuleFactory::init()
 	addModule( MobMemberSlavedUpdate );
 	addModule( OCLUpdate );
 	addModule( SpecialAbilityUpdate );
+	addModule( OCLSpecialAbilityUpdateV2 );///< GeneralsMod @feature Dimitar 28/11/2026
 	addModule( SwitchStateV2 );
 	addModule( AutomaticSwitchStateV2Activate );///< GeneralsMod @feature Dimitar 01/10/2026
 	addModule( ShieldGeneratorUpdateV2 );///< GeneralsMod @feature Dimitar 13/09/2026
@@ -494,6 +512,7 @@ void ModuleFactory::init()
 	addModule( MissileLauncherBuildingUpdate );
 	addModule( SupplyCenterProductionExitUpdate );
 	addModule( SupplyCenterDockUpdate );
+	addModule( SupplyCenterDockUpdateV2 );	///< GeneralsMod @feature Dimitar 02/12/2026
 	addModule( SupplyWarehouseDockUpdate );
 	addModule( DozerAIUpdate );
 	addModule( HealAIUpdateV2 );///< GeneralsMod @feature Dimitar 11/09/2026
@@ -559,6 +578,7 @@ void ModuleFactory::init()
 	// collide modules
 	addModule( FireWeaponCollide );
 	addModule( SquishCollide );
+	addModule( InfantrySquishCollideV2 );
 
 	addModule( HealCrateCollide );
 	addModule( MoneyCrateCollide );

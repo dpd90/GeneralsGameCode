@@ -1332,13 +1332,44 @@ void StreakRendererClass::RenderStreak
 			unsigned int i;
 			VertexFormatXYZNDUV2* vb=Lock.Get_Formatted_Vertex_Array();
 
+			// GeneralsMod @bugfix 14/12/2026: degenerate streak geometry (e.g. nearly parallel segment planes)
+			// can produce NaN/infinite vertices. Instead of sending them to the GPU (stretched triangles or
+			// driver trouble), collapse each bad vertex onto a good neighbour so its triangles have no area,
+			// and report the particle system once.
+			int fallback = -1;
+			for (i=0; i<vnum; i++)
+			{
+				if (std::isfinite(vertexArray[i].x) && std::isfinite(vertexArray[i].y) && std::isfinite(vertexArray[i].z))
+				{
+					fallback = (int)i;
+					break;
+				}
+			}
+			static const char *lastReportedStreak = nullptr;
+
 			for (i=0; i<vnum; i++)
 			{
 				DEBUG_ASSERTCRASH(vertexArray[i].x != (float)0xdeadbeef && vertexArray[i].y != (float)0xdeadbeef && vertexArray[i].z != (float)0xdeadbeef && vertexArray[i].u1 != (float)0xdeadbeeef && vertexArray[i].v1 != (float)0xdeadbeef, ("Uninitialized vertexArray[%d]", i));
-				DEBUG_ASSERTCRASH((! std::isnan(vertexArray[i].x) && std::isfinite(vertexArray[i].x) && ! std::isnan(vertexArray[i].y) && std::isfinite(vertexArray[i].y) && ! std::isnan(vertexArray[i].z) && std::isfinite(vertexArray[i].z)) , ("Bad vertexArray[%d]", i));
-				vb[i].x = vertexArray[i].x;
-				vb[i].y = vertexArray[i].y;
-				vb[i].z = vertexArray[i].z;
+				const bool goodVertex = std::isfinite(vertexArray[i].x) && std::isfinite(vertexArray[i].y) && std::isfinite(vertexArray[i].z);
+				if (goodVertex)
+				{
+					fallback = (int)i;
+					vb[i].x = vertexArray[i].x;
+					vb[i].y = vertexArray[i].y;
+					vb[i].z = vertexArray[i].z;
+				}
+				else
+				{
+					if (lastReportedStreak != TheStreakRenderDebugName || lastReportedStreak == nullptr)
+					{
+						lastReportedStreak = TheStreakRenderDebugName;
+						DEBUG_CRASH(("Bad vertexArray[%d] (NaN/infinite) in STREAK particle system '%s' (%u points) -- vertex collapsed, nothing wrong is drawn. Reported once per system.",
+							i, TheStreakRenderDebugName ? TheStreakRenderDebugName : "<unknown>", point_cnt));
+					}
+					vb[i].x = fallback >= 0 ? vertexArray[fallback].x : 0.0f;
+					vb[i].y = fallback >= 0 ? vertexArray[fallback].y : 0.0f;
+					vb[i].z = fallback >= 0 ? vertexArray[fallback].z : 0.0f;
+				}
 				vb[i].diffuse = DX8Wrapper::Convert_Color_Clamp(colors[MIN((i/2), point_cnt)]); // TODO: Does not work correctly when subdivision are not 0
 				vb[i].u1 = vertexArray[i].u1;
 				vb[i].v1 = vertexArray[i].v1;
@@ -1385,6 +1416,8 @@ void StreakRendererClass::RenderStreak
 /////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////
+const char *TheStreakRenderDebugName = nullptr;
+
 VertexFormatXYZUV1 *StreakRendererClass::getVertexBuffer(unsigned int number)
 {
 	// TODO: use a stl vector instead of our own array.

@@ -62,6 +62,10 @@ public:
 
 	virtual UpdateSleepTime update() override;
 
+	/// GeneralsMod @feature Dimitar 02/12/2026: find the supply center dock module on obj by name, accepting both
+	/// SupplyCenterDockUpdate and SupplyCenterDockUpdateV2. Use this instead of NAMEKEY("SupplyCenterDockUpdate").
+	static SupplyCenterDockUpdate* findSupplyCenterDock( const Object* obj );
+
 protected:
 
 

@@ -59,6 +59,38 @@ SwitchStateInfo::SwitchStateInfo()
 	m_locomotorSetType = (LocomotorSetType)0;
 }
 
+//-------------------------------------------------------------------------------------------------
+// GeneralsMod @feature Dimitar 09/12/2026: a plain list of disable types, e.g. "EMP SUBDUED HACKED".
+// Each name may be given with or without the DISABLED_ prefix (DisabledMaskType's own names have it);
+// NONE clears the list. Same parser as in PointDefenseUpdateV2.cpp.
+//-------------------------------------------------------------------------------------------------
+static void parseDisabledTypeNames( INI* ini, void* /*instance*/, void* store, const void* /*userData*/ )
+{
+	DisabledMaskType *mask = (DisabledMaskType*)store;
+	mask->clear();
+	for( const char* token = ini->getNextTokenOrNull(); token; token = ini->getNextTokenOrNull() )
+	{
+		if( stricmp( token, "NONE" ) == 0 )
+		{
+			mask->clear();
+			continue;
+		}
+		Int bit = DisabledMaskType::getSingleBitFromName( token );
+		if( bit < 0 )
+		{
+			AsciiString prefixed;
+			prefixed.format( "DISABLED_%s", token );
+			bit = DisabledMaskType::getSingleBitFromName( prefixed.str() );
+		}
+		if( bit < 0 )
+		{
+			DEBUG_CRASH( ("Unknown disable type '%s' (use e.g. EMP SUBDUED HACKED PARALYZED UNDERPOWERED)", token) );
+			throw INI_INVALID_DATA;
+		}
+		mask->set( bit, 1 );
+	}
+}
+
 // ------------------------------------------------------------------------------------------------
 // ------------------------------------------------------------------------------------------------
 SwitchStateV2ModuleData::SwitchStateV2ModuleData()
@@ -122,6 +154,7 @@ SwitchStateV2ModuleData::SwitchStateV2ModuleData()
 		{ "OCLOut",								INI::parseObjectCreationList,		nullptr, offsetof( SwitchStateV2ModuleData, m_oclOut ) },
 		{ "FXListIn",							INI::parseFXList,								nullptr, offsetof( SwitchStateV2ModuleData, m_fxListIn ) },
 		{ "FXListOut",						INI::parseFXList,								nullptr, offsetof( SwitchStateV2ModuleData, m_fxListOut ) },
+		{ "AlteredWhileDisabled",	parseDisabledTypeNames,					nullptr, offsetof( SwitchStateV2ModuleData, m_alteredWhileDisabled ) },	// GeneralsMod 09/12/2026
 		{ nullptr, nullptr, nullptr, 0 }
 	};
 	p.add(dataFieldParse);
@@ -133,8 +166,14 @@ SwitchStateV2::SwitchStateV2( Thing *thing, const ModuleData *moduleData ) : Spe
 {
 	m_isAltered = FALSE;
 	m_revertFrame = 0;
+	m_disabledForced = FALSE;
+	m_preDisableAltered = FALSE;
 
 	const SwitchStateV2ModuleData *data = getSwitchStateV2ModuleData();
+
+	// GeneralsMod @feature Dimitar 09/12/2026: AlteredWhileDisabled needs update() to poll the disables.
+	if( data->m_alteredWhileDisabled.any() )
+		setWakeFrame( getObject(), UPDATE_SLEEP_NONE );
 
 	m_weaponIn = nullptr;
 	if( data->m_weaponInTemplate )
@@ -288,6 +327,14 @@ Bool SwitchStateV2::initiateIntentToDoSpecialPower( const SpecialPowerTemplate *
 	if( specialPowerTemplate != data->m_specialPowerTemplate )
 		return FALSE;
 
+	// GeneralsMod @feature Dimitar 09/12/2026: held by AlteredWhileDisabled -- only change the state we return to.
+	if( m_disabledForced )
+	{
+		m_preDisableAltered = !m_preDisableAltered;
+		m_revertFrame = ( m_preDisableAltered && data->m_lifetimeFrames > 0 ) ? TheGameLogic->getFrame() + data->m_lifetimeFrames : 0;
+		return TRUE;
+	}
+
 	Bool goingToAltered = !m_isAltered;
 	applyState( goingToAltered );
 
@@ -330,8 +377,17 @@ Bool SwitchStateV2::notifyQualifyingDamage( const SpecialPowerTemplate *specialP
 	// Permanent config (no Lifetime): this is a one-time switch. Once Altered, further qualifying
 	// damage is a no-op -- we never toggle back to Default automatically here, and there's no revert
 	// countdown to refresh.
-	if( data->m_lifetimeFrames == 0 && m_isAltered )
+	if( data->m_lifetimeFrames == 0 && m_isAltered && !m_disabledForced )
 		return FALSE;
+
+	// GeneralsMod @feature Dimitar 09/12/2026: held by AlteredWhileDisabled -- only change the state we return to.
+	if( m_disabledForced )
+	{
+		m_preDisableAltered = TRUE;
+		if( data->m_lifetimeFrames > 0 )
+			m_revertFrame = TheGameLogic->getFrame() + data->m_lifetimeFrames;
+		return TRUE;
+	}
 
 	applyState( TRUE );	// idempotent if we're already Altered -- just re-affirms it
 
@@ -370,6 +426,13 @@ Bool SwitchStateV2::forceSwitchState( const SpecialPowerTemplate *specialPowerTe
 
 	goToAltered = goToAltered ? TRUE : FALSE;
 
+	// GeneralsMod @feature Dimitar 09/12/2026: held by AlteredWhileDisabled -- only change the state we return to.
+	if( m_disabledForced )
+	{
+		m_preDisableAltered = goToAltered;
+		return TRUE;
+	}
+
 	// A real transition (fireEffects) into the state we're already in is a no-op -- no duplicate
 	// In/Out effects. But a silent sync (fireEffects == FALSE: the caller's initial sync at spawn, or
 	// a re-assert after load) must ALWAYS apply the state: SwitchStateV2 starts with m_isAltered ==
@@ -397,8 +460,50 @@ Bool SwitchStateV2::forceSwitchState( const SpecialPowerTemplate *specialPowerTe
 
 // ------------------------------------------------------------------------------------------------
 // ------------------------------------------------------------------------------------------------
+// GeneralsMod @feature Dimitar 09/12/2026: AlteredWhileDisabled. Returns TRUE while the unit is held in
+// AlteredState by one of the listed disables (the Lifetime revert waits until it ends).
+Bool SwitchStateV2::updateDisabledHold()
+{
+	const SwitchStateV2ModuleData *data = getSwitchStateV2ModuleData();
+	if( !data->m_alteredWhileDisabled.any() )
+		return FALSE;
+
+	Bool disabled = getObject()->getDisabledFlags().anyIntersectionWith( data->m_alteredWhileDisabled );
+	if( disabled && !m_disabledForced )
+	{
+		m_disabledForced = TRUE;
+		m_preDisableAltered = m_isAltered;
+		if( !m_isAltered )
+		{
+			applyState( TRUE );
+			fireInEffects();
+		}
+	}
+	else if( !disabled && m_disabledForced )
+	{
+		m_disabledForced = FALSE;
+		Bool backToAltered = m_preDisableAltered;
+		if( m_revertFrame != 0 && TheGameLogic->getFrame() >= m_revertFrame )
+		{
+			backToAltered = FALSE;	// its Lifetime ran out during the disable
+			m_revertFrame = 0;
+		}
+		if( !backToAltered )
+		{
+			applyState( FALSE );
+			fireOutEffects();
+		}
+	}
+	return m_disabledForced;
+}
+
 UpdateSleepTime SwitchStateV2::update()
 {
+	// GeneralsMod @feature Dimitar 09/12/2026: AlteredWhileDisabled polls every 3 frames.
+	const Bool polling = getSwitchStateV2ModuleData()->m_alteredWhileDisabled.any();
+	if( updateDisabledHold() )
+		return UPDATE_SLEEP( 3 );
+
 	if( m_revertFrame != 0 )
 	{
 		if( TheGameLogic->getFrame() >= m_revertFrame )
@@ -406,11 +511,13 @@ UpdateSleepTime SwitchStateV2::update()
 			applyState( FALSE );	// time's up -- revert to DefaultState automatically
 			fireOutEffects();
 			m_revertFrame = 0;
-			return UPDATE_SLEEP_FOREVER;
+			return polling ? UPDATE_SLEEP( 3 ) : UPDATE_SLEEP_FOREVER;
 		}
+		if( polling && m_revertFrame - TheGameLogic->getFrame() > 3 )
+			return UPDATE_SLEEP( 3 );
 		return frameToSleepTime( m_revertFrame );
 	}
-	return UPDATE_SLEEP_FOREVER;
+	return polling ? UPDATE_SLEEP( 3 ) : UPDATE_SLEEP_FOREVER;
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -429,12 +536,13 @@ void SwitchStateV2::crc( Xfer *xfer )
 	* 2: added optional Weapon field (GeneralsMod)
 	* 3: GeneralsMod -- replaced the single Weapon field with WeaponIn/WeaponOut (paired with new
 	*    OCLIn/OCLOut/FXListIn/FXListOut fields), matching ShieldGeneratorUpdateV2's entry/exit
-	*    effect convention. Does NOT preserve compatibility with saves made under versions 1-2. */
+	*    effect convention. Does NOT preserve compatibility with saves made under versions 1-2.
+	* 4: GeneralsMod 09/12/2026 -- AlteredWhileDisabled (m_disabledForced, m_preDisableAltered) */
 // ------------------------------------------------------------------------------------------------
 void SwitchStateV2::xfer( Xfer *xfer )
 {
 	// version
-	XferVersion currentVersion = 3;
+	XferVersion currentVersion = 4;
 	XferVersion version = currentVersion;
 	xfer->xferVersion( &version, currentVersion );
 
@@ -446,6 +554,12 @@ void SwitchStateV2::xfer( Xfer *xfer )
 
 	xfer->xferSnapshot( m_weaponIn );
 	xfer->xferSnapshot( m_weaponOut );
+
+	if( version >= 4 )
+	{
+		xfer->xferBool( &m_disabledForced );
+		xfer->xferBool( &m_preDisableAltered );
+	}
 }
 
 // ------------------------------------------------------------------------------------------------

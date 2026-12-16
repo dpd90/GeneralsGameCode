@@ -1218,6 +1218,18 @@ void ProductionUpdate::setHoldDoorOpen(ExitDoorType exitDoor, Bool holdIt)
 }
 
 // ------------------------------------------------------------------------------------------------
+// GeneralsMod @feature Dimitar 06/12/2026: same test ProductionUpdate::update() uses before letting a finished unit out
+// ------------------------------------------------------------------------------------------------
+Bool ProductionUpdate::isDoorFullyOpen(ExitDoorType exitDoor) const
+{
+	if( getProductionUpdateModuleData()->m_numDoorAnimations == 0 )
+		return TRUE;
+	if( exitDoor < DOOR_1 || exitDoor >= DOOR_COUNT_MAX )
+		return TRUE;	// DOOR_NONE_NEEDED etc.: nothing to wait for
+	return m_doors[exitDoor].m_doorWaitOpenFrame != 0;
+}
+
+// ------------------------------------------------------------------------------------------------
 /** Helper method to retrieve a production update interface from an object if one is present */
 // ------------------------------------------------------------------------------------------------
 /*static*/ ProductionUpdateInterface *ProductionUpdate::getProductionUpdateInterfaceFromObject( Object *obj )

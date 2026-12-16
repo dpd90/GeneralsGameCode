@@ -449,6 +449,8 @@ public:
 	void guardSupplyCenter( Team *team, Int minSupplies );
 
 	virtual Bool computeSuperweaponTarget(const SpecialPowerTemplate *power, Coord3D *pos, Int playerNdx, Real weaponRadius); ///< Calculates best pos for weapon given radius.
+	Bool computeDefensivePathPosition(Coord3D *pos); ///< Skirmish AI: a spot at the edge of the base on one of its own approach paths.
+	Int computeVantagePositions(Coord3D *positions, Int maxPositions); ///< Skirmish AI: high-ground spots overlooking its approach paths, best first.
 
 	/// Get the enemy an ai player is currently focused on.  NOTE - Can be nullptr.
 	Player  *getCurrentEnemy();

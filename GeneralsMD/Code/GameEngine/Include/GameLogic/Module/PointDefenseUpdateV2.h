@@ -102,6 +102,16 @@
 //           - Visuals: same path as a normal cooldown (condition flags + SwitchStateV2 link), so a clash
 //             and running out of blocks look the same.
 //
+//         GeneralsMod @feature Dimitar 09/12/2026: DisabledTypes.
+//           - DisabledTypes = EMP SUBDUED ... (names with or without DISABLED_; default none): while the unit
+//             is disabled by any of these, the shield is shown as down -- the cooldown phase visuals
+//             (CooldownConditionState, the linked SwitchStateV2 to its cooldown state, with its effects).
+//             When the disable ends, it comes back as it was (PAUSE): same health / cooldown, effects play.
+//           - Nothing else changes while disabled: no blocks, no regen (it doesn't accrue for that time),
+//             no clashes; a cooldown that was running keeps counting down.
+//           - Disables NOT listed keep the old behaviour (the module simply doesn't run, the visuals stay).
+//             The module only runs while disabled when every active disable type is listed.
+//
 //         Behavior = PointDefenseUpdateV2 ModuleTag_PD
 //           ...
 //           BlocksBeforeCooldown       = 6
@@ -148,6 +158,7 @@ public:
 	WeaponTemplate	*m_weaponTemplate;
 	KindOfMaskType	m_primaryTargetKindOf;
 	KindOfMaskType  m_secondaryTargetKindOf;
+	KindOfMaskType  m_forbiddenTargetKindOf;	///< ForbiddenTargetTypes: never target anything with any of these KindOfs, even if it matches Primary/SecondaryTargetTypes. Empty (default) = no exclusions.
 	UnsignedInt			m_scanFrames;					///< ScanRate: frames between full re-scans while something is nearby.
 	UnsignedInt			m_idleScanFrames;			///< IdleScanRate: frames to sleep once a scan finds nothing at all. 0 = never idle-sleep.
 	Real						m_scanRange;
@@ -173,6 +184,7 @@ public:
 	const FXList*						m_interferenceFX;		///< InterferenceFX: played at this unit when a clash knocks it down (nullptr = none)
 	const ObjectCreationList*	m_interferenceOCL;	///< InterferenceOCL: created at this unit when a clash knocks it down (nullptr = none)
 	Bool						m_switchStateEffectsOnInterference;	///< SwitchStateEffectsOnInterference: Yes (default) = linked SwitchStateV2 fires its effects on a clash too; No = silent switch on a clash
+	DisabledMaskType	m_disabledTypes;	///< DisabledTypes: disables that show the shield as down (paused) while they last. Empty (default) = old behaviour.
 	Real					m_minimumInterceptRange;	///< MinimumInterceptRange: never intercept a target closer than this (0 = disabled). Lets a projectile through once its shooter has already breached this inner radius, instead of relying on the Weapon's own MinimumAttackRange (which fireWeapon() enforces silently and would otherwise jam our reload timer -- see .cpp).
 
 	PointDefenseUpdateV2ModuleData();
@@ -199,12 +211,16 @@ public:
 
 	virtual void onObjectCreated() override;
 	virtual UpdateSleepTime update() override;
+	virtual DisabledMaskType getDisabledTypesToProcess() const override;	///< GeneralsMod 09/12/2026: DisabledTypes
 
 	// GeneralsMod @feature Dimitar 02/10/2026: interference, called on OTHER units' instances by the one that detects the clash
 	NameKeyType getInterferenceGroup() const;	///< NAMEKEY_INVALID = interference off
 	Bool isInterferenceShieldUp() const;			///< can this instance take part in a clash right now? (see header comment)
 	Bool hasInterference() const;							///< HasInterference: can a clash knock this instance down?
 	void startInterferenceCooldown();					///< knocked down by someone else's clash: enter cooldown and reschedule our own update
+
+	// GeneralsMod @feature Dimitar 15/12/2026: shield bar (ShieldHealth / BlocksBeforeCooldown left, or cooldown progress)
+	virtual Bool getShieldDisplayInfo( ShieldDisplayInfo& info ) const override;
 
 protected:
 
@@ -238,6 +254,8 @@ protected:
 	UnsignedInt	m_lastDrainFrame;				///< ShieldHealth mode: frame of the last drain (for ShieldRegenDelay)
 	UnsignedInt	m_lastRegenFrame;				///< ShieldHealth mode: frame regen was last applied up to
 	UnsignedInt	m_cooldownEndFrame;			///< absolute frame the cooldown ends; 0 = active (not on cooldown)
+	UnsignedInt	m_cooldownTotalFrames;	///< GeneralsMod 15/12/2026: length of the running cooldown (shield bar refill); 0 = not on cooldown
 	UnsignedInt	m_nextInterferenceCheckFrame;	///< absolute frame of the next interference check
+	Bool				m_disabledDown;				///< GeneralsMod 09/12/2026: shield shown as down because of a DisabledTypes disable
 	Bool				m_phaseVisualsApplied;	///< not saved: the initial visual/switch sync is done on the first update (Drawable isn't bound in onObjectCreated) and re-done in loadPostProcess
 };

@@ -46,6 +46,8 @@ public:	 // AISkirmish specific methods.
 
 	AISkirmishPlayer( Player *p );							///< constructor
 	virtual Bool computeSuperweaponTarget(const SpecialPowerTemplate *power, Coord3D *pos, Int playerNdx, Real weaponRadius) override; ///< Calculates best pos for weapon given radius.
+	virtual Bool computeDefensivePathPosition(Coord3D *pos) override; ///< Spot at the base edge on one of my approach paths.
+	virtual Int computeVantagePositions(Coord3D *positions, Int maxPositions) override; ///< High ground overlooking my approach paths.
 
 public:	// AIPlayer interface methods.
 
@@ -100,6 +102,8 @@ protected:
 	void adjustBuildList(BuildListInfo *list);
 	Int getMyEnemyPlayerIndex();
 	void acquireEnemy();
+	// GeneralsMod @feature Dimitar 06/12/2026: StructurePlacement PlaceBehindBase.
+	Bool computeBehindBasePosition(const ThingTemplate *tTemplate, Real clearance, Coord3D *pos, Real *angle);
 
 protected:
 	Int m_curFrontBaseDefense; // First is 0.

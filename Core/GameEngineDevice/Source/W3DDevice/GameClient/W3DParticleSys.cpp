@@ -36,6 +36,7 @@
 #include "W3DDevice/GameClient/W3DSnow.h"
 #include "W3DDevice/GameClient/W3DTerrainParticles.h"
 #include "WW3D2/camera.h"
+#include "WW3D2/streakRender.h"
 
 
 //------------------------------------------------------------------------------ Performance Timers
@@ -337,7 +338,9 @@ void W3DParticleSystemManager::doParticles(RenderInfoClass &rinfo)
 
 
 			//RENDER STREAK!
+			TheStreakRenderDebugName = sys->getTemplate() ? sys->getTemplate()->getName().str() : nullptr;
 			m_streakLine->Render( rinfo );
+			TheStreakRenderDebugName = nullptr;
 			m_onScreenParticleCount += (pointCount - startCount);
 			pointCount = startCount;
 		}

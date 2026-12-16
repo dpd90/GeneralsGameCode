@@ -318,6 +318,28 @@ static unsigned overlapping_vertex_count;
 static const unsigned MAX_OVERLAPPING_NODES=4096;
 static SortingNodeStruct* overlapping_nodes[MAX_OVERLAPPING_NODES];
 
+// GeneralsMod @feature 13/12/2026: statistics for PerfStatsLog
+static unsigned stat_peak_vertices;
+static unsigned stat_total_vertices;
+static unsigned stat_flushes;
+static unsigned stat_early_flushes;
+
+void SortingRendererClass::Get_Stats(unsigned& peak_vertices, unsigned& total_vertices, unsigned& flushes, unsigned& early_flushes)
+{
+	peak_vertices=stat_peak_vertices;
+	total_vertices=stat_total_vertices;
+	flushes=stat_flushes;
+	early_flushes=stat_early_flushes;
+}
+
+void SortingRendererClass::Reset_Stats()
+{
+	stat_peak_vertices=0;
+	stat_total_vertices=0;
+	stat_flushes=0;
+	stat_early_flushes=0;
+}
+
 // ----------------------------------------------------------------------------
 
 void SortingRendererClass::Insert_To_Sorted_List(SortingNodeStruct *state)
@@ -339,11 +361,19 @@ void SortingRendererClass::Insert_To_Sorted_List(SortingNodeStruct *state)
 
 void SortingRendererClass::Insert_To_Sorting_Pool(SortingNodeStruct* state)
 {
-	if (overlapping_node_count>=MAX_OVERLAPPING_NODES) {
-		Release_Refs(state);
-		delete state;
-		WWASSERT(0);
-		return;
+	// GeneralsMod @fix 13/12/2026
+	// The pool is copied into one dynamic vertex buffer whose size and indices are 16-bit.
+	// With 65536+ pooled vertices (heavy particle/alpha FX) the size truncated and memcpy
+	// overran the buffer. Flush the pool early instead; nodes arrive back-to-front, so
+	// draw order is preserved. Also flush instead of dropping nodes when the node array is full.
+	constexpr unsigned MAX_POOL_VERTICES = 65535;
+	if (overlapping_node_count>=MAX_OVERLAPPING_NODES ||
+		overlapping_vertex_count+state->vertex_count>MAX_POOL_VERTICES) {
+		++stat_early_flushes;
+		const bool old_enable=DX8Wrapper::_Is_Triangle_Draw_Enabled();
+		DX8Wrapper::_Enable_Triangle_Draw(_EnableTriangleDraw);
+		Flush_Sorting_Pool();
+		DX8Wrapper::_Enable_Triangle_Draw(old_enable);
 	}
 
 	overlapping_nodes[overlapping_node_count]=state;
@@ -407,6 +437,10 @@ static void Apply_Render_State(RenderStateStruct& render_state)
 void SortingRendererClass::Flush_Sorting_Pool()
 {
 	if (!overlapping_node_count) return;
+
+	++stat_flushes;
+	stat_total_vertices+=overlapping_vertex_count;
+	if (overlapping_vertex_count>stat_peak_vertices) stat_peak_vertices=overlapping_vertex_count;
 
 	SNAPSHOT_SAY(("SortingSystem - Flush"));
 

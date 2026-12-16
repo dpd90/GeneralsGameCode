@@ -41,6 +41,7 @@
 #include "W3DDevice/GameClient/Module/W3DProjectileStreamDraw.h"
 #include "W3DDevice/GameClient/Module/W3DRopeDraw.h"
 #include "W3DDevice/GameClient/Module/W3DSupplyDraw.h"
+#include "W3DDevice/GameClient/Module/W3DCargoDraw.h"	///< GeneralsMod @feature Dimitar 02/12/2026
 #include "W3DDevice/GameClient/Module/W3DScienceModelDraw.h"
 #include "W3DDevice/GameClient/Module/W3DTankDraw.h"
 #include "W3DDevice/GameClient/Module/W3DTruckDraw.h"
@@ -80,6 +81,7 @@ void W3DModuleFactory::init()
 	addModule( W3DRopeDraw );
 	addModule( W3DScienceModelDraw );
 	addModule( W3DSupplyDraw );
+	addModule( W3DCargoDraw );	///< GeneralsMod @feature Dimitar 02/12/2026
 	addModule( W3DDependencyModelDraw );
 	addModule( W3DTankDraw );
 	addModule( W3DTruckDraw );

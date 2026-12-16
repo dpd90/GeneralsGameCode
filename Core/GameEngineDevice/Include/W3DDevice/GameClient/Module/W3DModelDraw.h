@@ -472,6 +472,7 @@ protected:
 	void recalcBonesForClientParticleSystems();
 	void stopClientParticleSystems();
 	void doHideShowSubObjs(const std::vector<ModelConditionInfo::HideShowSubObjInfo>* vec);
+	void forgetSubObject( const AsciiString& name );	///< GeneralsMod @feature Dimitar 02/12/2026: drop a name from the persistent show/hide list (W3DCargoDraw)
 	virtual void adjustTransformMtx(Matrix3D& mtx) const;
 
 	Real getCurAnimDistanceCovered() const;

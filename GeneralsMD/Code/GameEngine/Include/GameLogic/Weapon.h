@@ -213,6 +213,12 @@ enum WeaponBonusConditionType CPP_11(: Int)
 	WEAPONBONUSCONDITION_FRENZY_TWO,
 	WEAPONBONUSCONDITION_FRENZY_THREE,
 	WEAPONBONUSCONDITION_EMP_CHARGED,	///< GeneralsMod @feature Dimitar 22/10/2026: EMP support aura (projectile-only spark bonus)
+	WEAPONBONUSCONDITION_ELECTRIFIED_ONE,	///< GeneralsMod @feature Dimitar 09/12/2026: EMP field / Empower electrified tiers (like FRENZY_ONE..THREE)
+	WEAPONBONUSCONDITION_ELECTRIFIED_TWO,	///< GeneralsMod @feature Dimitar 09/12/2026
+	WEAPONBONUSCONDITION_ELECTRIFIED_THREE,	///< GeneralsMod @feature Dimitar 09/12/2026
+	// NOTE: WeaponBonusConditionFlags is a 32-bit UnsignedInt bitmask (and TempWeaponBonusHelper has
+	// MAX_BONUS_SLOTS = 32) -- this enum is now at 31 values, so only ONE more can be appended before
+	// the flags type has to be widened.
 
 	WEAPONBONUSCONDITION_COUNT
 };
@@ -252,6 +258,9 @@ static const char *const TheWeaponBonusNames[] =
 	"FRENZY_TWO",
 	"FRENZY_THREE",
 	"EMP_CHARGED",	///< GeneralsMod @feature Dimitar 22/10/2026
+	"ELECTRIFIED_ONE",	///< GeneralsMod @feature Dimitar 09/12/2026
+	"ELECTRIFIED_TWO",	///< GeneralsMod @feature Dimitar 09/12/2026
+	"ELECTRIFIED_THREE",	///< GeneralsMod @feature Dimitar 09/12/2026
 
 	nullptr
 };
@@ -682,6 +691,11 @@ public:
 
 	//Transfer the reload times and status from the passed in weapon.
 	void transferNextShotStatsFrom( const Weapon &weapon );
+
+	// GeneralsMod @feature Dimitar 11/12/2026: WeaponSet "ShareWeaponClip". Copies this weapon's ammo/status/timing to every
+	// other slot in the same shared-clip mask, so they all fire and reload from one clip.
+	void syncSharedClip( const Object *sourceObj );
+	void copyClipStateFrom( const Weapon &other );
 
 	// we must pass the source object for these (and for ANY FUTURE ADDITIONS)
 	// so that we can take the source's weapon bonuses, if any, into account.

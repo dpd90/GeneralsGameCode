@@ -39,6 +39,7 @@
 #include "Common/PlayerList.h"
 #include "Common/GameAudio.h"
 #include "Common/GameEngine.h"
+#include "Common/PerfStatsLog.h"
 #include "Common/INI.h"
 #include "Common/INIException.h"
 #include "Common/MessageStream.h"
@@ -878,7 +879,9 @@ void GameEngine::update()
 			/// @todo Move audio init, update, etc, into GameClient update
 
 			TheAudio->UPDATE();
+			PerfStatsLog::beginClient();
 			TheGameClient->UPDATE();
+			PerfStatsLog::endClient();
 			TheMessageStream->propagateMessages();
 
 			if (TheNetwork != nullptr)
@@ -890,7 +893,9 @@ void GameEngine::update()
 		// TheSuperHackers @info Ignores frozen time because the script engine needs updating in the logic update regardless.
 		if (canUpdateGameLogic(FramePacer::IgnoreFrozenTime))
 		{
+			PerfStatsLog::beginLogic();
 			TheGameLogic->UPDATE();
+			PerfStatsLog::endLogic();
 
 			if (!TheFramePacer->isTimeFrozen())
 			{
@@ -898,6 +903,8 @@ void GameEngine::update()
 			}
 		}
 	}
+
+	PerfStatsLog::endFrame();
 }
 
 // Horrible reference, but we really, really need to know if we are windowed.

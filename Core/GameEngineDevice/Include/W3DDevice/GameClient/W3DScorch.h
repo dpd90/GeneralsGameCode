@@ -69,6 +69,14 @@ private:
 	{
 		MAX_SCORCH_VERTEX = 32768,
 		MAX_SCORCH_INDEX = 65535,
+		// GeneralsMod @bugfix Dimitar 14/12/2026: the limits above are per buffer, and a single buffer
+		// can't grow (DX8IndexBufferClass takes its size as unsigned short). Each scorch is a grid of one
+		// vertex per terrain cell, so big ones are expensive: the EMP blast's three scorches (radius 120 +
+		// 2x 200) take ~25000 indices, so only ~2.6 blasts fit in one buffer. The buffer is filled newest
+		// first, so the oldest blast's scorches vanished when a new one landed. Now up to this many
+		// buffers are filled one after another and drawn with one call each. Buffers past the first are
+		// only created once the scorches actually need them (~0.9 MB each).
+		SCORCH_BUFFER_CHUNKS = 4,
 		MAX_SCORCH_MARKS = 500,
 		// GeneralsMod @feature Dimitar 13/09/2026: bumped from a 3x3/9-cell atlas to a 4x4/16-cell one
 		// for a higher-resolution ScorchTexture (see GlobalData::m_scorchTexture). If you change this,
@@ -88,14 +96,17 @@ private:
 
 	Bool isDuplicate(const TScorch& scorch) const;
 	void updateScorches(WorldHeightMap& map);    ///< Update m_vertexScorch and m_indexScorch so all scorches will be drawn.
+	void allocateChunk(Int chunk);
 	WriteScorchResult writeScorchToBuffer(const TScorch& scorch, WorldHeightMap& map, UnsignedInt diffuse,
 	                                      VertexFormatXYZDUV1* curVb, UnsignedShort* curIb);
 
-	DX8VertexBufferClass* m_vertexScorch;    ///< Scorch vertex buffer.
-	DX8IndexBufferClass* m_indexScorch;    ///< indices defining a triangles for the scorch drawing.
+	DX8VertexBufferClass* m_vertexScorch[SCORCH_BUFFER_CHUNKS];    ///< Scorch vertex buffers (GeneralsMod: several, see SCORCH_BUFFER_CHUNKS).
+	DX8IndexBufferClass* m_indexScorch[SCORCH_BUFFER_CHUNKS];    ///< indices defining a triangles for the scorch drawing.
+	Int m_chunkNumVertices[SCORCH_BUFFER_CHUNKS];    ///< vertices written to each buffer.
+	Int m_chunkNumIndices[SCORCH_BUFFER_CHUNKS];    ///< indices written to each buffer.
 	TextureClass* m_scorchTexture;    ///< Scorch mark texture
-	Int m_curNumScorchVertices;    ///< number of vertices used in m_vertexScorch.
-	Int m_curNumScorchIndices;    ///< number of indices used in m_indexScorch.
+	Int m_curNumScorchVertices;    ///< number of vertices used in the buffer being written.
+	Int m_curNumScorchIndices;    ///< number of indices used in the buffer being written.
 	std::deque<TScorch> m_scorches;
 	Bool m_needBufferRecompute;
 	Bool m_deduplicateScorches;

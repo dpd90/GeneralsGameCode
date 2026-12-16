@@ -1,0 +1,64 @@
+; ============================================================================
+;  Decoded by scb_tool.py from SkirmishScripts.scb (SupW vehicle update)
+; ----------------------------------------------------------------------------
+;  Format notes
+;   - Everything after ';' is a comment and is ignored (also the sentences that
+;     scb_tool writes next to conditions/actions - they're just for reading).
+;   - Blocks end with "End".  Strings use "double quotes"; U"..." is a Unicode
+;     string.  Yes/No are booleans.  In Team blocks a number with a '.' is a
+;     Real, without one an Int - keep it the same type as the original.
+;   - Script: the actions run when ANY "If" block is true; an "If" block is true
+;     when ALL its conditions are true.  No "If" block at all = never true.
+;     "ElseAction"s run when the conditions are false.
+;   - Script settings are only listed when they differ from the default:
+;       Active = Yes, OneShot = No, Easy/Normal/Hard = Yes, Subroutine = No,
+;       EvaluateEvery = 0 (check every frame), Comment = ""
+;   - Condition/Action parameters are listed in order, one per line, as
+;     TYPE = value.  The order and types must match the template - see
+;     scb_reference.txt for every condition/action and its parameters.
+;   - teamOwner must be a Player name, otherwise the game ignores the team.
+;     Unit types are object names from the INI.
+; ============================================================================
+
+; ============================================================================
+; Player 0: (no name)
+; ============================================================================
+; Scripts: 0
+;   It is a remastered version of Lion's mod. By Raphael (r42). Email raph.santi@gmail.com   0 scripts
+;   AdvancedAIMod 0.98 /by Lion and r42/ improved by AEI version 2.8  Email aei_@abv.bg   0 scripts
+; Teams: 2
+;   team
+;   teamPlyr Civilian
+; ============================================================================
+
+Player ""                                        ; player 0
+  SideProperties
+    playerName = ""
+    playerIsHuman = No
+    playerDisplayName = U"Neutral"
+    playerFaction = ""
+    playerAllies = ""
+    playerEnemies = ""
+  End
+  Group "It is a remastered version of Lion's mod. By Raphael (r42). Email raph.santi@gmail.com"
+  End
+  Group "AdvancedAIMod 0.98 /by Lion and r42/ improved by AEI version 2.8  Email aei_@abv.bg"
+  End
+End
+
+ScriptTeams                                      ; teams owned by
+
+  Team                                           ; team
+    teamName = "team"                            ; name of team.
+    teamOwner = ""                               ; name of the player-or-team that owns this team.
+    teamIsSingleton = Yes                        ; if true, only one instance of this team can be made.
+    exportWithScript = Yes                       ; Flag whether the object should be exported with a script list.
+  End
+
+  Team                                           ; teamPlyr Civilian
+    teamName = "teamPlyr Civilian"               ; name of team.
+    teamOwner = ""                               ; name of the player-or-team that owns this team.
+    teamIsSingleton = Yes                        ; if true, only one instance of this team can be made.
+    exportWithScript = Yes                       ; Flag whether the object should be exported with a script list.
+  End
+End

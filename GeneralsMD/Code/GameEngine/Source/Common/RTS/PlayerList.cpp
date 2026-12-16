@@ -43,6 +43,7 @@
 //-----------------------------------------------------------------------------
 
 #include "PreRTS.h"	// This must go first in EVERY cpp file in the GameEngine
+#include "Common/PerfStatsLog.h"	// GeneralsMod: per-player timing
 
 #include "Common/Errors.h"
 #include "Common/DataChunk.h"
@@ -255,7 +256,11 @@ void PlayerList::update()
 	// update all players
 	for( Int i = 0; i < MAX_PLAYER_COUNT; i++ )
 	{
+		// GeneralsMod: per-player timing for PerfStats.txt
+		const double perfStart = PerfStatsLog::moduleBegin();
 		m_players[i]->update();
+		PerfStatsLog::notePlayer( PerfStatsLog::moduleBegin() - perfStart, i, m_players[i]->getSide().str(),
+			m_players[i]->getPlayerType() == PLAYER_COMPUTER );
 	}
 
 }

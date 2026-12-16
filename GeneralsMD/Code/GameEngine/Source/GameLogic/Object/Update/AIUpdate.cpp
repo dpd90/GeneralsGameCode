@@ -28,6 +28,7 @@
 // Subsequently : John Ahlquist 2002 and a cast of thousands.
 
 #include "PreRTS.h"	// This must go first in EVERY cpp file in the GameEngine
+#include "Common/PerfStatsLog.h"	// GeneralsMod: pathfind timing
 
 #define DEFINE_LOCOMOTORSET_NAMES					// for TheLocomotorSetNames[]
 #define DEFINE_AUTOACQUIRE_NAMES
@@ -393,11 +394,41 @@ to call use the PathfindServicesInterface to do a pathfind operation.  This shou
 (and in fact is very hard to do because PathfindServicesInterace is private to the pathfinder)
 except by the pathfinder during pathfind queue processing.  jba */
 //-------------------------------------------------------------------------------------------------
+// GeneralsMod: times one queued pathfind request for PerfStats.txt (every return path of doPathfind).
+namespace
+{
+	struct PerfPathTimer
+	{
+		AIUpdateInterface *m_ai;
+		const char *m_kind;
+		Coord3D m_from;
+		Coord3D m_to;
+		Int m_cellsBefore;
+		double m_start;
+
+		PerfPathTimer( AIUpdateInterface *ai, const char *kind, const Coord3D &to ) : m_ai(ai), m_kind(kind), m_to(to)
+		{
+			m_from = *ai->getObject()->getPosition();
+			m_cellsBefore = TheAI->pathfinder()->getCumulativeCellsAllocated();
+			m_start = PerfStatsLog::moduleBegin();
+		}
+		~PerfPathTimer()
+		{
+			const double ms = PerfStatsLog::moduleBegin() - m_start;
+			PerfStatsLog::notePath( ms, TheAI->pathfinder()->getCumulativeCellsAllocated() - m_cellsBefore,
+				m_ai->getObject()->getTemplate(), &m_from, &m_to, m_kind, m_ai->getPath() != nullptr );
+		}
+	};
+}
+
 void AIUpdateInterface::doPathfind( PathfindServicesInterface *pathfinder )
 {
 	if (!m_waitingForPath) {
 		return;
 	}
+	PerfPathTimer perfPathTimer( this,
+		m_isSafePath ? "safe" : (m_isApproachPath ? "approach" : (m_isAttackPath ? "attack" : "move")),
+		m_requestedDestination );
 	//CRCDEBUG_LOG(("AIUpdateInterface::doPathfind() for object %d", getObject()->getID()));
 	m_waitingForPath = FALSE;
 	if (m_isSafePath) {
@@ -480,7 +511,9 @@ void AIUpdateInterface::requestPath( Coord3D *destination, Bool isFinalGoal )
 {
 
 	if (m_locomotorSet.getValidSurfaces() == 0) {
-		DEBUG_CRASH(("Attempting to path immobile unit."));
+		// GeneralsMod @debug 14/12/2026: name the unit, its locomotor set and the order it is in.
+		DEBUG_CRASH(("Attempting to path immobile unit: '%s' (id %d) has no locomotor for its current locomotor set %d (requestPath), AI state %d, last command source %d. Give it a Locomotor for that set, or don't order it to move.",
+			getObject()->getTemplate()->getName().str(), (Int)getObject()->getID(), (Int)m_curLocomotorSet, (Int)getCurrentStateID(), (Int)getLastCommandSource()));
 	}
 
 	//DEBUG_LOG(("Request Frame %d, obj %s %x", TheGameLogic->getFrame(), getObject()->getTemplate()->getName().str(), getObject()));
@@ -520,7 +553,9 @@ void AIUpdateInterface::requestPath( Coord3D *destination, Bool isFinalGoal )
 void AIUpdateInterface::requestAttackPath( ObjectID victimID, const Coord3D* victimPos )
 {
 	if (m_locomotorSet.getValidSurfaces() == 0) {
-		DEBUG_CRASH(("Attempting to path immobile unit."));
+		// GeneralsMod @debug 14/12/2026: name the unit, its locomotor set and the order it is in.
+		DEBUG_CRASH(("Attempting to path immobile unit: '%s' (id %d) has no locomotor for its current locomotor set %d (requestAttackPath), AI state %d, last command source %d. Give it a Locomotor for that set, or don't order it to move.",
+			getObject()->getTemplate()->getName().str(), (Int)getObject()->getID(), (Int)m_curLocomotorSet, (Int)getCurrentStateID(), (Int)getLastCommandSource()));
 	}
 	CRCDEBUG_LOG(("AIUpdateInterface::requestAttackPath() - m_isAttackPath = TRUE for object %d", getObject()->getID()));
 	m_requestedDestination = *victimPos;
@@ -543,7 +578,9 @@ void AIUpdateInterface::requestAttackPath( ObjectID victimID, const Coord3D* vic
 void AIUpdateInterface::requestApproachPath( Coord3D *destination )
 {
 	if (m_locomotorSet.getValidSurfaces() == 0) {
-		DEBUG_CRASH(("Attempting to path immobile unit."));
+		// GeneralsMod @debug 14/12/2026: name the unit, its locomotor set and the order it is in.
+		DEBUG_CRASH(("Attempting to path immobile unit: '%s' (id %d) has no locomotor for its current locomotor set %d (requestApproachPath), AI state %d, last command source %d. Give it a Locomotor for that set, or don't order it to move.",
+			getObject()->getTemplate()->getName().str(), (Int)getObject()->getID(), (Int)m_curLocomotorSet, (Int)getCurrentStateID(), (Int)getLastCommandSource()));
 	}
 	m_requestedDestination = *destination;
 	m_isFinalGoal = TRUE;
@@ -808,7 +845,11 @@ void AIUpdateInterface::setLocomotorUpgrade(Bool set)
 //=============================================================================
 Bool AIUpdateInterface::chooseLocomotorSet(LocomotorSetType wst)
 {
-	DEBUG_ASSERTCRASH(wst != LOCOMOTORSET_NORMAL_UPGRADED, ("never pass LOCOMOTORSET_NORMAL_UPGRADED here"));
+	// GeneralsMod @bugfix 14/12/2026: INI-driven callers (SwitchStateV2 states, RiderChangeContain(V2) riders) and
+	// loadPostProcess can hand us SET_NORMAL_UPGRADED. Treat it as SET_NORMAL: the line below picks the upgraded
+	// set exactly when the locomotor upgrade is owned, so the unit never gets upgraded speed it hasn't bought.
+	if (wst == LOCOMOTORSET_NORMAL_UPGRADED)
+		wst = LOCOMOTORSET_NORMAL;
 	if (wst == LOCOMOTORSET_NORMAL && m_upgradedLocomotors)
 		wst = LOCOMOTORSET_NORMAL_UPGRADED;
 

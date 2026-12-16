@@ -1031,6 +1031,16 @@ UnsignedInt WeaponTemplate::fireWeaponTemplate
 		// don't round the result; we WANT a fractional-frame-delay in this case.
 		Real delayInFrames = WWMath::Div_Safe(v.length(), getWeaponSpeed());
 
+		// GeneralsMod @bugfix 14/12/2026: a projectile's detonation happens where the projectile already is, so
+		// it must never be "in flight" again. When the target point was offset from the projectile (a ScatterTarget
+		// table on the projectile weapon re-applies its offsets to the detonation in privateFireWeapon()) and
+		// that offset was larger than WeaponSpeed per frame, the damage went to the delayed-damage queue.
+		// WeaponStore::update() replays queued damage with isProjectileDetonation = false, and dealDamageInternal()
+		// refuses that for a weapon with a ProjectileObject -- so the detonation dealt NO damage at all
+		// ("projectile weapons should never get dealDamage called directly").
+		if (isProjectileDetonation)
+			delayInFrames = 0.0f;
+
 		ObjectID damageID = getDamageDealtAtSelfPosition() ? INVALID_ID : victimID;
 
 		if( firingWeapon->isLaser() )
@@ -1611,7 +1621,8 @@ void WeaponTemplate::dealDamageInternal(ObjectID sourceID, ObjectID victimID, co
 	}
 	else
 	{
-		DEBUG_CRASH(("projectile weapons should never get dealDamage called directly"));
+		DEBUG_CRASH(("projectile weapons should never get dealDamage called directly -- weapon '%s' (ProjectileObject '%s'), source id %d: no damage dealt",
+			getName().str(), getProjectileTemplate()->getName().str(), (Int)sourceID));
 	}
 }
 
@@ -2129,6 +2140,8 @@ void Weapon::reloadWithBonus(const Object *sourceObj, const WeaponBonus& bonus, 
 	}
 
 	rebuildScatterTargets();
+
+	syncSharedClip( sourceObj );	// GeneralsMod @feature Dimitar 11/12/2026: a reload on any shared slot refills them all
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -2776,6 +2789,7 @@ Bool Weapon::privateFireWeapon(
 
 			--m_maxShotCount;
 			--m_ammoInClip;	// so we can use the delay between shots on the mine clearing weapon
+			syncSharedClip( sourceObj );	// GeneralsMod @feature Dimitar 11/12/2026
 			if (m_ammoInClip <= 0 && m_template->getAutoReloadsClip())
 			{
 				reloadAmmo(sourceObj);
@@ -2818,7 +2832,9 @@ Bool Weapon::privateFireWeapon(
 			m_numShotsForCurBarrel = m_template->getShotsPerBarrel();
 		}
 
-		if( !m_scatterTargetsUnused.empty() )
+		// GeneralsMod @bugfix 14/12/2026: ScatterTarget spreads the SHOTS; a projectile's detonation must happen
+		// where the projectile actually is, not at another scatter offset from it.
+		if( !isProjectileDetonation && !m_scatterTargetsUnused.empty() )
 		{
 			// If I have a set scatter pattern, I need to offset the target by a random pick from that pattern
 			if( victimObj )
@@ -2904,6 +2920,8 @@ Bool Weapon::privateFireWeapon(
 			}
 
 		}
+
+		syncSharedClip( sourceObj );	// GeneralsMod @feature Dimitar 11/12/2026: after all ammo/status/timing changes of this shot
 	}
 
 	return reloaded;
@@ -3147,6 +3165,30 @@ void Weapon::processRequestAssistance( const Object *requestingObject, Object *v
 }
 
 //-------------------------------------------------------------------------------------------------
+#ifdef DEBUG_CRASHING
+// GeneralsMod @debug 14/12/2026: the launcher's current model condition flags, for "launch bone not found" reports.
+static AsciiString describeLauncherModelState( const Object *launcher )
+{
+	AsciiString s;
+	const Drawable *d = launcher ? launcher->getDrawable() : nullptr;
+	if( d == nullptr )
+		return AsciiString( "<no drawable>" );
+	const ModelConditionFlags &f = d->getModelConditionFlags();
+	for( Int i = 0; i < f.size(); ++i )
+	{
+		if( f.test( i ) )
+		{
+			if( !s.isEmpty() )
+				s.concat( " " );
+			s.concat( ModelConditionFlags::getNameFromSingleBit( i ) );
+		}
+	}
+	if( s.isEmpty() )
+		s = "NONE";
+	return s;
+}
+#endif
+
 /*static*/ void Weapon::calcProjectileLaunchPosition(
 	const Object* launcher,
 	WeaponSlotType wslot,
@@ -3184,7 +3226,9 @@ void Weapon::processRequestAssistance( const Object *requestingObject, Object *v
 	if (!draw || !draw->getProjectileLaunchOffset(wslot, specificBarrelToUse, &attachTransform, tur, &turretRotPos, &turretPitchPos))
 	{
 		//CRCDEBUG_LOG(("ProjectileLaunchPos %d %d not found!",wslot, specificBarrelToUse));
-		DEBUG_CRASH(("ProjectileLaunchPos %d %d not found!",wslot, specificBarrelToUse));
+		DEBUG_CRASH(("ProjectileLaunchPos %d %d not found! '%s' (id %d) has no WeaponLaunchBone for weapon slot %d (barrel %d) in its current model state [%s] -- the projectile starts at the unit's origin.",
+			wslot, specificBarrelToUse, launcher->getTemplate()->getName().str(), (Int)launcher->getID(), wslot, specificBarrelToUse,
+			describeLauncherModelState( launcher ).str()));
 		attachTransform.Make_Identity();
 		turretRotPos.zero();
 		turretPitchPos.zero();
@@ -3366,6 +3410,58 @@ void Weapon::transferNextShotStatsFrom( const Weapon &weapon )
 	m_whenWeCanFireAgain = weapon.getPossibleNextShotFrame();
 	m_whenLastReloadStarted = weapon.getLastReloadStartedFrame();
 	m_status = weapon.getStatus();
+}
+
+//-------------------------------------------------------------------------------------------------
+// GeneralsMod @feature Dimitar 11/12/2026
+// Make this weapon's clip identical to another weapon's (used by WeaponSet ShareWeaponClip).
+//-------------------------------------------------------------------------------------------------
+void Weapon::copyClipStateFrom( const Weapon &other )
+{
+	UnsignedInt myClipSize = m_template->getClipSize();
+	UnsignedInt newAmmo = other.m_ammoInClip;
+	if( myClipSize > 0 && newAmmo > myClipSize )
+		newAmmo = myClipSize;
+
+	// The clip got refilled by the other slot -- start a fresh scatter pattern too, as a reload would.
+	if( newAmmo > m_ammoInClip )
+		rebuildScatterTargets();
+
+	m_ammoInClip = newAmmo;
+	m_status = other.m_status;
+	m_whenWeCanFireAgain = other.m_whenWeCanFireAgain;
+	m_whenLastReloadStarted = other.m_whenLastReloadStarted;
+}
+
+//-------------------------------------------------------------------------------------------------
+// GeneralsMod @feature Dimitar 11/12/2026
+// If this weapon's slot is in the object's ShareWeaponClip mask, push our clip state to every
+// other slot in that mask. Slots outside the mask are never touched.
+//-------------------------------------------------------------------------------------------------
+void Weapon::syncSharedClip( const Object *sourceObj )
+{
+	if( !sourceObj )
+		return;
+
+	Int mask = sourceObj->getSharedClipSlots();
+	if( (mask & (1 << m_wslot)) == 0 )
+		return;
+
+	for( Int wt = 0; wt < WEAPONSLOT_COUNT; ++wt )
+	{
+		if( wt == (Int)m_wslot || (mask & (1 << wt)) == 0 )
+			continue;
+
+		Weapon *other = sourceObj->getWeaponInWeaponSlot( (WeaponSlotType)wt );
+		if( !other || other == this )
+			continue;
+
+		DEBUG_ASSERTCRASH( other->m_template->getClipSize() == m_template->getClipSize(),
+			("ShareWeaponClip on '%s': weapon slots %d and %d have different ClipSize (%d vs %d); the shared clip is clamped to the smaller one",
+			sourceObj->getTemplate()->getName().str(), (Int)m_wslot, wt, m_template->getClipSize(), other->m_template->getClipSize()) );
+
+		other->copyClipStateFrom( *this );
+	}
 }
 
 

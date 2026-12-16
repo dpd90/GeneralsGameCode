@@ -197,6 +197,30 @@ void NeutronMissileUpdate::projectileFireAtObjectOrPosition( const Object *victi
 /**
  * Implement LAUNCH state
  */
+#ifdef DEBUG_CRASHING
+// GeneralsMod @debug 14/12/2026: the launcher's current model condition flags, for "launch bone not found" reports.
+static AsciiString describeLauncherModelState( const Object *launcher )
+{
+	AsciiString s;
+	const Drawable *d = launcher ? launcher->getDrawable() : nullptr;
+	if( d == nullptr )
+		return AsciiString( "<no drawable>" );
+	const ModelConditionFlags &f = d->getModelConditionFlags();
+	for( Int i = 0; i < f.size(); ++i )
+	{
+		if( f.test( i ) )
+		{
+			if( !s.isEmpty() )
+				s.concat( " " );
+			s.concat( ModelConditionFlags::getNameFromSingleBit( i ) );
+		}
+	}
+	if( s.isEmpty() )
+		s = "NONE";
+	return s;
+}
+#endif
+
 void NeutronMissileUpdate::doLaunch()
 {
 	if (!m_isLaunched)
@@ -215,7 +239,10 @@ void NeutronMissileUpdate::doLaunch()
 		if (!launcher->getDrawable() ||
 			!launcher->getDrawable()->getProjectileLaunchOffset(m_attach_wslot, m_attach_specificBarrelToUse, &attachTransform, TURRET_INVALID, nullptr))
 		{
-			DEBUG_CRASH(("ProjectileLaunchPos %d %d not found!",m_attach_wslot, m_attach_specificBarrelToUse));
+			DEBUG_CRASH(("ProjectileLaunchPos %d %d not found! NeutronMissileUpdate on '%s': launcher '%s' (id %d) has no WeaponLaunchBone for weapon slot %d (barrel %d) in its current model state [%s] -- the missile starts at the launcher's origin.",
+				m_attach_wslot, m_attach_specificBarrelToUse, getObject()->getTemplate()->getName().str(),
+				launcher->getTemplate()->getName().str(), (Int)launcher->getID(), m_attach_wslot, m_attach_specificBarrelToUse,
+				describeLauncherModelState( launcher ).str()));
 			attachTransform.Make_Identity();
 		}
 

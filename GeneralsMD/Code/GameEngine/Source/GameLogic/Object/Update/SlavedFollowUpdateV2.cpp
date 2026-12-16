@@ -41,6 +41,7 @@
 #include "GameLogic/Weapon.h"
 #include "GameLogic/WeaponSet.h"
 #include "GameLogic/Module/AIUpdate.h"
+#include "GameLogic/Module/ContainModule.h"
 #include "GameLogic/Module/SlavedFollowUpdateV2.h"
 #include "GameLogic/Module/SpawnBehavior.h"
 #include "GameLogic/Module/StealthUpdate.h"
@@ -83,6 +84,7 @@ SlavedFollowUpdateV2::SlavedFollowUpdateV2( Thing *thing, const ModuleData* modu
 	m_attackCheckPos.zero();
 	m_attackCheckFrame = 0;
 	m_attackStallFrames = 0;
+	m_xpVehicleID = INVALID_ID;
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -148,6 +150,12 @@ UpdateSleepTime SlavedFollowUpdateV2::update()
 	if( data->m_stayOnSameLayerAsMaster )
 		me->setLayer( master->getLayer() );
 
+	// GeneralsMod @feature Dimitar 08/12/2026: while the master rides in a container (Burton in an Assault Drone), the container is
+	// where he is, where he faces and what he shoots with.
+	Object *masterBody = master->getContainedBy() ? master->getContainedBy() : master;
+
+	updateExperienceSink( master );
+
 	Coord3D followPoint;
 	computeFollowPoint( master, &followPoint );
 
@@ -171,7 +179,7 @@ UpdateSleepTime SlavedFollowUpdateV2::update()
 	// 1. Leash.
 	if( data->m_maxFollowDistance > 0.0f )
 	{
-		Real distSqr = ThePartitionManager->getDistanceSquared( me, master, FROM_CENTER_2D );
+		Real distSqr = ThePartitionManager->getDistanceSquared( me, masterBody, FROM_CENTER_2D );
 		if( distSqr > sqr( data->m_maxFollowDistance ) && ( data->m_leashBreaksAttack || !attacking ) )
 		{
 			if( assistAttack )
@@ -203,6 +211,12 @@ UpdateSleepTime SlavedFollowUpdateV2::update()
 	{
 		AIUpdateInterface *masterAI = master->getAIUpdateInterface();
 		Object *masterTarget = masterAI ? masterAI->getCurrentVictim() : nullptr;
+		// GeneralsMod @feature Dimitar 08/12/2026: a held rider shoots nothing; his vehicle does the shooting for him.
+		if( !masterTarget && masterBody != master )
+		{
+			AIUpdateInterface *vehicleAI = masterBody->getAIUpdateInterface();
+			masterTarget = vehicleAI ? vehicleAI->getCurrentVictim() : nullptr;
+		}
 
 		Bool blocked = masterTarget && masterTarget->getID() == m_assistBlockedTargetID && now < m_assistBlockedUntil;
 		if( masterTarget && !blocked && canAssistAgainst( masterTarget, &followPoint ) )
@@ -326,10 +340,13 @@ void SlavedFollowUpdateV2::computeFollowPoint( const Object *master, Coord3D *ou
 		angle += -0.5f * spread + spread * (Real)index / (Real)( count - 1 );
 	}
 
-	if( data->m_rotateWithMaster )
-		angle += master->getOrientation();
+	// GeneralsMod @feature Dimitar 08/12/2026: position and facing of the container while the master rides in one.
+	const Object *masterBody = master->getContainedBy() ? master->getContainedBy() : master;
 
-	*outPos = *master->getPosition();
+	if( data->m_rotateWithMaster )
+		angle += masterBody->getOrientation();
+
+	*outPos = *masterBody->getPosition();
 	outPos->x += data->m_followDistance * Cos( angle );
 	outPos->y += data->m_followDistance * Sin( angle );
 	outPos->z = TheTerrainLogic->getGroundHeight( outPos->x, outPos->y );
@@ -372,7 +389,7 @@ void SlavedFollowUpdateV2::issueFollowMove( const Coord3D *followPoint, Bool fin
 			// Nothing reachable around the slot -- head for the master instead.
 			Object *master = TheGameLogic->findObjectByID( m_slaver );
 			if( master )
-				goal = *master->getPosition();
+				goal = master->getContainedBy() ? *master->getContainedBy()->getPosition() : *master->getPosition();
 		}
 	}
 
@@ -522,6 +539,31 @@ Object *SlavedFollowUpdateV2::findIndependentTarget( const Coord3D *followPoint 
 }
 
 //-------------------------------------------------------------------------------------------------
+// GeneralsMod @feature Dimitar 08/12/2026: a rider vehicle (RiderChangeContain, e.g. Burton in an Assault Drone) holds its rider's
+// rank while he drives it and hands it back when he gets out, so the slaves' XP goes to the vehicle
+// during the ride and to the master again afterwards. Only a sink we set ourselves is changed.
+//-------------------------------------------------------------------------------------------------
+void SlavedFollowUpdateV2::updateExperienceSink( Object *master )
+{
+	if( !getSlavedFollowUpdateV2ModuleData()->m_transferExperienceToMaster )
+		return;
+	ExperienceTracker *xp = getObject()->getExperienceTracker();
+	if( !xp )
+		return;
+
+	ObjectID wanted = master->getID();
+	Object *container = master->getContainedBy();
+	if( container && container->getContain() && container->getContain()->isRiderChangeContain() )
+		wanted = container->getID();
+
+	const ObjectID current = xp->getExperienceSink();
+	if( current != wanted && ( current == master->getID() || ( m_xpVehicleID != INVALID_ID && current == m_xpVehicleID ) ) )
+		xp->setExperienceSink( wanted );
+
+	m_xpVehicleID = ( wanted != master->getID() ) ? wanted : INVALID_ID;
+}
+
+//-------------------------------------------------------------------------------------------------
 void SlavedFollowUpdateV2::startSlavedEffects( const Object *slaver )
 {
 	if( slaver == nullptr )
@@ -555,6 +597,9 @@ void SlavedFollowUpdateV2::stopSlavedEffects()
 	ExperienceTracker *xp = getObject()->getExperienceTracker();
 	if( xp && m_slaver != INVALID_ID && xp->getExperienceSink() == m_slaver )
 		xp->setExperienceSink( INVALID_ID );
+	if( xp && m_xpVehicleID != INVALID_ID && xp->getExperienceSink() == m_xpVehicleID )
+		xp->setExperienceSink( INVALID_ID );
+	m_xpVehicleID = INVALID_ID;
 
 	m_slaver = INVALID_ID;
 	m_assistTargetID = INVALID_ID;
@@ -579,11 +624,12 @@ void SlavedFollowUpdateV2::crc( Xfer *xfer )
 	* 2: Assist retry block
 	* 3: Independent scan frame
 	* 4: Stuck watchdog
-	* 5: Last ordered attack, attack-stall watchdog */
+	* 5: Last ordered attack, attack-stall watchdog
+	* 6: XP vehicle (GeneralsMod 08/12/2026) */
 // ------------------------------------------------------------------------------------------------
 void SlavedFollowUpdateV2::xfer( Xfer *xfer )
 {
-	XferVersion currentVersion = 5;
+	XferVersion currentVersion = 6;
 	XferVersion version = currentVersion;
 	xfer->xferVersion( &version, currentVersion );
 
@@ -614,6 +660,8 @@ void SlavedFollowUpdateV2::xfer( Xfer *xfer )
 		xfer->xferUnsignedInt( &m_attackCheckFrame );
 		xfer->xferUnsignedInt( &m_attackStallFrames );
 	}
+	if( version >= 6 )
+		xfer->xferObjectID( &m_xpVehicleID );
 }
 
 // ------------------------------------------------------------------------------------------------

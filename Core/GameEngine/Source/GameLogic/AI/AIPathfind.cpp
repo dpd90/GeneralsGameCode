@@ -4866,7 +4866,8 @@ Path *Pathfinder::findClosestPath( Object *obj, const LocomotorSet& locomotorSet
 	}
 
 	if (locomotorSet.getValidSurfaces() == 0) {
-		DEBUG_CRASH(("Attempting to path immobile unit."));
+		DEBUG_CRASH(("Attempting to path immobile unit: '%s' (id %d) -- findClosestPath with an empty locomotor set.",
+			obj ? obj->getTemplate()->getName().str() : "<none>", obj ? (Int)obj->getID() : 0));
 		return nullptr;
 	}
 
